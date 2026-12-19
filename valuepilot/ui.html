@@ -2208,6 +2208,7 @@ const assess = {
   phase: "idle", // idle | live | complete | error | snapshot
   selectedStage: null,
   paused: false,
+  currentRequestId: "",
 };
 
 function runAssessStream(payload) {
@@ -2257,6 +2258,10 @@ async function useFetchStream(url, payload, seq) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    // Capture request_id from response headers
+    const requestId = res.headers.get("X-Request-Id");
+    if (requestId) assess.currentRequestId = requestId;
+    
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
       if (seq !== assess.streamSeq) return;
@@ -2341,16 +2346,17 @@ function handleAssessEvent(kind, data) {
     renderAssessStageDetail();
     updateAssessProgress();
     
-    // Auto-continue if gate supports it
     if (data.auto_continue) {
+      // Auto-continue for backward compatibility
       $("#status").textContent = "Auto-continuing past " + data.title + "...";
       setTimeout(() => {
         continueAssessStream();
-      }, 500); // Brief pause to show the gate state
+      }, 500);
     } else {
-      // Manual continue - would call continue endpoint
+      // Manual gate - show interactive panel
       assess.paused = true;
       updateAssessPauseButton();
+      showGatePanel(data);
     }
   } else if (kind === "result") {
     assess.data = data;
@@ -2364,12 +2370,941 @@ function handleAssessEvent(kind, data) {
   }
 }
 
+function showGatePanel(data) {
+  const panel = $("#assess-stage-detail");
+  const stage = data.stage;
+  const stageData = data.stage_data || {};
+  
+  if (stage === "plan") {
+    showPlanGatePanel(panel, data, stageData);
+  } else if (stage === "challenge") {
+    showChallengeGatePanel(panel, data, stageData);
+  } else if (stage === "final_gate") {
+    showFinalGatePanel(panel, data, stageData);
+  } else {
+    panel.innerHTML = '<div class="stage-detail-head"><h4>' + esc(data.title) + '</h4><p class="sub">' + esc(data.summary) + '</p></div>';
+  }
+}
+
+function showPlanGatePanel(panel, data, stageData) {
+  const contract = stageData.contract || {};
+  const missing = stageData.missing_fields || [];
+  const metrics = contract.metrics || [];
+  const guardrails = contract.guardrails || [];
+  const primary = contract.primary_metric || "";
+  const baseline = contract.baseline !== undefined ? contract.baseline : "";
+  const target = contract.target !== undefined ? contract.target : "";
+  const windowDays = contract.window_days || "";
+  const attributionMethod = contract.attribution_method || "before_after";
+  const failureCriteria = contract.failure_criteria || "";
+  
+  let html = '<div class="stage-detail-head"><h4>Plan Gate — Measurement Contract</h4><p class="sub">Review and approve the measurement contract before execution. Missing fields are highlighted.</p></div>';
+  
+  if (missing.length) {
+    html += '<div class="finding-card critical" style="margin-bottom:12px"><strong>Missing required fields:</strong> ' + esc(missing.join(", ")) + '</div>';
+  }
+  
+  html += '<div class="contract-editor" style="display:grid;gap:12px;margin-top:12px">';
+  html += '<div class="field"><label>Primary Metric</label><select id="edit-primary-metric">' + metrics.map(m => '<option value="' + esc(m) + '"' + (m === primary ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select></div>';
+  html += '<div class="field-grid"><div class="field"><label>Baseline</label><input type="number" step="any" id="edit-baseline" value="' + esc(baseline) + '"></div>';
+  html += '<div class="field"><label>Target</label><input type="number" step="any" id="edit-target" value="' + esc(target) + '"></div>';
+  html += '<div class="field"><label>Window (days)</label><input type="number" step="1" id="edit-window" value="' + esc(windowDays) + '"></div></div>';
+  html += '<div class="field"><label>Attribution Method</label><select id="edit-attribution">' + ['before_after','difference_in_differences','experiment','holdout','synthetic_control'].map(m => '<option value="' + m + '"' + (m === attributionMethod ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select></div>';
+  html += '<div class="field"><label>Guardrails</label><select id="edit-guardrails" multiple style="min-height:80px">' + (contract.metrics || []).filter(m => m.guardrail).map(m => '<option value="' + esc(m.name) + '" selected>' + esc(m.name) + '</option>').join('') + (metrics.filter(m => !m.guardrail).map(m => '<option value="' + esc(m.name) + '">' + esc(m.name) + '</option>').join('')) + '</select><p class="sub">Hold Ctrl/Cmd to select multiple guardrails.</p></div>';
+  html += '<div class="field"><label>Failure Criteria</label><textarea id="edit-failure" rows="2">' + esc(failureCriteria) + '</textarea></div>';
+  html += '<div class="field"><label>Contract Version</label><input type="number" step="1" id="edit-version" value="' + esc(contract.version || 1) + '"></div>';
+  html += '</div>';
+  
+  // Evidence attachment
+  html += '<div class="evidence-section" style="margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fafafa">';
+  html += '<h5 style="margin:0 0 8px">Attach Evidence</h5>';
+  html += '<div class="field"><label>Evidence Description</label><input type="text" id="plan-evidence-desc" placeholder="e.g., Q1 financial report, customer survey results, experiment results..."></div>';
+  html += '<div class="field"><label>Evidence Type</label><select id="plan-evidence-type"><option value="analytics">Analytics</option><option value="finance">Finance</option><option value="experiment">Experiment</option><option value="release">Release</option><option value="feedback">Feedback</option><option value="work">Work</option></select></div>';
+  html += '<div class="field"><label>Source/URL</label><input type="url" id="plan-evidence-source" placeholder="https://... or file reference"></div>';
+  html += '<div class="field"><label>Quality</label><select id="plan-evidence-quality"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>';
+  html += '<button class="btn small" id="plan-evidence-attach">Attach Evidence</button>';
+  html += '<div id="plan-evidence-list" style="margin-top:8px"></div>';
+  html += '</div>';
+  
+  html += '<div class="row" style="margin-top:16px"><button class="btn primary" id="plan-continue">Continue with Contract</button><button class="btn" id="plan-abort">Abort Assessment</button></div>';
+  
+  panel.innerHTML = html;
+  
+  // Render existing evidence
+  renderEvidenceList("plan");
+  
+  $("#plan-evidence-attach").addEventListener("click", () => {
+    const desc = $("#plan-evidence-desc").value.trim();
+    const type = $("#plan-evidence-type").value;
+    const source = $("#plan-evidence-source").value.trim();
+    const quality = $("#plan-evidence-quality").value;
+    if (!desc) { alert("Description required"); return; }
+    attachEvidence("plan", { description: desc, type, source, quality });
+  });
+  
+  $("#plan-continue").addEventListener("click", () => {
+    const contractEdit = {
+      primary_metric: $("#edit-primary-metric").value,
+      baseline: parseFloat($("#edit-baseline").value) || null,
+      target: parseFloat($("#edit-target").value) || null,
+      window_days: parseInt($("#edit-window").value) || null,
+      attribution_method: $("#edit-attribution").value,
+      guardrails: Array.from($("#edit-guardrails").selectedOptions).map(o => o.value),
+      failure_criteria: $("#edit-failure").value,
+      version: parseInt($("#edit-version").value) || 1,
+    };
+    sendContinueAction("continue", { contract: contractEdit });
+  });
+  $("#plan-abort").addEventListener("click", () => sendContinueAction("abort", {}));
+}
+
+function showChallengeGatePanel(panel, data, stageData) {
+  const critical = stageData.critical_findings || [];
+  const material = stageData.material_findings || [];
+  
+  let html = '<div class="stage-detail-head"><h4>Challenge Gate — Resolve Findings</h4><p class="sub">Critical findings block the value claim. Resolve or accept each finding to proceed.</p></div>';
+  
+  if (critical.length) {
+    html += '<h5 style="margin:12px 0 8px;color:var(--bad)">Critical Findings (must resolve)</h5>';
+    critical.forEach((f, i) => {
+      html += '<div class="finding-card critical" style="margin-bottom:8px;padding:12px"><div style="font-weight:600;margin-bottom:4px">' + esc(f.message) + '</div>';
+      html += '<div class="sub" style="margin-bottom:8px">Criterion: ' + esc(f.criterion || "—") + '</div>';
+      html += '<div class="row"><label class="check"><input type="checkbox" id="chal-resolve-' + i + '"' + (f.resolved ? ' checked' : '') + '> Mark resolved</label>';
+      html += '<label class="check"><input type="checkbox" id="chal-accept-' + i + '"' + (f.accepted_by_governance ? ' checked' : '') + '> Accept with condition (governance)</label></div></div>';
+    });
+  }
+  
+  if (material.length) {
+    html += '<h5 style="margin:12px 0 8px;color:var(--warn)">Material Findings</h5>';
+    material.forEach((f, i) => {
+      html += '<div class="finding-card" style="margin-bottom:8px;padding:12px"><div style="font-weight:600;margin-bottom:4px">' + esc(f.message) + '</div>';
+      html += '<div class="sub" style="margin-bottom:8px">Criterion: ' + esc(f.criterion || "—") + '</div>';
+      html += '<div class="row"><label class="check"><input type="checkbox" id="mat-resolve-' + i + '"' + (f.resolved ? ' checked' : '') + '> Mark resolved</label>';
+      html += '<label class="check"><input type="checkbox" id="mat-accept-' + i + '"' + (f.accepted_by_governance ? ' checked' : '') + '> Accept with condition (governance)</label></div></div>';
+    });
+  }
+  
+  // Evidence attachment
+  html += '<div class="evidence-section" style="margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fafafa">';
+  html += '<h5 style="margin:0 0 8px">Attach Supporting Evidence</h5>';
+  html += '<div class="field"><label>Evidence Description</label><input type="text" id="chal-evidence-desc" placeholder="e.g., Experiment results, sensitivity analysis, segment breakdown..."></div>';
+  html += '<div class="field"><label>Evidence Type</label><select id="chal-evidence-type"><option value="analytics">Analytics</option><option value="experiment">Experiment</option><option value="finance">Finance</option><option value="release">Release</option><option value="feedback">Feedback</option><option value="work">Work</option></select></div>';
+  html += '<div class="field"><label>Source/URL</label><input type="url" id="chal-evidence-source" placeholder="https://... or file reference"></div>';
+  html += '<div class="field"><label>Quality</label><select id="chal-evidence-quality"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>';
+  html += '<button class="btn small" id="chal-evidence-attach">Attach Evidence</button>';
+  html += '<div id="chal-evidence-list" style="margin-top:8px"></div>';
+  html += '</div>';
+  
+  html += '<div class="row" style="margin-top:16px"><button class="btn primary" id="chal-continue">Continue (apply resolutions)</button><button class="btn" id="chal-abort">Abort Assessment</button></div>';
+  
+  panel.innerHTML = html;
+  
+  // Render existing evidence
+  renderEvidenceList("chal");
+  
+  $("#chal-evidence-attach").addEventListener("click", () => {
+    const desc = $("#chal-evidence-desc").value.trim();
+    const type = $("#chal-evidence-type").value;
+    const source = $("#chal-evidence-source").value.trim();
+    const quality = $("#chal-evidence-quality").value;
+    if (!desc) { alert("Description required"); return; }
+    attachEvidence("chal", { description: desc, type, source, quality });
+  });
+  
+  $("#chal-continue").addEventListener("click", () => {
+    const resolutions = [];
+    critical.forEach((f, i) => {
+      resolutions.push({
+        finding_id: f.id,
+        resolved: $("#chal-resolve-" + i).checked,
+        accepted_by_governance: $("#chal-accept-" + i).checked,
+      });
+    });
+    material.forEach((f, i) => {
+      resolutions.push({
+        finding_id: f.id,
+        resolved: $("#mat-resolve-" + i).checked,
+        accepted_by_governance: $("#mat-accept-" + i).checked,
+      });
+    });
+    sendContinueAction("continue", { resolutions });
+  });
+  $("#chal-abort").addEventListener("click", () => sendContinueAction("abort", {}));
+}
+
+function showFinalGatePanel(panel, data, stageData) {
+  const decision = stageData.decision || {};
+  const disp = decision.disposition || "defer";
+  const rationale = decision.rationale || [];
+  const followUps = decision.follow_ups || [];
+  const requiresHuman = decision.requires_human_approval !== undefined ? decision.requires_human_approval : false;
+  
+  let html = '<div class="stage-detail-head"><h4>Final Gate — Approval Required</h4><p class="sub">Human approval required for this value decision.</p></div>';
+  html += '<div class="decision-banner ' + esc(disp) + '" style="margin-bottom:16px;padding:12px;border-radius:8px;border:1px solid var(--line)"><strong>Proposed Disposition: </strong><span class="pill ' + esc(disp) + '">' + esc(disp) + '</span>';
+  html += '<p style="margin:8px 0 0"><strong>Outcome State:</strong> ' + esc(decision.outcome_state || "—") + '</p>';
+  html += '<p style="margin:8px 0 0"><strong>Confidence:</strong> ' + (decision.confidence !== undefined ? fmt(decision.confidence) : "—") + '</p>';
+  html += '<p style="margin:8px 0 0"><strong>Net Value:</strong> $' + fmt(decision.net_value) + ' <strong>ROI:</strong> ' + fmt(decision.roi_pct) + '%</p></div>';
+  
+  if (rationale.length) {
+    html += '<h5>Rationale</h5><ul class="clean">' + rationale.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>';
+  }
+  if (followUps.length) {
+    html += '<h5>Follow-ups</h5><ul class="clean">' + followUps.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>';
+  }
+  
+  html += '<div style="margin-top:16px"><label class="check" style="margin-bottom:8px;display:block"><input type="checkbox" id="fg-override" onchange="toggleOverride()"> Override decision</label>';
+  html += '<div id="fg-override-fields" style="display:none;margin-top:8px">';
+  html += '<div class="field"><label>Disposition</label><select id="fg-disp"><option value="accept"' + (disp==="accept"?" selected":"") + '>Accept</option><option value="conditional_accept"' + (disp==="conditional_accept"?" selected":"") + '>Conditional Accept</option><option value="reject"' + (disp==="reject"?" selected":"") + '>Reject</option><option value="defer"' + (disp==="defer"?" selected":"") + '>Defer</option></select></div>';
+  html += '<div class="field"><label>Justification (required for override)</label><textarea id="fg-just" rows="3" placeholder="Explain the reason for overriding the automated decision..."></textarea></div>';
+  html += '</div></div>';
+  
+  // Comments section
+  html += '<div class="comments-section" style="margin-top:20px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fafafa">';
+  html += '<h5 style="margin:0 0 8px">Comments & Annotations</h5>';
+  html += '<div id="final-comments-list" style="max-height:200px;overflow-y:auto;margin-bottom:8px"></div>';
+  html += '<div class="field"><label>Add Comment</label><textarea id="final-comment-input" rows="2" placeholder="Add a comment about this decision..."></textarea></div>';
+  html += '<button class="btn small" id="final-comment-add">Add Comment</button>';
+  html += '</div>';
+  
+  html += '<div class="row" style="margin-top:16px"><button class="btn primary" id="fg-approve">Approve & Continue</button><button class="btn" id="fg-abort">Abort Assessment</button><button class="btn" id="fg-export">Export Run</button></div>';
+  
+  panel.innerHTML = html;
+  
+  // Load existing comments
+  loadFinalGateComments();
+  
+  $("#fg-approve").addEventListener("click", () => {
+    const override = $("#fg-override").checked;
+    if (override) {
+      const just = $("#fg-just").value.trim();
+      if (!just) { alert("Justification is required for override"); return; }
+      sendContinueAction("continue", { 
+        decision_override: {
+          disposition: $("#fg-disp").value,
+          rationale: rationale.concat(["Manual override: " + just]),
+        }
+      });
+    } else {
+      sendContinueAction("continue", {});
+    }
+  });
+  $("#fg-abort").addEventListener("click", () => sendContinueAction("abort", {}));
+  
+  $("#fg-export").addEventListener("click", () => {
+    exportAssessmentRun("json");
+  });
+}
+
+function toggleOverride() {
+  const fields = $("#fg-override-fields");
+  if (fields) fields.style.display = $("#fg-override").checked ? "block" : "none";
+}
+
+function sendContinueAction(action, payload) {
+  if (!assess.es) return;
+  const reqId = assess.es.url?.split("=")[1] || "";
+  // Extract request_id from the stream URL or stored state
+  fetch("/api/assess/continue", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ request_id: assess.currentRequestId || "", action, ...payload }),
+  }).then(r => r.json()).then(res => {
+    if (res.status === "signaled") {
+      assess.paused = false;
+      updateAssessPauseButton();
+      $("#status").textContent = "Continuing assessment...";
+    } else {
+      alert("Continue failed: " + (res.error || "unknown error"));
+    }
+  }).catch(err => alert("Continue error: " + err));
+}
+
 function continueAssessStream() {
   if (!assess.es) return;
-  // For auto-continue, we just resume the stream (no backend call needed for synchronous stream)
   assess.paused = false;
   updateAssessPauseButton();
   $("#status").textContent = "Continuing assessment...";
+}
+
+/* Phase 3: Evidence attachment helpers */
+function attachEvidence(prefix, evidence) {
+  if (!assess.currentRequestId) { alert("No active assessment"); return; }
+  const evidenceData = {
+    type: "evidence",
+    prefix,
+    description: evidence.description,
+    type: evidence.type,
+    source: evidence.source,
+    quality: evidence.quality,
+  };
+  fetch("/api/assess/evidence", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ request_id: assess.currentRequestId, evidence: evidenceData }),
+  }).then(r => r.json()).then(res => {
+    if (res.status === "ok") {
+      $("#" + prefix + "-evidence-desc").value = "";
+      $("#" + prefix + "-evidence-source").value = "";
+      renderEvidenceList(prefix);
+      alert("Evidence attached");
+    } else {
+      alert("Attach failed: " + (res.error || "unknown error"));
+    }
+  }).catch(err => alert("Attach error: " + err));
+}
+
+function renderEvidenceList(prefix) {
+  if (!assess.currentRequestId) return;
+  fetch("/api/assess/evidence?request_id=" + encodeURIComponent(assess.currentRequestId), {
+    credentials: "include"
+  }).then(r => r.json()).then(res => {
+    const list = $("#" + prefix + "-evidence-list");
+    if (!list) return;
+    const allEvidence = res.evidence || [];
+    const filtered = allEvidence.filter(e => e.prefix === prefix);
+    list.innerHTML = filtered.length
+      ? filtered.map(e => '<div style="padding:6px;margin:4px 0;border:1px solid var(--line);border-radius:4px;font-size:12px"><strong>' + esc(e.description) + '</strong> <span class="chip">' + esc(e.type) + '</span> ' + (e.source ? '<a href="' + esc(e.source) + '" target="_blank">link</a>' : '') + ' <span class="chip">' + esc(e.quality) + '</span></div>').join('')
+      : '<p class="sub" style="margin:0">No evidence attached yet.</p>';
+  }).catch(() => {});
+}
+
+function loadFinalGateComments() {
+  if (!assess.currentRequestId) return;
+  fetch("/api/assess/comments?request_id=" + encodeURIComponent(assess.currentRequestId), {
+    credentials: "include"
+  }).then(r => r.json()).then(res => {
+    const list = $("#final-comments-list");
+    if (!list) return;
+    const comments = res.comments || [];
+    list.innerHTML = comments.length
+      ? comments.map(c => '<div style="padding:6px;margin:4px 0;border:1px solid var(--line);border-radius:4px;font-size:12px"><strong>Event #' + c.event_index + '</strong> by ' + esc(c.author) + ' at ' + new Date(c.created_at * 1000).toLocaleString() + '<br>' + esc(c.comment) + '</div>').join('')
+      : '<p class="sub" style="margin:0">No comments yet.</p>';
+  }).catch(() => {});
+}
+
+function addFinalGateComment() {
+  if (!assess.currentRequestId) { alert("No active assessment"); return; }
+  const input = $("#final-comment-input");
+  const comment = input.value.trim();
+  if (!comment) return;
+  fetch("/api/assess/comments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ request_id: assess.currentRequestId, event_index: assess.cursor, comment }),
+  }).then(r => r.json()).then(res => {
+    if (res.status === "ok") {
+      input.value = "";
+      loadFinalGateComments();
+    } else {
+      alert("Comment failed: " + (res.error || "unknown error"));
+    }
+  }).catch(err => alert("Comment error: " + err));
+}
+
+function exportAssessmentRun(fmt) {
+  if (!assess.currentRequestId) { alert("No active assessment"); return; }
+  const url = "/api/assess/export?request_id=" + encodeURIComponent(assess.currentRequestId) + "&format=" + encodeURIComponent(fmt);
+  fetch(url, { credentials: "include" })
+    .then(r => r.json())
+    .then(res => {
+      if (fmt === "pdf" && res.content_base64) {
+        // Trigger download
+        const link = document.createElement("a");
+        link.href = "data:application/pdf;base64," + res.content_base64;
+        link.download = "assessment_export.pdf";
+        link.click();
+      } else {
+        // JSON download
+        const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "assessment_export.json";
+        link.click();
+      }
+    })
+    .catch(err => alert("Export error: " + err));
+}
+
+/* ============================================================
+   PHASE 4: Replay, Comparison & What-If Simulation
+   ============================================================ */
+
+// Replay state
+assess.replay = {
+  mode: false,
+  playing: false,
+  cursor: -1,
+  speed: 1,
+  timer: null,
+  recordedEvents: [],
+  recordedData: null,
+  recordedCursor: -1,
+};
+
+function enterReplayMode() {
+  if (!assess.data || assess.events.length === 0) return;
+  assess.replay.mode = true;
+  assess.replay.playing = false;
+  assess.replay.recordedEvents = [...assess.events];
+  assess.replay.recordedData = JSON.parse(JSON.stringify(assess.data));
+  assess.replay.recordedCursor = assess.cursor;
+  assess.replay.cursor = 0;
+  assess.replay.speed = 1;
+  renderReplayControls();
+  updateReplayDisplay();
+  $("#status").textContent = "Replay mode — drag slider or press Play";
+}
+
+function exitReplayMode() {
+  assess.replay.mode = false;
+  assess.replay.playing = false;
+  if (assess.replay.timer) {
+    clearTimeout(assess.replay.timer);
+    assess.replay.timer = null;
+  }
+  assess.events = assess.replay.recordedEvents;
+  assess.data = assess.replay.recordedData;
+  assess.cursor = assess.replay.recordedCursor;
+  assess.replay.recordedEvents = [];
+  assess.replay.recordedData = null;
+  assess.replay.recordedCursor = -1;
+  renderReplayControls();
+  renderAssessPipeline();
+  $("#status").textContent = "Exited replay mode";
+}
+
+function renderReplayControls() {
+  const panel = $("#assess-stage-detail");
+  if (!panel) return;
+  
+  if (assess.replay.mode) {
+    const total = assess.replay.recordedEvents.length;
+    panel.innerHTML = `
+      <div class="stage-detail-head">
+        <h4>Replay Mode</h4>
+        <p class="sub">Step through the assessment audit trail</p>
+        <span class="gate-chip active">REPLAY</span>
+      </div>
+      <div class="replay-controls" style="margin:16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="btn primary" id="replay-play" style="min-width:100px">${assess.replay.playing ? "Pause" : "Play"}</button>
+        <button class="btn" id="replay-step-back" style="min-width:100px">Step Back</button>
+        <button class="btn" id="replay-step-fwd" style="min-width:100px">Step Forward</button>
+        <button class="btn" id="replay-exit" style="min-width:100px">Exit Replay</button>
+        <div style="flex:1;display:flex;align-items:center;gap:8px">
+          <label>Speed:</label>
+          <select id="replay-speed" style="width:auto">
+            <option value="0.5" ${assess.replay.speed === 0.5 ? 'selected':''}>0.5×</option>
+            <option value="1" ${assess.replay.speed === 1 ? 'selected':''}>1×</option>
+            <option value="2" ${assess.replay.speed === 2 ? 'selected':''}>2×</option>
+            <option value="4" ${assess.replay.speed === 4 ? 'selected':''}>4×</option>
+          </select>
+        </div>
+      </div>
+      <div class="replay-timeline" style="margin-top:16px">
+        <input type="range" id="replay-slider" min="0" max="${assess.replay.recordedEvents.length - 1}" value="${assess.replay.cursor}" style="width:100%">
+        <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px">
+          <span>Event 0</span>
+          <span id="replay-current-pos">Event ${assess.replay.cursor + 1} of ${assess.replay.recordedEvents.length}</span>
+          <span>Event ${assess.replay.recordedEvents.length}</span>
+        </div>
+      </div>
+      <div id="replay-event-detail" style="margin-top:16px"></div>
+    `;
+    
+    $("#replay-play").addEventListener("click", toggleReplayPlay);
+    $("#replay-step-back").addEventListener("click", () => stepReplay(-1));
+    $("#replay-step-fwd").addEventListener("click", () => stepReplay(1));
+    $("#replay-exit").addEventListener("click", exitReplayMode);
+    $("#replay-speed").addEventListener("change", (e) => { assess.replay.speed = parseFloat(e.target.value); });
+    $("#replay-slider").addEventListener("input", (e) => { seekReplay(parseInt(e.target.value)); });
+    updateReplayDisplay();
+  }
+}
+
+function toggleReplayPlay() {
+  assess.replay.playing = !assess.replay.playing;
+  renderReplayControls();
+  if (assess.replay.playing) {
+    playReplayStep();
+  }
+}
+
+function playReplayStep() {
+  if (!assess.replay.playing || assess.replay.cursor >= assess.replay.recordedEvents.length - 1) {
+    assess.replay.playing = false;
+    renderReplayControls();
+    return;
+  }
+  stepReplay(1);
+  const delay = 800 / assess.replay.speed;
+  assess.replay.timer = setTimeout(playReplayStep, delay);
+}
+
+function stepReplay(delta) {
+  const newCursor = Math.max(0, Math.min(assess.replay.cursor + delta, assess.replay.recordedEvents.length - 1));
+  seekReplay(newCursor);
+}
+
+function seekReplay(cursor) {
+  assess.replay.cursor = Math.max(0, Math.min(cursor, assess.replay.recordedEvents.length - 1));
+  updateReplayDisplay();
+}
+
+function updateReplayDisplay() {
+  if (!assess.replay.mode) return;
+  const total = assess.replay.recordedEvents.length;
+  const cursor = assess.replay.cursor;
+  $("#replay-slider").max = total - 1;
+  $("#replay-slider").value = cursor;
+  $("#replay-current-pos").textContent = `Event ${cursor + 1} of ${total}`;
+  
+  if (total > 0) {
+    const ev = assess.replay.recordedEvents[cursor];
+    const stageLabel = ASSESS_STAGE_KEYS.has(ev.stage) ? (ASSESS_STAGES.find((s) => s.key === ev.stage) || {}).label : label(ev.stage);
+    const detail = `
+      <div style="padding:12px;border:1px solid var(--line);border-radius:8px;background:#fafafa">
+        <div style="font-weight:600;margin-bottom:4px">${esc(stageLabel || ev.stage)} · <span class="ev-name">${esc(label(ev.event))}</span></div>
+        <div style="color:var(--muted);font-size:12px">+${fmt(ev.elapsed_ms)} ms</div>
+        ${detailText(ev.detail) ? '<div class="ev-detail" style="margin-top:4px;font-family:monospace;font-size:11px">' + esc(detailText(ev.detail)) + '</div>' : ''}
+      </div>
+    `;
+    $("#replay-event-detail").innerHTML = detail;
+  }
+  
+  renderAssessStages();
+  renderAssessEventLog();
+  renderAssessStageDetail();
+}
+
+/* ---------- Side-by-Side Comparison ---------- */
+
+assess.comparison = {
+  mode: false,
+  runA: null,
+  runB: null,
+};
+
+function enterComparisonMode(runAId) {
+  if (!assess.currentRequestId) { alert("No active assessment to compare"); return; }
+  const url = "/api/assess/export?request_id=" + encodeURIComponent(runAId) + "&format=json";
+  fetch(url, { credentials: "include" })
+    .then(r => r.json())
+    .then(res => {
+      if (res.data) {
+        assess.comparison.mode = true;
+        assess.comparison.runA = { request_id: runAId, data: res.data, events: res.data.assessment?.audit || [] };
+        assess.comparison.runB = { 
+          request_id: assess.currentRequestId, 
+          data: assess.data, 
+          events: assess.events 
+        };
+        renderComparisonView();
+        $("#status").textContent = "Comparison mode — Run A: " + runAId.slice(0,8) + " vs Run B: current";
+      } else {
+        alert("Failed to load comparison run: " + (res.error || "unknown"));
+      }
+    })
+    .catch(err => alert("Load error: " + err));
+}
+
+function exitComparisonMode() {
+  assess.comparison.mode = false;
+  assess.comparison.runA = null;
+  assess.comparison.runB = null;
+  renderAssessPipeline();
+  $("#status").textContent = "Exited comparison mode";
+}
+
+function renderComparisonView() {
+  const panel = $("#assess-stage-detail");
+  if (!panel || !assess.comparison.runA || !assess.comparison.runB) return;
+  
+  const A = assess.comparison.runA;
+  const B = assess.comparison.runB;
+  const decA = A.data?.assessment?.decision || {};
+  const decB = B.data?.assessment?.decision || {};
+  
+  const decisions = [
+    { label: "Disposition", key: "disposition", A: decA.disposition, B: decB.disposition },
+    { label: "Outcome State", key: "outcome_state", A: decA.outcome_state, B: decB.outcome_state },
+    { label: "Confidence", key: "confidence", A: decA.confidence, B: decB.confidence },
+    { label: "Net Value", key: "net_value", A: decA.net_value, B: decB.net_value },
+    { label: "ROI %", key: "roi_pct", A: decA.roi_pct, B: decB.roi_pct },
+    { label: "Attribution", key: "attribution", A: decA.attribution, B: decB.attribution },
+    { label: "Hard Gate Failed", key: "hard_gate_failed", A: decA.hard_gate_failed, B: decB.hard_gate_failed },
+  ];
+  
+  const metricDeltas = [];
+  const metricsA = A.data?.assessment?.deltas || {};
+  const metricsB = B.data?.assessment?.deltas || {};
+  const allMetrics = new Set([...Object.keys(metricsA), ...Object.keys(metricsB)]);
+  allMetrics.forEach(m => {
+    const a = metricsA[m] || {};
+    const b = metricsB[m] || {};
+    metricDeltas.push({
+      metric: m,
+      a_improvement: a.improvement, a_target_progress: a.target_progress,
+      b_improvement: b.improvement, b_target_progress: b.target_progress,
+    });
+  });
+  
+  const decisionsHtml = decisions.map(d => {
+    const diff = d.A !== d.B ? ' style="background:#fff3cd"' : '';
+    return `<tr${diff}><td><strong>${esc(d.label)}</strong></td><td>${esc(String(d.A ?? "—"))}</td><td>${esc(String(d.B ?? "—"))}</td></tr>`;
+  }).join("");
+  
+  const metricsHtml = metricDeltas.map(m => {
+    const aImp = m.a_improvement !== undefined ? fmt(m.a_improvement) : "—";
+    const bImp = m.b_improvement !== undefined ? fmt(m.b_improvement) : "—";
+    const aProg = m.a_target_progress !== undefined ? (m.a_target_progress * 100).toFixed(1) + "%" : "—";
+    const bProg = m.b_target_progress !== undefined ? (m.b_target_progress * 100).toFixed(1) + "%" : "—";
+    const diff = (m.a_improvement !== m.b_improvement) ? ' style="background:#fff3cd"' : '';
+    return `<tr${diff}><td><strong>${esc(m.metric)}</strong></td><td>${aImp}</td><td>${bImp}</td><td>${aProg}</td><td>${bProg}</td></tr>`;
+  }).join("");
+  
+  const panel = $("#assess-stage-detail");
+  panel.innerHTML = `
+    <div class="stage-detail-head">
+      <h4>Comparison — Run A vs Run B</h4>
+      <p class="sub">Run A: ${esc(A.request_id.slice(0,8))}... vs Run B: ${esc(B.request_id.slice(0,8))}...</p>
+      <button class="btn" id="comparison-exit" style="margin-left:auto">Exit Comparison</button>
+    </div>
+    <h5 style="margin:16px 0 8px">Decision Comparison</h5>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid var(--line)"></th><th style="padding:6px;border-bottom:1px solid var(--line);text-align:center">Run A</th><th style="padding:6px;border-bottom:1px solid var(--line);text-align:center">Run B</th></tr></thead>
+      <tbody>${decisionsHtml}</tbody>
+    </table>
+    <h5 style="margin:16px 0 8px">Metric Deltas</h5>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid var(--line)"></th><th style="padding:6px;border-bottom:1px solid var(--line);text-align:center">Improvement A</th><th style="padding:6px;border-bottom:1px solid var(--line);text-align:center">Improvement B</th><th style="padding:6px;border-bottom:1px solid var(--line);text-align:center">Target Progress A</th><th style="padding:6px;border-bottom:1px solid var(--line);text-align:center">Target Progress B</th></tr></thead>
+      <tbody>${metricsHtml}</tbody>
+    </table>
+  `;
+  $("#comparison-exit").addEventListener("click", exitComparisonMode);
+}
+
+function exitComparisonMode() {
+  assess.comparison.mode = false;
+  assess.comparison.runA = null;
+  assess.comparison.runB = null;
+  renderAssessPipeline();
+  $("#status").textContent = "Exited comparison mode";
+}
+
+/* ---------- What-If Simulation ---------- */
+
+assess.whatIf = {
+  mode: false,
+  originalData: null,
+  originalEvents: null,
+  modifiedObservations: {},
+};
+
+function enterWhatIfMode() {
+  if (!assess.data || !assess.events.length) { alert("No completed assessment to simulate"); return; }
+  assess.whatIf.mode = true;
+  assess.whatIf.originalData = JSON.parse(JSON.stringify(assess.data));
+  assess.whatIf.originalEvents = [...assess.events];
+  assess.whatIf.modifiedObservations = {};
+  renderWhatIfPanel();
+  $("#status").textContent = "What-If mode — modify post observations to see impact";
+}
+
+function exitWhatIfMode() {
+  assess.whatIf.mode = false;
+  if (assess.whatIf.originalData) {
+    assess.data = assess.whatIf.originalData;
+    assess.events = assess.whatIf.originalEvents;
+  }
+  assess.whatIf.originalData = null;
+  assess.whatIf.originalEvents = null;
+  assess.whatIf.modifiedObservations = {};
+  renderAssessPipeline();
+  $("#status").textContent = "Exited what-if mode";
+}
+
+function renderWhatIfPanel() {
+  if (!assess.data || !assess.data.assessment) return;
+  const deltas = assess.data.assessment.deltas || {};
+  const panel = $("#assess-stage-detail");
+  
+  let html = `
+    <div class="stage-detail-head">
+      <h4>What-If Simulation</h4>
+      <p class="sub">Modify post-observation values to instantly see impact on deltas and decision</p>
+      <button class="btn" id="whatif-exit" style="margin-left:auto">Exit What-If</button>
+    </div>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <div style="grid-column:1/-1;font-weight:600;padding:8px;background:#f0f0f0;border-radius:4px">Primary Metric: <strong>${esc(assess.data.assessment.primary_metric)}</strong> | Current Disposition: <span class="pill ${assess.data.assessment.decision?.disposition}">${esc(assess.data.assessment.decision?.disposition)}</span></div>
+  `;
+  
+  for (const [metricName, delta] of Object.entries(deltas)) {
+    const currentPost = delta.actual !== undefined ? delta.actual : (delta.target ?? 0);
+    const currentPre = delta.baseline ?? 0;
+    const direction = delta.direction || "up";
+    const target = delta.target ?? 0;
+    
+    html += `
+      <div style="padding:12px;border:1px solid var(--line);border-radius:8px;background:#fafafa">
+        <div style="font-weight:600;margin-bottom:8px">${esc(metricName)}</div>
+        <div class="field-grid" style="gap:8px">
+          <div class="field"><label>Pre (fixed)</label><input type="number" step="any" value="${fmt(currentPre)}" disabled></div>
+          <div class="field"><label>Post (editable)</label><input type="number" step="any" id="whatif-${metricName}" value="${fmt(currentPost)}" onchange="updateWhatIf('${metricName}', this.value)"></div>
+          <div class="field"><label>Target</label><input type="number" value="${fmt(target)}" disabled></div>
+          <div class="field"><label>Direction</label><input type="text" value="${esc(direction)}" disabled></div>
+        </div>
+        <div id="whatif-result-${metricName}" style="margin-top:8px;font-size:12px;color:var(--muted)">${renderWhatIfResult(metricName, currentPost, delta)}</div>
+      </div>
+    `;
+  }
+  
+  html += `
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn primary" id="whatif-recompute">Recompute All</button><button class="btn" id="whatif-reset">Reset to Original</button></div>
+  `;
+  
+  panel.innerHTML = html;
+  $("#whatif-exit").addEventListener("click", exitWhatIfMode);
+  $("#whatif-recompute").addEventListener("click", recomputeWhatIf);
+  $("#whatif-reset").addEventListener("click", () => {
+    assess.whatIf.modifiedObservations = {};
+    renderWhatIfPanel();
+  });
+  Object.keys(assess.data.assessment.deltas || {}).forEach(m => {
+    const input = $("#whatif-" + m);
+    if (input) input.addEventListener("change", (e) => updateWhatIf(m, e.target.value));
+  });
+}
+
+function renderWhatIfResult(metricName, postValue, delta) {
+  const direction = delta.direction || "up";
+  const target = delta.target ?? 0;
+  const baseline = delta.baseline ?? 0;
+  
+  let improvement;
+  if (direction === "up") improvement = postValue - baseline;
+  else improvement = baseline - postValue;
+  
+  const targetProgress = target !== baseline ? improvement / (direction === "up" ? target - baseline : baseline - target) : null;
+  const outcome = classifyWhatIfOutcome(improvement, targetProgress, delta);
+  
+  return `Improvement: <strong>${fmt(improvement)}</strong> | Target Progress: <strong>${targetProgress !== null ? (targetProgress * 100).toFixed(1) + "%" : "—"}</strong> | Projected Outcome: <span class="pill ${outcome}">${esc(outcome)}</span>`;
+}
+
+function classifyWhatIfOutcome(improvement, targetProgress, delta) {
+  if (improvement < 0) return "not_realized";
+  if (targetProgress === null) return "uncertain";
+  if (targetProgress >= 0.95) return "realized";
+  if (targetProgress > 0) return "partially_realized";
+  return "not_realized";
+}
+
+function updateWhatIf(metricName, value) {
+  const num = parseFloat(value);
+  if (isNaN(num)) return;
+  assess.whatIf.modifiedObservations[metricName] = num;
+  const delta = assess.data.assessment.deltas[metricName];
+  if (delta) {
+    $("#whatif-result-" + metricName).innerHTML = renderWhatIfResult(metricName, num, delta);
+  }
+  updateDecisionProjection();
+}
+
+function recomputeWhatIf() {
+  if (!assess.data || !assess.data.assessment) return;
+  
+  const newData = JSON.parse(JSON.stringify(assess.whatIf.originalData));
+  const deltas = newData.assessment.deltas || {};
+  
+  for (const [metricName, postValue] of Object.entries(assess.whatIf.modifiedObservations)) {
+    if (deltas[metricName]) {
+      deltas[metricName].actual = postValue;
+      const direction = deltas[metricName].direction || "up";
+      const baseline = deltas[metricName].baseline ?? 0;
+      const improvement = direction === "up" ? postValue - baseline : baseline - postValue;
+      deltas[metricName].improvement = improvement;
+      if (deltas[metricName].target !== undefined && deltas[metricName].target !== baseline) {
+        const gap = direction === "up" ? deltas[metricName].target - baseline : baseline - deltas[metricName].target;
+        deltas[metricName].target_progress = gap !== 0 ? improvement / gap : null;
+      }
+    }
+  }
+  
+  const primaryMetric = newData.assessment.primary_metric;
+  const primaryDelta = deltas[primaryMetric] || {};
+  const primaryImprovement = primaryDelta.improvement ?? 0;
+  const targetProgress = primaryDelta.target_progress ?? 0;
+  const confidence = newData.assessment.confidence || 0.5;
+  const attribution = newData.assessment.attribution || "correlation";
+  
+  let outcome = classifyWhatIfOutcome(primaryImprovement, targetProgress, { target: primaryDelta.target, baseline: primaryDelta.baseline });
+  let disposition;
+  if (outcome === "realized") disposition = confidence >= 0.5 ? "accept" : "defer";
+  else if (outcome === "partially_realized") disposition = "conditional_accept";
+  else if (outcome === "not_realized") disposition = "reject";
+  else disposition = "defer";
+  
+  newData.assessment.outcome_state = outcome;
+  newData.assessment.decision.disposition = disposition;
+  newData.assessment.decision.outcome_state = outcome;
+  
+  assess.data = newData;
+  assess.whatIf.modifiedObservations = {};
+  renderWhatIfPanel();
+  renderAssessStages();
+  renderAssessEventLog();
+  renderAssessStageDetail();
+  updateAssessProgress();
+  $("#status").textContent = "What-If recomputed — projected disposition: " + disposition;
+}
+
+function updateDecisionProjection() {
+  if (!assess.data || !assess.data.assessment) return;
+  const deltas = { ...assess.data.assessment.deltas };
+  for (const [m, v] of Object.entries(assess.whatIf.modifiedObservations)) {
+    if (deltas[m]) deltas[m].actual = v;
+  }
+  for (const [m, v] of Object.entries(assess.whatIf.modifiedObservations)) {
+    const delta = assess.data.assessment.deltas[m];
+    if (delta) {
+      $("#whatif-result-" + m).innerHTML = renderWhatIfResult(m, v, delta);
+    }
+  }
+}
+
+function classifyWhatIfOutcome(improvement, targetProgress, delta) {
+  if (improvement < 0) return "not_realized";
+  if (targetProgress === null) return "uncertain";
+  if (targetProgress >= 0.95) return "realized";
+  if (targetProgress > 0) return "partially_realized";
+  return "not_realized";
+}
+
+/* ---------- Video/GIF Export (using MediaRecorder) ---------- */
+
+assess.recording = {
+  mediaRecorder: null,
+  chunks: [],
+  stream: null,
+  recording: false,
+};
+
+async function startRecording() {
+  try {
+    const pipeline = $("#assess-pipeline");
+    if (!pipeline) { alert("Pipeline not visible"); return; }
+    
+    const stream = await pipeline.captureStream(10);
+    assess.recording.stream = stream;
+    assess.recording.chunks = [];
+    
+    const options = { mimeType: "video/webm;codecs=vp9" };
+    assess.recording.mediaRecorder = new MediaRecorder(stream, options);
+    
+    assess.recording.mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) assess.recording.chunks.push(e.data);
+    };
+    
+    assess.recording.mediaRecorder.onstop = () => {
+      const blob = new Blob(assess.recording.chunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "assessment_replay_" + Date.now() + ".webm";
+      link.click();
+      URL.revokeObjectURL(url);
+      assess.recording.chunks = [];
+    };
+    
+    assess.recording.mediaRecorder.start(100);
+    assess.recording.recording = true;
+    $("#status").textContent = "Recording started — click Stop when done";
+    renderRecordingControls();
+  } catch (err) {
+    alert("Recording failed: " + err.message + " (browser may not support captureStream/MediaRecorder)");
+  }
+}
+
+function stopRecording() {
+  if (assess.recording.mediaRecorder && assess.recording.recording) {
+    assess.recording.mediaRecorder.stop();
+    assess.recording.recording = false;
+    if (assess.recording.stream) {
+      assess.recording.stream.getTracks().forEach(t => t.stop());
+    }
+    $("#status").textContent = "Recording saved as WebM";
+    renderRecordingControls();
+  }
+}
+
+function renderRecordingControls() {
+  const panel = $("#assess-stage-detail");
+  if (!panel) return;
+  
+  if (assess.recording.recording) {
+    panel.innerHTML = `
+      <div class="stage-detail-head"><h4>Recording</h4><p class="sub">Capturing pipeline replay...</p><span class="gate-chip active">REC</span></div>
+      <button class="btn primary" id="rec-stop" style="margin-top:16px">Stop Recording & Download</button>
+    `;
+    $("#rec-stop").addEventListener("click", stopRecording);
+  } else {
+    panel.innerHTML = `
+      <div class="stage-detail-head"><h4>Video Export</h4><p class="sub">Record the pipeline replay as a WebM video</p></div>
+      <button class="btn primary" id="rec-start" style="margin-top:16px">Start Recording</button>
+    `;
+    $("#rec-start").addEventListener("click", startRecording);
+  }
+}
+
+function enterRecordingMode() {
+  if (!assess.data) { alert("No completed assessment to record"); return; }
+  enterReplayMode();
+  setTimeout(startRecording, 500);
+}
+
+/* ---------- Integration with Assess Tab ---------- */
+
+function addPhase4Controls() {
+  const header = $("#assess-pipeline .pipeline-header");
+  if (!header || header.querySelector("#phase4-controls")) return;
+  
+  const controls = document.createElement("div");
+  controls.id = "phase4-controls";
+  controls.style.cssText = "display:flex;gap:8px;margin-left:auto;flex-wrap:wrap";
+  controls.innerHTML = `
+    <button class="btn" id="btn-replay" title="Replay mode">▶ Replay</button>
+    <button class="btn" id="btn-compare" title="Compare with another run">⚖ Compare</button>
+    <button class="btn" id="btn-whatif" title="What-if simulation">🔮 What-If</button>
+    <button class="btn" id="btn-record" title="Record replay as video">🎥 Record</button>
+  `;
+  header.appendChild(controls);
+  
+  $("#btn-replay").addEventListener("click", () => {
+    if (assess.replay.mode) exitReplayMode();
+    else enterReplayMode();
+  });
+  $("#btn-compare").addEventListener("click", () => {
+    if (assess.comparison.mode) exitComparisonMode();
+    else {
+      const runA = prompt("Enter request_id of run to compare with:");
+      if (runA) enterComparisonMode(runA.trim());
+    }
+  });
+  $("#btn-whatif").addEventListener("click", () => {
+    if (assess.whatIf.mode) exitWhatIfMode();
+    else enterWhatIfMode();
+  });
+  $("#btn-record").addEventListener("click", enterRecordingMode);
+}
+
+// Call this when assess pipeline is shown
+const originalRenderAssessPipeline = renderAssessPipeline;
+renderAssessPipeline = function() {
+  originalRenderAssessPipeline();
+  addPhase4Controls();
 }
 
 function showAssessError(message) {

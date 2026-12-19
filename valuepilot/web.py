@@ -7,6 +7,7 @@ Run locally with:  python3 -m valuepilot serve
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import queue
@@ -35,6 +36,12 @@ _ASSESS_GATES: dict[str, dict[str, Any]] = {}
 _ASSESS_GATE_QUEUES: dict[str, queue.Queue[str]] = {}
 _ASSESS_GATES_LOCK = threading.Lock()
 
+# Phase 3: Evidence attachments and inline comments storage
+_ASSESS_EVIDENCE: dict[str, list[dict[str, Any]]] = {}  # request_id -> list of evidence
+_ASSESS_COMMENTS: dict[str, list[dict[str, Any]]] = {}  # request_id -> list of comments (event_index -> comment)
+_ASSESS_EVIDENCE_LOCK = threading.Lock()
+_ASSESS_COMMENTS_LOCK = threading.Lock()
+
 
 def _register_gate(request_id: str, stage: str, run: Any, scenario: Any, agents_run: list[str]) -> queue.Queue[str]:
     """Register a paused assessment at a gate, returning a queue for continuation signals."""
@@ -49,6 +56,46 @@ def _register_gate(request_id: str, stage: str, run: Any, scenario: Any, agents_
         }
         _ASSESS_GATE_QUEUES[request_id] = gate_queue
     return gate_queue
+
+
+def _add_evidence(request_id: str, evidence: dict[str, Any]) -> None:
+    """Add evidence attachment for a request."""
+    with _ASSESS_EVIDENCE_LOCK:
+        if request_id not in _ASSESS_EVIDENCE:
+            _ASSESS_EVIDENCE[request_id] = []
+        _ASSESS_EVIDENCE[request_id].append({
+            **evidence,
+            "attached_at": time.time(),
+            "id": f"ev-{len(_ASSESS_EVIDENCE[request_id]) + 1}",
+        })
+
+
+def _get_evidence(request_id: str) -> list[dict[str, Any]]:
+    """Get all evidence for a request."""
+    with _ASSESS_EVIDENCE_LOCK:
+        return _ASSESS_EVIDENCE.get(request_id, [])
+
+
+def _add_comment(request_id: str, event_index: int, comment: str, author: str = "operator") -> None:
+    """Add inline comment to an audit event."""
+    with _ASSESS_COMMENTS_LOCK:
+        if request_id not in _ASSESS_COMMENTS:
+            _ASSESS_COMMENTS[request_id] = []
+        _ASSESS_COMMENTS[request_id].append({
+            "event_index": event_index,
+            "comment": comment,
+            "author": author,
+            "created_at": time.time(),
+        })
+
+
+def _get_comments(request_id: str, event_index: int | None = None) -> list[dict[str, Any]]:
+    """Get comments for a request, optionally filtered by event index."""
+    with _ASSESS_COMMENTS_LOCK:
+        comments = _ASSESS_COMMENTS.get(request_id, [])
+        if event_index is not None:
+            return [c for c in comments if c["event_index"] == event_index]
+        return comments
 
 
 def _pop_gate(request_id: str) -> dict[str, Any] | None:
@@ -336,8 +383,12 @@ def _demo_stream(name: str, raw: dict[str, Any], request_id: str) -> Iterable[by
 def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
     """Run the assessment pipeline synchronously in the generator, yielding events as SSE.
     
-    Gates are auto-continued after yielding a stage_ready event.
-    This avoids threading/queue issues with wsgiref's buffering.
+    Phase 2: Manual gates with human judgment injection.
+    - Plan Gate: Contract editor (metrics, targets, guardrails)
+    - Challenge Gate: Findings resolution panel
+    - Final Gate: Approval dialog (accept/conditional/reject/defer + justification)
+    
+    Gates wait for `/api/assess/continue` with action payload.
     """
     _cleanup_stale_gates()
 
@@ -345,6 +396,75 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
         """Yield an SSE event with forced flush."""
         yield _sse(event, data)
         yield b": flush\n\n"
+
+    def _wait_for_continue(request_id: str, stage: str) -> dict[str, Any]:
+        """Wait for continue action from client. Returns action payload."""
+        gate_queue = _register_gate(request_id, stage, run, scenario, agents_run)
+        # Yield stage_ready with manual flag
+        yield from _sse_yield("stage_ready", {
+            "stage": stage,
+            "title": _stage_title(stage),
+            "summary": _stage_summary(stage, run),
+            "details": _stage_details(stage, run),
+            "can_continue": True,
+            "can_edit": stage in ("plan", "challenge", "final_gate"),
+            "auto_continue": False,  # MANUAL - wait for continue endpoint
+            "stage_data": _stage_data(stage, run),
+        })
+        # Wait for continue action
+        action = gate_queue.get()
+        _log("info", "continue_received", request_id=request_id, stage=stage, action=action.get("action"))
+        return action
+
+    def _stage_title(stage: str) -> str:
+        titles = {
+            "understand": "Understand",
+            "decompose": "Decompose",
+            "plan": "Plan Gate",
+            "execute": "Execute Gate",
+            "challenge": "Challenge Gate",
+            "verify": "Verification Gate",
+            "final_gate": "Final Gate",
+        }
+        return titles.get(stage, stage.title())
+
+    def _stage_summary(stage: str, run: Any) -> str:
+        if run.blocked:
+            return run.blocked_reason or f"{stage} requires attention"
+        summaries = {
+            "plan": "Review and approve measurement contract",
+            "challenge": "Resolve critical findings before proceeding",
+            "final_gate": "Approve final value decision",
+        }
+        return summaries.get(stage, f"{stage} gate")
+
+    def _stage_details(stage: str, run: Any) -> list[str]:
+        if stage == "plan":
+            plan_out = run.outputs.get("planning")
+            return plan_out.data.get("missing_fields", []) if plan_out else ["Contract incomplete"]
+        elif stage == "challenge":
+            critical = [f for f in run.findings if f.severity == "critical" and not f.resolved]
+            return [f.message for f in critical]
+        elif stage == "final_gate":
+            decision = run.outputs.get("final_gate")
+            return decision.data.get("rationale", []) if decision else ["Decision pending"]
+        return []
+
+    def _stage_data(stage: str, run: Any) -> dict:
+        if stage == "plan":
+            plan_out = run.outputs.get("planning")
+            return plan_out.data if plan_out else {}
+        elif stage == "challenge":
+            critical = [f for f in run.findings if f.severity == "critical" and not f.resolved]
+            material = [f for f in run.findings if f.severity == "material" and not f.resolved]
+            return {
+                "critical_findings": [{"id": f.id, "message": f.message, "criterion": f.criterion, "resolved": f.resolved} for f in critical],
+                "material_findings": [{"id": f.id, "message": f.message, "criterion": f.criterion, "resolved": f.resolved, "accepted_by_governance": f.accepted_by_governance} for f in material],
+            }
+        elif stage == "final_gate":
+            decision = run.outputs.get("final_gate")
+            return decision.data if decision else {}
+        return {}
 
     # Validate and load scenario
     if "fixture" in payload:
@@ -375,31 +495,6 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
     import time as _time
 
     llm = LLM()
-
-    def run_agent_sync(agent_cls, stage_name: str, *args) -> Any:
-        agent = agent_cls(llm)
-        run.log(agent.stage, "agent_started", {"agent": agent.name, "instance": agent.instance})
-        before = llm.cost()
-        started = _time.monotonic()
-        if agent.__class__.__name__ == "AgentPerformanceAgent":
-            output = agent.run(scenario, run, *args)
-        else:
-            output = agent.run(scenario, run)
-        duration_ms = round((_time.monotonic() - started) * 1000, 1)
-        run.agent_cost[agent.name] = round(llm.cost() - before, 4)
-        run.outputs[agent.name] = output
-        run.log(
-            agent.stage, "agent_completed",
-            {
-                "agent": agent.name,
-                "status": output.status,
-                "confidence": output.confidence,
-                "findings": len(output.findings),
-                "recommendation": output.recommendation,
-                "duration_ms": duration_ms,
-            },
-        )
-        return output
 
     _start_time = _time.monotonic()
     yield from _sse_yield("audit", {
@@ -447,40 +542,12 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
         run.blocked = "understand"
         run.blocked_reason = "; ".join(out.findings) or "business objective is not ready"
 
-    # GATE 1: After Understand (auto-continue)
-    if run.blocked:
-        yield from _sse_yield("stage_ready", {
-            "stage": "understand",
-            "title": "Understand",
-            "summary": "Business objective validation incomplete",
-            "details": out.findings,
-            "can_continue": True,
-            "can_edit": True,
-            "auto_continue": True,
-        })
-        run.blocked = None
-        run.blocked_reason = None
-
     # ===== STAGE 2: Decompose =====
     if not run.blocked:
         out = run_agent_sync(DecompositionAgent, "decompose", scenario)
         if out.status == "blocked":
             run.blocked = "decompose"
             run.blocked_reason = "; ".join(out.findings) or "outcome decomposition failed"
-
-    # GATE 2: After Decompose (auto-continue)
-    if run.blocked:
-        yield from _sse_yield("stage_ready", {
-            "stage": "decompose",
-            "title": "Decompose",
-            "summary": "Outcome decomposition failed",
-            "details": out.findings,
-            "can_continue": True,
-            "can_edit": True,
-            "auto_continue": True,
-        })
-        run.blocked = None
-        run.blocked_reason = None
 
     # ===== STAGE 3: Plan =====
     if not run.blocked:
@@ -492,20 +559,22 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
         else:
             run.log("plan", "gate_passed", {"contract_version": out.data.get("contract_version")})
 
-    # GATE 3: Plan Gate (auto-continue)
+    # GATE 3: Plan Gate (MANUAL - contract editor)
     if run.blocked:
-        yield from _sse_yield("stage_ready", {
-            "stage": "plan",
-            "title": "Plan Gate",
-            "summary": "Measurement contract requires approval",
-            "details": out.findings,
-            "contract": run.outputs.get("planning", {}).data if "planning" in run.outputs else {},
-            "can_continue": True,
-            "can_edit": True,
-            "auto_continue": True,
-        })
-        run.blocked = None
-        run.blocked_reason = None
+        action = yield from _wait_for_continue(request_id, "plan")
+        if action.get("action") == "continue":
+            # Apply contract edits if provided
+            if "contract" in action:
+                # Update contract in scenario
+                scenario.contract.update(action["contract"])
+            run.blocked = None
+            run.blocked_reason = None
+            run.log("plan", "gate_passed", {"contract_version": scenario.contract.get("version", 1)})
+        elif action.get("action") == "abort":
+            yield from _sse_yield("result", {"assessment": None, "markdown": "", "fixture": raw, "persisted": False, "aborted": True, "reason": "abort"})
+            yield _sse("done", {})
+            yield b": final-flush\n\n"
+            return
 
     # ===== STAGE 4: Execute + Attribution =====
     if not run.blocked:
@@ -520,24 +589,11 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
     if not run.blocked:
         run_agent_sync(AttributionAgent, "execute", scenario)
 
-    # GATE 4: Execute Gate (auto-continue)
-    if run.blocked:
-        yield from _sse_yield("stage_ready", {
-            "stage": "execute",
-            "title": "Execute Gate",
-            "summary": "Execution evidence incomplete",
-            "can_continue": True,
-            "can_edit": True,
-            "auto_continue": True,
-        })
-        run.blocked = None
-        run.blocked_reason = None
-
     # ===== STAGE 5: Challenge =====
     if not run.blocked:
         run_agent_sync(ChallengeAgent, "challenge", scenario)
 
-    # GATE 5: Challenge Gate (auto-continue)
+    # GATE 5: Challenge Gate (MANUAL - findings resolution)
     critical_open = [f for f in run.findings if f.severity == "critical" and not f.resolved]
     material_open = [f for f in run.findings if f.severity == "material" and not f.resolved]
     if not run.blocked and material_open and not critical_open:
@@ -547,17 +603,23 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
         run.log("challenge", "gate_blocked_by_critical", {"critical": [f.id for f in critical_open]})
 
     if run.blocked and run.blocked == "challenge":
-        yield from _sse_yield("stage_ready", {
-            "stage": "challenge",
-            "title": "Challenge Gate",
-            "summary": "Critical findings block value claim",
-            "details": [f.message for f in critical_open],
-            "findings": [{"id": f.id, "severity": f.severity, "message": f.message, "criterion": f.criterion} for f in critical_open],
-            "can_continue": True,
-            "can_edit": True,
-            "auto_continue": True,
-        })
-        run.blocked = None
+        action = yield from _wait_for_continue(request_id, "challenge")
+        if action.get("action") == "continue":
+            # Apply finding resolutions
+            for res in action.get("resolutions", []):
+                fid = res.get("finding_id")
+                finding = next((f for f in run.findings if f.id == fid), None)
+                if finding:
+                    finding.resolved = res.get("resolved", False)
+                    finding.accepted_by_governance = res.get("accepted_by_governance", False)
+            run.blocked = None
+            run.blocked_reason = None
+            run.log("challenge", "gate_passed", {})
+        elif action.get("action") == "abort":
+            yield from _sse_yield("result", {"assessment": None, "markdown": "", "fixture": raw, "persisted": False, "aborted": True, "reason": "abort"})
+            yield _sse("done", {})
+            yield b": final-flush\n\n"
+            return
 
     # ===== STAGE 6: Refine (if needed) =====
     if not run.blocked and material_open and not critical_open:
@@ -568,41 +630,38 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
     if not run.blocked:
         run_agent_sync(VerificationAgent, "verify", scenario)
 
-    # GATE 6: Verify Gate (auto-continue)
+    # GATE 6: Verify Gate (MANUAL)
     verification = run.outputs.get("verification")
     if verification and verification.data.get("status") == "fail":
         run.blocked = "verify"
 
     if run.blocked and run.blocked == "verify":
-        yield from _sse_yield("stage_ready", {
-            "stage": "verify",
-            "title": "Verification Gate",
-            "summary": "Independent verification failed",
-            "details": [c["detail"] for c in verification.data.get("checks", []) if c["status"] == "fail"] if verification else [],
-            "checks": verification.data.get("checks", []) if verification else [],
-            "can_continue": True,
-            "can_edit": True,
-            "auto_continue": True,
-        })
-        run.blocked = None
+        action = yield from _wait_for_continue(request_id, "verify")
+        if action.get("action") == "continue":
+            run.blocked = None
+        elif action.get("action") == "abort":
+            yield from _sse_yield("result", {"assessment": None, "markdown": "", "fixture": raw, "persisted": False, "aborted": True, "reason": "abort"})
+            yield _sse("done", {})
+            yield b": final-flush\n\n"
+            return
 
     # ===== STAGE 8: Final Gate =====
     gate_output = run_agent_sync(FinalGateAgent, "final_gate", scenario)
     decision = gate_output.data["decision"]
 
-    # GATE 7: Final Gate (human approval may be required - auto-continue for now)
+    # GATE 7: Final Gate (MANUAL - approval dialog)
     requires_human = decision.get("requires_human_approval", False)
     if requires_human:
-        yield from _sse_yield("stage_ready", {
-            "stage": "final_gate",
-            "title": "Final Gate",
-            "summary": "Human approval required",
-            "details": decision.get("rationale", []),
-            "decision": decision,
-            "can_continue": True,
-            "can_edit": False,
-            "auto_continue": True,
-        })
+        action = yield from _wait_for_continue(request_id, "final_gate")
+        if action.get("action") == "continue":
+            # Apply decision override
+            override = action.get("decision_override", {})
+            decision.update(override)
+        elif action.get("action") == "abort":
+            yield from _sse_yield("result", {"assessment": None, "markdown": "", "fixture": raw, "persisted": False, "aborted": True, "reason": "abort"})
+            yield _sse("done", {})
+            yield b": final-flush\n\n"
+            return
 
     # ===== STAGE 9: Learning Feedback =====
     run_agent_sync(AgentPerformanceAgent, "learning", decision)
@@ -645,6 +704,75 @@ def _assess_continue(environ: dict[str, Any], start_response: Callable[..., Any]
         return _json_response(
             start_response, "500 Internal Server Error",
             {"error": "gate queue not found", "request_id": request_id}
+        )
+
+
+def _assess_export(request_id: str, fmt: str, start_response: Callable[..., Any]) -> Iterable[bytes]:
+    """Export annotated assessment run as JSON or PDF."""
+    gate_data = _get_gate(request_id)
+    if not gate_data:
+        return _json_response(
+            start_response, "404 Not Found",
+            {"error": "no assessment found for this request_id", "request_id": request_id}
+        )
+
+    # Get assessment data from the gate
+    run = gate_data.get("run")
+    scenario = gate_data.get("scenario")
+    if not run or not run.outputs.get("final_gate"):
+        return _json_response(
+            start_response, "404 Not Found",
+            {"error": "assessment not complete", "request_id": request_id}
+        )
+
+    decision = run.outputs["final_gate"].data["decision"]
+    assessment_data = {
+        "request_id": request_id,
+        "scenario_id": scenario.id if scenario else "unknown",
+        "initiative_id": scenario.initiative.get("id") if scenario else "unknown",
+        "exported_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "decision": decision,
+        "evidence": _get_evidence(request_id),
+        "comments": _get_comments(request_id),
+        "audit_trail": run.audit if hasattr(run, "audit") else [],
+    }
+
+    if fmt == "pdf":
+        # Generate simple PDF content (in practice, would use a proper PDF library)
+        pdf_content = f"""ValuePilot Assessment Export
+Request ID: {request_id}
+Scenario: {assessment_data['scenario_id']}
+Initiative: {assessment_data['initiative_id']}
+Exported: {assessment_data['exported_at']}
+
+Decision: {decision.get('disposition', '—')}
+Outcome State: {decision.get('outcome_state', '—')}
+Confidence: {decision.get('confidence', '—')}
+Net Value: ${decision.get('net_value', '—')}
+ROI: {decision.get('roi_pct', '—')}
+
+Rationale:
+{chr(10).join('- ' + r for r in decision.get('rationale', []))}
+
+Follow-ups:
+{chr(10).join('- ' + f for f in decision.get('follow_ups', []))}
+
+Evidence ({len(assessment_data['evidence'])} items):
+{chr(10).join(f'- {e.get("id", "?")} ({e.get("type", "?")}): {e.get("description", "")}' for e in assessment_data['evidence'])}
+
+Comments ({len(assessment_data['comments'])} items):
+{chr(10).join(f'- Event #{c["event_index"]} by {c["author"]}: {c["comment"]}' for c in assessment_data['comments'])}
+"""
+        return _json_response(
+            start_response, "200 OK",
+            {"format": "pdf", "content_base64": base64.b64encode(pdf_content.encode()).decode()},
+            extra=[("Content-Type", "application/json")]
+        )
+    else:
+        return _json_response(
+            start_response, "200 OK",
+            {"format": "json", "data": assessment_data},
+            extra=[("Content-Type", "application/json")]
         )
 
 
@@ -882,6 +1010,80 @@ def _route(environ: dict[str, Any], start_response: Callable[..., Any]) -> Itera
         if not req_id:
             return _json_response(start_response, "400 Bad Request", {"error": "request_id required"})
         return _assess_continue(environ, start_response, request_id, action, req_id)
+
+    # Phase 3: Evidence upload endpoint
+    if method == "POST" and path == "/api/assess/evidence":
+        gate = _auth_gate(environ, start_response)
+        if gate:
+            return gate
+        limited = _check_rate(start_response, environ, "assess", request_id)
+        if limited:
+            return limited
+        payload = _read_json(environ)
+        if not isinstance(payload, dict):
+            return _json_response(start_response, "400 Bad Request", {"error": "request body must be a JSON object"})
+        req_id = payload.get("request_id")
+        evidence = payload.get("evidence")
+        if not req_id or not evidence:
+            return _json_response(start_response, "400 Bad Request", {"error": "request_id and evidence required"})
+        _add_evidence(req_id, evidence)
+        return _json_response(start_response, "200 OK", {"status": "ok", "evidence_id": evidence.get("id", "unknown")})
+
+    # Phase 3: Comments endpoint
+    if method == "POST" and path == "/api/assess/comments":
+        gate = _auth_gate(environ, start_response)
+        if gate:
+            return gate
+        limited = _check_rate(start_response, environ, "assess", request_id)
+        if limited:
+            return limited
+        payload = _read_json(environ)
+        if not isinstance(payload, dict):
+            return _json_response(start_response, "400 Bad Request", {"error": "request body must be a JSON object"})
+        req_id = payload.get("request_id")
+        event_index = payload.get("event_index")
+        comment = payload.get("comment")
+        if not req_id or event_index is None or not comment:
+            return _json_response(start_response, "400 Bad Request", {"error": "request_id, event_index, and comment required"})
+        _add_comment(req_id, int(event_index), comment)
+        return _json_response(start_response, "200 OK", {"status": "ok"})
+
+    if method == "GET" and path == "/api/assess/comments":
+        gate = _auth_gate(environ, start_response)
+        if gate:
+            return gate
+        query = parse.parse_qs(environ.get("QUERY_STRING") or "")
+        req_id = (query.get("request_id") or [""])[0]
+        event_index = query.get("event_index")
+        if not req_id:
+            return _json_response(start_response, "400 Bad Request", {"error": "request_id required"})
+        idx = int(event_index[0]) if event_index else None
+        comments = _get_comments(req_id, idx)
+        return _json_response(start_response, "200 OK", {"comments": comments})
+
+    # Phase 3: Evidence GET endpoint
+    if method == "GET" and path == "/api/assess/evidence":
+        gate = _auth_gate(environ, start_response)
+        if gate:
+            return gate
+        query = parse.parse_qs(environ.get("QUERY_STRING") or "")
+        req_id = (query.get("request_id") or [""])[0]
+        if not req_id:
+            return _json_response(start_response, "400 Bad Request", {"error": "request_id required"})
+        evidence = _get_evidence(req_id)
+        return _json_response(start_response, "200 OK", {"evidence": evidence})
+
+    # Phase 3: Export endpoint
+    if method == "GET" and path == "/api/assess/export":
+        gate = _auth_gate(environ, start_response)
+        if gate:
+            return gate
+        query = parse.parse_qs(environ.get("QUERY_STRING") or "")
+        req_id = (query.get("request_id") or [""])[0]
+        fmt = (query.get("format") or ["json"])[0]  # json | pdf
+        if not req_id:
+            return _json_response(start_response, "400 Bad Request", {"error": "request_id required"})
+        return _assess_export(req_id, fmt, start_response)
 
     return _json_response(start_response, "404 Not Found", {"error": "not found", "request_id": request_id})
 
