@@ -574,13 +574,13 @@
 const $ = (sel) => document.querySelector(sel);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (v) => {
-  if (v === null || v === undefined || v === "") return "—";
+  if (v === null || v === undefined || v === "") return "-";
   if (typeof v === "number") return v.toLocaleString(undefined, { maximumFractionDigits: 2 });
   return esc(v);
 };
-const label = (v) => esc(String(v ?? "—").replace(/_/g, " "));
+const label = (v) => esc(String(v ?? "-").replace(/_/g, " "));
 const D_CLASSES = new Set(["accept", "conditional_accept", "reject", "defer"]);
-const kv = (rows) => '<dl class="kv">' + rows.map(([k, v]) => "<div><dt>" + esc(k) + "</dt><dd>" + (v === null || v === undefined || v === "" ? "—" : v) + "</dd></div>").join("") + "</dl>";
+const kv = (rows) => '<dl class="kv">' + rows.map(([k, v]) => "<div><dt>" + esc(k) + "</dt><dd>" + (v === null || v === undefined || v === "" ? "-" : v) + "</dd></div>").join("") + "</dl>";
 const chips = (items, cls) => (items || []).map((x) => '<span class="chip ' + (cls || "") + '">' + esc(x) + "</span>").join("") ? '<span class="chips">' + (items || []).map((x) => '<span class="chip ' + (cls || "") + '">' + esc(x) + "</span>").join("") + "</span>" : "";
 let busy = false;
 
@@ -594,7 +594,7 @@ function storeText(store) {
   if (!store) return "";
   if (store.backend === "supabase") return "Supabase persistence";
   if (store.backend === "file") return "Local file persistence";
-  return "Persistence disabled" + (store.reason ? " — " + store.reason : "");
+  return "Persistence disabled" + (store.reason ? " - " + store.reason : "");
 }
 
 async function run(payload) {
@@ -619,10 +619,10 @@ async function run(payload) {
     if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
     render(data.assessment, data.markdown, data);
     let note = data.assessment.decision.disposition;
-    if (data.persisted) note += " — saved to portfolio (" + storeText(data.store) + ").";
-    else if (data.persistence_error) note += " — not saved: " + data.persistence_error;
-    else if (data.store && !data.store.enabled) note += " — not persisted. " + (data.store.reason || "");
-    $("#status").textContent = "Assessment complete — " + note;
+    if (data.persisted) note += " - saved to portfolio (" + storeText(data.store) + ").";
+    else if (data.persistence_error) note += " - not saved: " + data.persistence_error;
+    else if (data.store && !data.store.enabled) note += " - not persisted. " + (data.store.reason || "");
+    $("#status").textContent = "Assessment complete - " + note;
   } catch (err) {
     $("#status").textContent = "";
     renderError(err && err.message ? err.message : String(err));
@@ -648,29 +648,29 @@ function render(a, markdown, extra) {
 
   html += '<div class="banner ' + disp + '"><div class="decision">' +
     '<span class="pill ' + disp + '">' + esc(d.disposition || "n/a") + "</span>" +
-    "<h2>" + esc(a.initiative_id) + " — " + label(a.outcome_state) + "</h2></div>" +
-    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "—") + "</strong> · Owner <strong>" + esc(d.accountable_owner || "—") +
-    "</strong> · Status <strong>" + label(d.status) + "</strong> · Contract v" + esc(d.version ?? "—") + "</p>";
+    "<h2>" + esc(a.initiative_id) + " - " + label(a.outcome_state) + "</h2></div>" +
+    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "-") + "</strong> . Owner <strong>" + esc(d.accountable_owner || "-") +
+    "</strong> . Status <strong>" + label(d.status) + "</strong> . Contract v" + esc(d.version ?? "-") + "</p>";
 
-  const net = a.net_value !== null && a.net_value !== undefined ? fmt(a.net_value) : "—";
-  const roi = a.roi_pct !== null && a.roi_pct !== undefined ? fmt(a.roi_pct) + "%" : "—";
+  const net = a.net_value !== null && a.net_value !== undefined ? fmt(a.net_value) : "-";
+  const roi = a.roi_pct !== null && a.roi_pct !== undefined ? fmt(a.roi_pct) + "%" : "-";
   html += '<div class="stats">' +
     stat("Outcome state", label(a.outcome_state)) +
     stat("Confidence", fmt(a.confidence)) +
     stat("Attribution", esc(a.attribution)) +
     stat("Net realized value", net) +
     stat("ROI", roi) +
-    stat("Composite score" + (a.hard_gate_failed ? " · hard gate failed" : ""), fmt(a.composite_score), !!a.hard_gate_failed) +
+    stat("Composite score" + (a.hard_gate_failed ? " . hard gate failed" : ""), fmt(a.composite_score), !!a.hard_gate_failed) +
     "</div>";
   if (extra) {
     if (extra.persisted) {
-      html += '<div class="notice">Saved to portfolio · ' + esc(storeText(extra.store)) + " · id " + esc(extra.record_id || "") + "</div>";
+      html += '<div class="notice">Saved to portfolio . ' + esc(storeText(extra.store)) + " . id " + esc(extra.record_id || "") + "</div>";
     } else if (extra.persistence_error) {
       html += '<div class="notice bad">Portfolio persistence failed: ' + esc(extra.persistence_error) + "</div>";
     } else if (extra.store && !extra.store.enabled) {
       html += '<div class="notice">Not persisted: ' + esc(extra.store.reason || "persistence disabled") + "</div>";
     } else if (extra.viewed) {
-      html += '<div class="notice">Loaded from portfolio' + (extra.record_id ? " · id " + esc(extra.record_id) : "") + "</div>";
+      html += '<div class="notice">Loaded from portfolio' + (extra.record_id ? " . id " + esc(extra.record_id) : "") + "</div>";
     }
   }
   html += "</div>";
@@ -689,7 +689,7 @@ function render(a, markdown, extra) {
 
   const v = a.verification || {};
   const vClass = v.status === "pass" ? "ok" : v.status === "fail" ? "fail" : "muted";
-  html += '<section class="panel section"><h3>Independent verification — <span class="' + vClass + '">' + label(v.status || "not run") + "</span></h3>";
+  html += '<section class="panel section"><h3>Independent verification - <span class="' + vClass + '">' + label(v.status || "not run") + "</span></h3>";
   const checks = v.checks || [];
   if (checks.length) {
     html += '<div class="table-wrap"><table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody>' +
@@ -710,7 +710,7 @@ function render(a, markdown, extra) {
       '<td class="num">' + fmt(r.actual) + "</td>" +
       '<td class="num">' + fmt(r.target) + "</td>" +
       '<td class="num">' + fmt(r.improvement) + unit + "</td>" +
-      '<td class="num">' + (r.target_progress === null || r.target_progress === undefined ? "—" : fmt(r.target_progress)) + "</td></tr>";
+      '<td class="num">' + (r.target_progress === null || r.target_progress === undefined ? "-" : fmt(r.target_progress)) + "</td></tr>";
   }
   html += "</tbody></table></div></section>";
 
@@ -721,7 +721,7 @@ function render(a, markdown, extra) {
       findings.map((f) => {
         const status = f.resolved ? "Resolved" : f.accepted_by_governance ? "Accepted with condition" : "Open";
         return '<tr><td><strong>' + esc(f.id) + '</strong></td><td><span class="sev ' + esc(f.severity) + '">' + esc(f.severity) + "</span></td>" +
-          "<td>" + esc(f.agent) + "</td><td>" + ((f.evidence_ids || []).length ? esc(f.evidence_ids.join(", ")) : "—") + "</td>" +
+          "<td>" + esc(f.agent) + "</td><td>" + ((f.evidence_ids || []).length ? esc(f.evidence_ids.join(", ")) : "-") + "</td>" +
           "<td>" + esc(status) + "</td><td>" + esc(f.message) +
           (f.criterion ? '<div class="muted" style="font-size:12.5px;margin-top:3px">→ ' + esc(f.criterion) + "</div>" : "") + "</td></tr>";
       }).join("") + "</tbody></table></div>";
@@ -744,8 +744,8 @@ function render(a, markdown, extra) {
   if (perf) {
     const p = perf.data.portfolio || {};
     html += '<p class="sub">Verified outcome: <strong>' + (p.verified_outcome ? "yes" : "no") +
-      "</strong> · Plan accuracy: <strong>" + fmt(p.plan_accuracy) + "</strong> · Refinement iterations: <strong>" + fmt(p.refinement_iterations) +
-      "</strong> · Agent spend: <strong>$" + fmt(p.agent_spend_usd) + "</strong></p>";
+      "</strong> . Plan accuracy: <strong>" + fmt(p.plan_accuracy) + "</strong> . Refinement iterations: <strong>" + fmt(p.refinement_iterations) +
+      "</strong> . Agent spend: <strong>$" + fmt(p.agent_spend_usd) + "</strong></p>";
     html += '<div class="table-wrap"><table><thead><tr><th>Agent</th><th>Status</th><th class="num">Confidence</th><th class="num">Findings</th><th class="num">Cost (USD)</th></tr></thead><tbody>' +
       Object.entries(perf.data.per_agent || {}).map(([name, r]) => "<tr><td><strong>" + esc(name) + "</strong></td><td>" + esc(r.status) +
         '</td><td class="num">' + fmt(r.confidence) + '</td><td class="num">' + fmt(r.findings_raised) +
@@ -755,7 +755,7 @@ function render(a, markdown, extra) {
   }
   html += "</section></div>";
 
-  html += '<details class="raw"><summary>Raw JSON · Markdown · Audit trail (' + ((a.audit || []).length) + " events)</summary>" +
+  html += '<details class="raw"><summary>Raw JSON . Markdown . Audit trail (' + ((a.audit || []).length) + " events)</summary>" +
     '<pre aria-label="Raw JSON assessment">' + esc(JSON.stringify(a, null, 2)) + "</pre>" +
     '<pre aria-label="Markdown report">' + esc(markdown || "") + "</pre>" +
     '<pre aria-label="Audit trail">' + esc(JSON.stringify(a.audit || [], null, 2)) + "</pre></details>";
@@ -790,7 +790,7 @@ async function loadPortfolio() {
     const hardFails = records.filter((r) => r.hard_gate_failed).length;
 
     let html = '<div class="panel"><div class="toolbar"><div><h2>Portfolio dashboard</h2>' +
-      '<p class="meta" style="margin-top:3px">' + esc(storeText(store)) + (store.enabled ? "" : " · " + esc(store.reason || "")) + '</p></div>' +
+      '<p class="meta" style="margin-top:3px">' + esc(storeText(store)) + (store.enabled ? "" : " . " + esc(store.reason || "")) + '</p></div>' +
       '<button id="refresh-portfolio" class="btn small" type="button">Refresh</button></div>' +
       '<div class="stats">' +
       stat("Assessments", fmt(records.length)) +
@@ -815,12 +815,12 @@ async function loadPortfolio() {
         "</tr></thead><tbody>";
       for (const r of records) {
         const disp = D_CLASSES.has(r.disposition) ? r.disposition : "defer";
-        const created = r.created_at ? esc(String(r.created_at).replace("T", " ").slice(0, 16)) : "—";
+        const created = r.created_at ? esc(String(r.created_at).replace("T", " ").slice(0, 16)) : "-";
         html += "<tr><td>" + created + "</td><td><strong>" + esc(r.initiative_id) + '</strong><div class="muted" style="font-size:12px">' + esc(r.scenario_id || "") + "</div></td>" +
           '<td><span class="pill ' + disp + '">' + esc(r.disposition) + "</span></td>" +
-          "<td>" + label(r.outcome_state) + "</td><td>" + esc(r.primary_metric || "—") + "</td>" +
+          "<td>" + label(r.outcome_state) + "</td><td>" + esc(r.primary_metric || "-") + "</td>" +
           '<td class="num">' + fmt(r.confidence) + '</td><td class="num">' + fmt(r.net_value) + "</td>" +
-          "<td>" + esc(r.owner || "—") + "</td>" +
+          "<td>" + esc(r.owner || "-") + "</td>" +
           '<td><button class="btn small" type="button" data-view-id="' + esc(r.id) + '">View</button></td></tr>';
       }
       html += "</tbody></table></div>";
@@ -911,7 +911,7 @@ const DEMO_STAGES = [
   { key: "plan", number: 3, label: "Plan", blurb: "Lock and approve the measurement contract before work ships.", agents: ["planning"] },
   { key: "execute", number: 4, label: "Execute + attribute", blurb: "Climb the execution ladder, then attribute observed deltas.", agents: ["execution", "attribution"] },
   { key: "challenge", number: 5, label: "Challenge", blurb: "An independent adversarial judge hunts vanity metrics, weak baselines, and guardrail breaches.", agents: ["challenge"] },
-  { key: "refine", number: 6, label: "Refine", blurb: "Turn material findings into remediation actions — without moving the approved target.", agents: ["refinement"] },
+  { key: "refine", number: 6, label: "Refine", blurb: "Turn material findings into remediation actions - without moving the approved target.", agents: ["refinement"] },
   { key: "verify", number: 7, label: "Verify", blurb: "An independent instance recomputes every number straight from raw observations.", agents: ["verification"] },
   { key: "final_gate", number: 8, label: "Final gate", blurb: "The governed decision: accept, conditionally accept, reject, or defer.", agents: ["final_gate"] },
   { key: "learning", label: "Learning feedback", blurb: "Verified outcomes and plan accuracy flow back into agent performance.", agents: ["agent_performance"] },
@@ -962,7 +962,7 @@ function detailText(detail) {
     return Object.entries(detail).map(([k, v]) => {
       const val = v !== null && typeof v === "object" ? JSON.stringify(v) : String(v);
       return k.replace(/_/g, " ") + ": " + val;
-    }).join(" · ");
+    }).join(" . ");
   }
   return String(detail);
 }
@@ -984,21 +984,21 @@ function agentFacts(agentKey, data) {
     const hyps = (data.hypotheses || []).slice(0, 4).map((h) => esc(h.statement)).join("<br>");
     const more = (data.hypotheses || []).length > 4 ? "<br>+" + (data.hypotheses.length - 4) + " more hypotheses" : "";
     return kv([
-      ["Primary metric valid", data.primary_valid ? '<span class="ok">Yes — an outcome metric</span>' : '<span class="fail">No — not an outcome metric</span>'],
+      ["Primary metric valid", data.primary_valid ? '<span class="ok">Yes - an outcome metric</span>' : '<span class="fail">No - not an outcome metric</span>'],
       ["Outcome metrics", chips(data.outcome_metrics, "ok")],
       ["Activity / output metrics", chips(data.activity_metrics, "")],
       ["Guardrails", chips(data.guardrails, "warn")],
-      ["Dependencies", chips(data.dependencies, "info") || "—"],
+      ["Dependencies", chips(data.dependencies, "info") || "-"],
       ["Hypotheses", hyps + more],
     ]);
   }
   if (agentKey === "planning") {
     return kv([
       ["Contract version", "v" + esc(data.contract_version)],
-      ["Contract complete", data.contract_complete ? '<span class="ok">Yes</span>' : '<span class="fail">No — ' + esc((data.missing_fields || []).join(", ")) + "</span>"],
+      ["Contract complete", data.contract_complete ? '<span class="ok">Yes</span>' : '<span class="fail">No - ' + esc((data.missing_fields || []).join(", ")) + "</span>"],
       ["Primary metric", "<code>" + esc(data.primary_metric) + "</code>"],
       ["Expected impact", fmt(data.expected_impact)],
-      ["Total cost", typeof data.total_cost === "number" ? "$" + fmt(data.total_cost) : "—"],
+      ["Total cost", typeof data.total_cost === "number" ? "$" + fmt(data.total_cost) : "-"],
       ["Measurement window", fmt(data.measurement_window_days) + " days"],
       ["Attribution method", label(data.attribution_method)],
     ]);
@@ -1040,7 +1040,7 @@ function agentFacts(agentKey, data) {
       "<strong>" + esc(p.finding_id) + "</strong>: " + esc(p.action) + ' <span class="muted">(' + fmt(p.estimated_effort_days) + "d)</span>"
     ).join("<br>");
     return kv([
-      ["Target unchanged", data.target_unchanged ? '<span class="ok">Yes — approved target locked</span>' : '<span class="fail">No</span>'],
+      ["Target unchanged", data.target_unchanged ? '<span class="ok">Yes - approved target locked</span>' : '<span class="fail">No</span>'],
       ["Contract version", "v" + esc(data.contract_version)],
       ["Iterations", fmt(data.iterations)],
       ["Proposals", proposals],
@@ -1052,7 +1052,7 @@ function agentFacts(agentKey, data) {
       ["Checks passed", (data.checks || []).filter((c) => c.status === "pass").length + " / " + (data.checks || []).length],
       ["Critical failures", fmt(data.critical_failures)],
       ["Warnings", fmt(data.warnings)],
-      ["Recomputed", data.recomputed ? Object.keys(data.recomputed).length + " metrics from raw observations" : "—"],
+      ["Recomputed", data.recomputed ? Object.keys(data.recomputed).length + " metrics from raw observations" : "-"],
       ["As of", fmt(data.as_of)],
     ]);
   }
@@ -1061,8 +1061,8 @@ function agentFacts(agentKey, data) {
     return kv([
       ["Disposition", '<span class="pill ' + (D_CLASSES.has(dec.disposition) ? dec.disposition : "defer") + '">' + esc(dec.disposition) + "</span>"],
       ["Outcome state", label(dec.outcome_state)],
-      ["Net realized value", typeof dec.net_value === "number" ? "$" + fmt(dec.net_value) : "—"],
-      ["ROI", typeof dec.roi_pct === "number" ? fmt(dec.roi_pct) + "%" : "—"],
+      ["Net realized value", typeof dec.net_value === "number" ? "$" + fmt(dec.net_value) : "-"],
+      ["ROI", typeof dec.roi_pct === "number" ? fmt(dec.roi_pct) + "%" : "-"],
       ["Confidence", fmt(dec.confidence)],
       ["Accountable owner", esc(dec.accountable_owner)],
       ["Human approval", dec.requires_human_approval ? '<span class="warn">Required</span>' : "Not required"],
@@ -1074,7 +1074,7 @@ function agentFacts(agentKey, data) {
       ["Verified outcome", yesNo(p.verified_outcome)],
       ["Plan accuracy", fmt(p.plan_accuracy)],
       ["Refinement iterations", fmt(p.refinement_iterations)],
-      ["Agent spend", typeof p.agent_spend_usd === "number" ? "$" + fmt(p.agent_spend_usd) : "—"],
+      ["Agent spend", typeof p.agent_spend_usd === "number" ? "$" + fmt(p.agent_spend_usd) : "-"],
       ["Agents tracked", fmt(Object.keys(data.per_agent || {}).length)],
     ]);
   }
@@ -1092,7 +1092,7 @@ function stageInfo(stage) {
     info.meta = "Skipped";
     info.chip = "not run";
     info.chipClass = "neutral";
-    info.note = "This stage did not run in this scenario — an earlier critical finding blocked the path. The final gate still records a decision from the evidence collected.";
+    info.note = "This stage did not run in this scenario - an earlier critical finding blocked the path. The final gate still records a decision from the evidence collected.";
     return info;
   }
   if (stage.key === "refine") {
@@ -1186,7 +1186,7 @@ function renderDemoStages() {
       demo.selectedStage = stage.key;
       demo.manualStage = true;
       renderPipeline();
-      setDemoStatus("Inspecting stage " + (stage.number || "↻") + " — " + stage.label + ".");
+      setDemoStatus("Inspecting stage " + (stage.number || "↻") + " - " + stage.label + ".");
     });
   });
 }
@@ -1209,7 +1209,7 @@ function renderEventLog() {
     const current = i === demo.cursor;
     return '<li><button type="button" class="event-item" data-event-index="' + i + '"' + (current ? ' aria-current="true"' : "") + ">" +
       '<span class="ev-time">+' + fmt(ev.elapsed_ms) + " ms</span>" +
-      '<span class="ev-stage">' + esc(stageLabel || ev.stage) + " · <span class=\"ev-name\">" + label(ev.event) + "</span></span>" +
+      '<span class="ev-stage">' + esc(stageLabel || ev.stage) + " . <span class=\"ev-name\">" + label(ev.event) + "</span></span>" +
       (detailText(ev.detail) ? '<span class="ev-detail">' + esc(detailText(ev.detail)) + "</span>" : "") +
       "</button></li>";
   }).join("");
@@ -1282,17 +1282,17 @@ function updateStreamIndicators() {
   const total = demo.events.length;
   let modeText = "Idle";
   let dotClass = "";
-  let source = "—";
+  let source = "-";
   let message = "Ready.";
   if (demo.phase === "live") {
     modeText = "Receiving live stream"; dotClass = "live"; source = "SSE live";
     message = total ? "Receiving live audit events from the engine…" : "Connecting to the SSE stream…";
   } else if (demo.phase === "complete") {
     modeText = "Live run complete"; dotClass = "done"; source = "SSE (recorded)";
-    message = "Live stream finished — " + total + " audit events recorded.";
+    message = "Live stream finished - " + total + " audit events recorded.";
   } else if (demo.phase === "snapshot") {
     modeText = "Snapshot loaded"; dotClass = "done"; source = "REST snapshot";
-    message = "Live stream unavailable — loaded an engine snapshot via GET /api/demo.";
+    message = "Live stream unavailable - loaded an engine snapshot via GET /api/demo.";
   } else if (demo.phase === "replay") {
     modeText = demo.playing ? "Replaying recorded events" : "Replay paused"; dotClass = "replay"; source = "Recorded audit trail";
     message = demo.playing ? "Replaying recorded events (not live)…" : "Replay paused at recorded event " + (demo.cursor + 1) + " of " + total + ".";
@@ -1312,11 +1312,11 @@ function updateStreamIndicators() {
       const s = DEMO_STAGES.find((x) => x.key === last.stage);
       stageEl.textContent = s ? s.label : label(last.stage);
     } else {
-      stageEl.textContent = "—";
+      stageEl.textContent = "-";
     }
   }
   const elapsedEl = $("#live-elapsed");
-  if (elapsedEl) elapsedEl.textContent = last && last.elapsed_ms !== undefined ? fmt(last.elapsed_ms) + " ms" : "—";
+  if (elapsedEl) elapsedEl.textContent = last && last.elapsed_ms !== undefined ? fmt(last.elapsed_ms) + " ms" : "-";
   const sourceEl = $("#live-source");
   if (sourceEl) sourceEl.textContent = source;
   const stateEl = $("#demo-stream-state");
@@ -1358,7 +1358,7 @@ function renderDemoPending(message, isError) {
   box.innerHTML = isError ? '<div class="panel error" role="alert">' + esc(message) + "</div>" : '<p class="sub">' + esc(message) + "</p>";
   ["#demo-value", "#demo-challenge", "#demo-verify", "#demo-evidence"].forEach((sel) => {
     const el = $(sel);
-    if (el) el.innerHTML = '<p class="sub">' + esc(isError ? "No result — the pipeline did not complete." : message) + "</p>";
+    if (el) el.innerHTML = '<p class="sub">' + esc(isError ? "No result - the pipeline did not complete." : message) + "</p>";
   });
 }
 
@@ -1366,7 +1366,7 @@ function animateCounters(root) {
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.querySelectorAll("[data-count]").forEach((el) => {
     const to = Number(el.getAttribute("data-count"));
-    if (!Number.isFinite(to)) { el.textContent = "—"; return; }
+    if (!Number.isFinite(to)) { el.textContent = "-"; return; }
     const suffix = el.getAttribute("data-suffix") || "";
     const prefix = el.getAttribute("data-prefix") || "";
     const decimals = Number(el.getAttribute("data-decimals") || 0);
@@ -1394,10 +1394,10 @@ function renderDemoDecision() {
   const disp = D_CLASSES.has(d.disposition) ? d.disposition : "defer";
   const html = '<div class="demo-decision-banner ' + disp + '">' +
     '<div class="decision"><span class="pill ' + disp + '">' + esc(d.disposition || "n/a") + "</span>" +
-    "<h2>" + esc(a.initiative_id) + " — " + label(a.outcome_state) + "</h2></div>" +
-    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "—") + "</strong> · Owner <strong>" + esc(d.accountable_owner || "—") +
-    "</strong> · Contract v" + esc(d.version ?? "—") +
-    (d.requires_human_approval ? ' · <span class="warn">Human approval required</span>' : "") + "</p>" +
+    "<h2>" + esc(a.initiative_id) + " - " + label(a.outcome_state) + "</h2></div>" +
+    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "-") + "</strong> . Owner <strong>" + esc(d.accountable_owner || "-") +
+    "</strong> . Contract v" + esc(d.version ?? "-") +
+    (d.requires_human_approval ? ' . <span class="warn">Human approval required</span>' : "") + "</p>" +
     '<div class="kpis">' +
     countKpi("Net realized value", d.net_value, ' data-prefix="$" data-decimals="0"') +
     countKpi("ROI", d.roi_pct, ' data-suffix="%" data-decimals="2"') +
@@ -1408,7 +1408,7 @@ function renderDemoDecision() {
     '<div class="grid2" style="margin-top:14px"><div><h4 style="margin:0 0 6px">Why this decision</h4><ul class="clean">' +
     ((d.rationale || []).map((r) => "<li>" + esc(r) + "</li>").join("") || "<li>No rationale recorded.</li>") + "</ul></div>" +
     '<div><h4 style="margin:0 0 6px">Follow-ups</h4>' +
-    ((d.follow_ups || []).length ? '<ul class="clean">' + d.follow_ups.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>" : '<p class="sub">None — no follow-up conditions.</p>') +
+    ((d.follow_ups || []).length ? '<ul class="clean">' + d.follow_ups.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>" : '<p class="sub">None - no follow-up conditions.</p>') +
     "</div></div>";
   $("#demo-decision").innerHTML = html;
   animateCounters($("#demo-decision"));
@@ -1423,7 +1423,7 @@ function renderDemoValue() {
     const prog = typeof r.target_progress === "number" ? Math.max(0, Math.min(1, r.target_progress)) : null;
     const movedWrong = typeof r.improvement === "number" && r.improvement < 0;
     let badge, cls, width;
-    if (movedWrong) { badge = "Guardrail breach — moved the wrong way"; cls = "bad"; width = 100; }
+    if (movedWrong) { badge = "Guardrail breach - moved the wrong way"; cls = "bad"; width = 100; }
     else if (prog === null) { badge = "No change vs baseline"; cls = "warn"; width = 0; }
     else { const pctShown = Math.round(prog * 100); badge = pctShown + "% of target"; cls = prog >= 0.999 ? "ok" : "warn"; width = Math.max(4, pctShown); }
     const unit = r.unit ? " " + r.unit : "";
@@ -1451,7 +1451,7 @@ function renderDemoChallenge() {
       const sev = ["critical", "material", "minor"].includes(f.severity) ? f.severity : "minor";
       const status = f.resolved ? "Resolved" : f.accepted_by_governance ? "Accepted with conditions" : "Open";
       const cls = f.resolved ? "ok" : f.accepted_by_governance ? "warn" : "bad";
-      return '<div class="finding-card ' + sev + '"><div class="metric-head"><strong>' + esc(f.id) + " · " + label(f.agent) +
+      return '<div class="finding-card ' + sev + '"><div class="metric-head"><strong>' + esc(f.id) + " . " + label(f.agent) +
         '</strong><span class="chip ' + cls + '">' + esc(status) + "</span></div>" +
         "<p>" + esc(f.message) + "</p>" + (f.criterion ? '<div class="crit">→ ' + esc(f.criterion) + "</div>" : "") + "</div>";
     }).join("");
@@ -1459,7 +1459,7 @@ function renderDemoChallenge() {
   const refs = a.refinements || [];
   html += '<h4 style="margin:12px 0 6px">Refinement proposals</h4>';
   html += refs.length
-    ? '<ul class="clean">' + refs.map((p) => "<li><strong>" + esc(p.finding_id) + "</strong> — " + esc(p.action) + "</li>").join("") + "</ul>"
+    ? '<ul class="clean">' + refs.map((p) => "<li><strong>" + esc(p.finding_id) + "</strong> - " + esc(p.action) + "</li>").join("") + "</ul>"
     : '<p class="sub">No refinement loop ran for this scenario.</p>';
   $("#demo-challenge").innerHTML = html;
 }
@@ -1468,7 +1468,7 @@ function renderDemoVerification() {
   const v = (demo.data.assessment || {}).verification || {};
   const checks = v.checks || [];
   let html = '<p class="sub" style="margin-bottom:8px">Status <strong class="' + (v.status === "pass" ? "ok" : "fail") + '">' + label(v.status || "not run") +
-    "</strong> · " + checks.length + " checks recomputed independently of the producers.</p>";
+    "</strong> . " + checks.length + " checks recomputed independently of the producers.</p>";
   html += '<ul class="check-list">' + checks.map((c) => {
     const cls = c.status === "pass" ? "pass" : c.status === "fail" ? "fail" : "warning";
     const mark = c.status === "pass" ? "✓" : c.status === "fail" ? "✕" : "!";
@@ -1497,9 +1497,9 @@ function renderDemoEvidence() {
   ]) + "</div>";
   html += '<div><h4 style="margin:0 0 6px">Evidence register (' + evidence.length + ")</h4>" +
     (evidence.length ? evidence.map((e) =>
-      '<div class="roadmap-item" style="margin-bottom:7px"><h4>' + esc(e.id) + " · " + label(e.kind) +
+      '<div class="roadmap-item" style="margin-bottom:7px"><h4>' + esc(e.id) + " . " + label(e.kind) +
       ' <span class="tagline">' + esc(e.quality || "n/a") + " quality</span></h4><p>" + esc(e.source) +
-      (e.captured_at ? " · captured " + esc(e.captured_at) : "") + (e.detail ? "<br>" + esc(e.detail) : "") + "</p></div>"
+      (e.captured_at ? " . captured " + esc(e.captured_at) : "") + (e.detail ? "<br>" + esc(e.detail) : "") + "</p></div>"
     ).join("") : '<p class="sub">No evidence records.</p>') + "</div>";
   html += "</div>";
   html += '<h4 style="margin:14px 0 6px">Metric tree (' + metrics.length + ")</h4>";
@@ -1509,8 +1509,8 @@ function renderDemoEvidence() {
   html += '<h4 style="margin:14px 0 6px">Raw observations (' + observations.length + ")</h4>";
   html += '<div class="table-wrap"><table><thead><tr><th>Metric</th><th class="num">Value</th><th>Period</th><th>Observed</th><th>Source</th></tr></thead><tbody>' +
     observations.map((o) => "<tr><td>" + esc(o.metric) + '</td><td class="num">' + fmt(o.value) + "</td><td>" + esc(o.period) +
-      "</td><td>" + esc(o.observed_at || "—") + "</td><td>" + esc(o.source || "—") + "</td></tr>").join("") + "</tbody></table></div>";
-  html += '<p class="meta muted" style="margin-top:10px">These are the same raw observations the verification agent used to recompute the numbers — pre-aggregated claims are not accepted.</p>';
+      "</td><td>" + esc(o.observed_at || "-") + "</td><td>" + esc(o.source || "-") + "</td></tr>").join("") + "</tbody></table></div>";
+  html += '<p class="meta muted" style="margin-top:10px">These are the same raw observations the verification agent used to recompute the numbers - pre-aggregated claims are not accepted.</p>';
   $("#demo-evidence").innerHTML = html;
 }
 
@@ -1582,7 +1582,7 @@ async function fallbackDemo(fixture, seq) {
     const data = await res.json().catch(() => ({}));
     if (seq !== demo.streamSeq) return;
     if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
-    applyDemoSnapshot(data, fixture, "snapshot", "Live stream unavailable — loaded an engine snapshot via GET /api/demo.");
+    applyDemoSnapshot(data, fixture, "snapshot", "Live stream unavailable - loaded an engine snapshot via GET /api/demo.");
   } catch (err) {
     if (seq !== demo.streamSeq) return;
     showDemoError(err && err.message ? err.message : String(err));
@@ -1619,7 +1619,7 @@ function loadStream(fixture) {
     }
     if (demo.events.length && !demo.manualStage) demo.selectedStage = "final_gate";
     applyDemoSnapshot(data, fixture, "complete", "");
-    setDemoStatus("Live run complete — " + demo.events.length + " events, decision " + label(((data.assessment || {}).decision || {}).disposition || "n/a") + ".");
+    setDemoStatus("Live run complete - " + demo.events.length + " events, decision " + label(((data.assessment || {}).decision || {}).disposition || "n/a") + ".");
   });
   es.addEventListener("done", () => {
     if (demo.streamSeq !== seq) return;
@@ -1666,7 +1666,7 @@ function setDemoCursor(index) {
   demo.manualStage = false;
   renderPipeline();
   const stage = DEMO_STAGES.find((s) => s.key === (ev && ev.stage));
-  setDemoStatus("Recorded event " + (demo.cursor + 1) + " of " + demo.events.length + " — " + label((stage && stage.label) || (ev && ev.stage) || "") + " · " + label(ev && ev.event) + ".");
+  setDemoStatus("Recorded event " + (demo.cursor + 1) + " of " + demo.events.length + " - " + label((stage && stage.label) || (ev && ev.stage) || "") + " . " + label(ev && ev.event) + ".");
 }
 
 function replayStep() {
@@ -1675,7 +1675,7 @@ function replayStep() {
   if (demo.cursor >= demo.events.length - 1) {
     demo.playing = false;
     renderPipeline();
-    setDemoStatus("Replay complete — showing recorded event " + demo.events.length + " of " + demo.events.length + " (not live).");
+    setDemoStatus("Replay complete - showing recorded event " + demo.events.length + " of " + demo.events.length + " (not live).");
     return;
   }
   demo.cursor += 1;
@@ -1854,13 +1854,13 @@ function renderLabResult(data) {
   const a = (data && data.assessment) || {};
   const d = a.decision || {};
   const disp = D_CLASSES.has(d.disposition) ? d.disposition : "defer";
-  const net = d.net_value !== null && d.net_value !== undefined ? "$" + fmt(d.net_value) : "—";
-  const roi = d.roi_pct !== null && d.roi_pct !== undefined ? fmt(d.roi_pct) + "%" : "—";
+  const net = d.net_value !== null && d.net_value !== undefined ? "$" + fmt(d.net_value) : "-";
+  const roi = d.roi_pct !== null && d.roi_pct !== undefined ? fmt(d.roi_pct) + "%" : "-";
   let html = '<div class="demo-decision-banner ' + disp + '">' +
     '<div class="decision"><span class="pill ' + disp + '">' + esc(d.disposition || "n/a") + "</span>" +
-    "<h3>" + esc(a.initiative_id || "") + " — " + label(a.outcome_state) + "</h3></div>" +
-    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "—") + "</strong> · Outcome <strong>" + label(a.outcome_state) +
-    "</strong>" + (a.hard_gate_failed ? ' · <span class="fail">HARD GATE FAILED</span>' : "") + "</p>" +
+    "<h3>" + esc(a.initiative_id || "") + " - " + label(a.outcome_state) + "</h3></div>" +
+    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "-") + "</strong> . Outcome <strong>" + label(a.outcome_state) +
+    "</strong>" + (a.hard_gate_failed ? ' . <span class="fail">HARD GATE FAILED</span>' : "") + "</p>" +
     '<div class="kpis">' +
       labKpi("Net realized value", net) +
       labKpi("ROI", roi) +
@@ -1877,13 +1877,13 @@ function renderLabResult(data) {
       deltas.map(([name, r]) => "<tr><td><strong>" + esc(name) + "</strong></td>" +
         '<td class="num">' + fmt(r.baseline) + '</td><td class="num">' + fmt(r.actual) + '</td><td class="num">' + fmt(r.target) +
         '</td><td class="num">' + fmt(r.improvement) + (r.unit ? " " + esc(r.unit) : "") + '</td><td class="num">' +
-        (r.target_progress === null || r.target_progress === undefined ? "—" : fmt(r.target_progress)) + "</td></tr>").join("") +
+        (r.target_progress === null || r.target_progress === undefined ? "-" : fmt(r.target_progress)) + "</td></tr>").join("") +
       "</tbody></table></div>"
     : '<p class="sub">No metric deltas computed.</p>') + "</div>";
   const findings = a.findings || [];
   html += '<div><h4>Findings (' + findings.length + ")</h4>" + (findings.length
-    ? '<ul class="clean">' + findings.map((f) => "<li><strong>" + esc(f.id) + "</strong> [" + esc(f.severity) + "] " + esc(f.agent) + " — " + esc(f.message) + "</li>").join("") + "</ul>"
-    : '<p class="sub">No findings — the evidence satisfies every challenge check.</p>') + "</div>";
+    ? '<ul class="clean">' + findings.map((f) => "<li><strong>" + esc(f.id) + "</strong> [" + esc(f.severity) + "] " + esc(f.agent) + " - " + esc(f.message) + "</li>").join("") + "</ul>"
+    : '<p class="sub">No findings - the evidence satisfies every challenge check.</p>') + "</div>";
   $("#lab-result").innerHTML = html;
 }
 
@@ -1909,22 +1909,22 @@ async function runLabNow() {
     if (seq !== lab.seq) return;
     if (!res.ok) {
       $("#lab-result").innerHTML = '<div class="panel error" role="alert">Scenario error: ' + esc(data.error || "Request failed (" + res.status + ")") + "</div>";
-      setLabStatus("Scenario error — adjust the inputs and the engine will re-run.");
+      setLabStatus("Scenario error - adjust the inputs and the engine will re-run.");
       return;
     }
     renderLabResult(data);
-    setLabStatus("Engine result updated — Scenario Lab runs are not saved to the portfolio.");
+    setLabStatus("Engine result updated - Scenario Lab runs are not saved to the portfolio.");
   } catch (err) {
     if (seq !== lab.seq) return;
     $("#lab-result").innerHTML = '<div class="panel error" role="alert">Scenario Lab request failed: ' + esc((err && err.message) || String(err)) + "</div>";
-    setLabStatus("Request failed — check the server and try Run scenario again.");
+    setLabStatus("Request failed - check the server and try Run scenario again.");
   }
 }
 
 function scheduleLabRun() {
   if (!lab.base) return;
   if (lab.timer) clearTimeout(lab.timer);
-  setLabStatus("Inputs changed — re-running the engine…");
+  setLabStatus("Inputs changed - re-running the engine…");
   lab.timer = setTimeout(() => { lab.timer = null; runLabNow(); }, 450);
 }
 
@@ -2133,7 +2133,7 @@ $("#demo-reset").addEventListener("click", () => {
   demo.selectedStage = "final_gate";
   demo.manualStage = false;
   renderPipeline();
-  setDemoStatus("View reset — showing all " + demo.events.length + " recorded events.");
+  setDemoStatus("View reset - showing all " + demo.events.length + " recorded events.");
 });
 $("#demo-event-log").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-event-index]");
@@ -2192,7 +2192,7 @@ const ASSESS_STAGES = [
   { key: "plan", number: 3, label: "Plan", blurb: "Lock and approve the measurement contract before work ships.", agents: ["planning"] },
   { key: "execute", number: 4, label: "Execute + Attribute", blurb: "Climb the execution ladder, then attribute observed deltas.", agents: ["execution", "attribution"] },
   { key: "challenge", number: 5, label: "Challenge", blurb: "An independent adversarial judge hunts vanity metrics, weak baselines, and guardrail breaches.", agents: ["challenge"] },
-  { key: "refine", number: 6, label: "Refine", blurb: "Turn material findings into remediation actions — without moving the approved target.", agents: ["refinement"] },
+  { key: "refine", number: 6, label: "Refine", blurb: "Turn material findings into remediation actions - without moving the approved target.", agents: ["refinement"] },
   { key: "verify", number: 7, label: "Verify", blurb: "An independent instance recomputes every number straight from raw observations.", agents: ["verification"] },
   { key: "final_gate", number: 8, label: "Final Gate", blurb: "The governed decision: accept, conditionally accept, reject, or defer.", agents: ["final_gate"] },
   { key: "learning", label: "Learning Feedback", blurb: "Verified outcomes and plan accuracy flow back into agent performance.", agents: ["agent_performance"] },
@@ -2245,7 +2245,7 @@ function runAssessStream(payload) {
   // Send payload via fetch first, then connect to SSE
   // Since we can't POST to EventSource, we'll use a different approach:
   // Store the payload in a temp variable and the server will need to accept it via query param
-  // Actually, let's use a fetch+readable stream approach instead for POST+SSE
+  // Actually, let us use a fetch+readable stream approach instead for POST+SSE
   
   // Fallback: use fetch with stream
   useFetchStream(url, payload, seq);
@@ -2398,7 +2398,7 @@ function showPlanGatePanel(panel, data, stageData) {
   const attributionMethod = contract.attribution_method || "before_after";
   const failureCriteria = contract.failure_criteria || "";
   
-  let html = '<div class="stage-detail-head"><h4>Plan Gate — Measurement Contract</h4><p class="sub">Review and approve the measurement contract before execution. Missing fields are highlighted.</p></div>';
+  let html = '<div class="stage-detail-head"><h4>Plan Gate - Measurement Contract</h4><p class="sub">Review and approve the measurement contract before execution. Missing fields are highlighted.</p></div>';
   
   if (missing.length) {
     html += '<div class="finding-card critical" style="margin-bottom:12px"><strong>Missing required fields:</strong> ' + esc(missing.join(", ")) + '</div>';
@@ -2462,13 +2462,13 @@ function showChallengeGatePanel(panel, data, stageData) {
   const critical = stageData.critical_findings || [];
   const material = stageData.material_findings || [];
   
-  let html = '<div class="stage-detail-head"><h4>Challenge Gate — Resolve Findings</h4><p class="sub">Critical findings block the value claim. Resolve or accept each finding to proceed.</p></div>';
+  let html = '<div class="stage-detail-head"><h4>Challenge Gate - Resolve Findings</h4><p class="sub">Critical findings block the value claim. Resolve or accept each finding to proceed.</p></div>';
   
   if (critical.length) {
     html += '<h5 style="margin:12px 0 8px;color:var(--bad)">Critical Findings (must resolve)</h5>';
     critical.forEach((f, i) => {
       html += '<div class="finding-card critical" style="margin-bottom:8px;padding:12px"><div style="font-weight:600;margin-bottom:4px">' + esc(f.message) + '</div>';
-      html += '<div class="sub" style="margin-bottom:8px">Criterion: ' + esc(f.criterion || "—") + '</div>';
+      html += '<div class="sub" style="margin-bottom:8px">Criterion: ' + esc(f.criterion || "-") + '</div>';
       html += '<div class="row"><label class="check"><input type="checkbox" id="chal-resolve-' + i + '"' + (f.resolved ? ' checked' : '') + '> Mark resolved</label>';
       html += '<label class="check"><input type="checkbox" id="chal-accept-' + i + '"' + (f.accepted_by_governance ? ' checked' : '') + '> Accept with condition (governance)</label></div></div>';
     });
@@ -2478,7 +2478,7 @@ function showChallengeGatePanel(panel, data, stageData) {
     html += '<h5 style="margin:12px 0 8px;color:var(--warn)">Material Findings</h5>';
     material.forEach((f, i) => {
       html += '<div class="finding-card" style="margin-bottom:8px;padding:12px"><div style="font-weight:600;margin-bottom:4px">' + esc(f.message) + '</div>';
-      html += '<div class="sub" style="margin-bottom:8px">Criterion: ' + esc(f.criterion || "—") + '</div>';
+      html += '<div class="sub" style="margin-bottom:8px">Criterion: ' + esc(f.criterion || "-") + '</div>';
       html += '<div class="row"><label class="check"><input type="checkbox" id="mat-resolve-' + i + '"' + (f.resolved ? ' checked' : '') + '> Mark resolved</label>';
       html += '<label class="check"><input type="checkbox" id="mat-accept-' + i + '"' + (f.accepted_by_governance ? ' checked' : '') + '> Accept with condition (governance)</label></div></div>';
     });
@@ -2539,10 +2539,10 @@ function showFinalGatePanel(panel, data, stageData) {
   const followUps = decision.follow_ups || [];
   const requiresHuman = decision.requires_human_approval !== undefined ? decision.requires_human_approval : false;
   
-  let html = '<div class="stage-detail-head"><h4>Final Gate — Approval Required</h4><p class="sub">Human approval required for this value decision.</p></div>';
+  let html = '<div class="stage-detail-head"><h4>Final Gate - Approval Required</h4><p class="sub">Human approval required for this value decision.</p></div>';
   html += '<div class="decision-banner ' + esc(disp) + '" style="margin-bottom:16px;padding:12px;border-radius:8px;border:1px solid var(--line)"><strong>Proposed Disposition: </strong><span class="pill ' + esc(disp) + '">' + esc(disp) + '</span>';
-  html += '<p style="margin:8px 0 0"><strong>Outcome State:</strong> ' + esc(decision.outcome_state || "—") + '</p>';
-  html += '<p style="margin:8px 0 0"><strong>Confidence:</strong> ' + (decision.confidence !== undefined ? fmt(decision.confidence) : "—") + '</p>';
+  html += '<p style="margin:8px 0 0"><strong>Outcome State:</strong> ' + esc(decision.outcome_state || "-") + '</p>';
+  html += '<p style="margin:8px 0 0"><strong>Confidence:</strong> ' + (decision.confidence !== undefined ? fmt(decision.confidence) : "-") + '</p>';
   html += '<p style="margin:8px 0 0"><strong>Net Value:</strong> $' + fmt(decision.net_value) + ' <strong>ROI:</strong> ' + fmt(decision.roi_pct) + '%</p></div>';
   
   if (rationale.length) {
@@ -2755,7 +2755,7 @@ function enterReplayMode() {
   assess.replay.speed = 1;
   renderReplayControls();
   updateReplayDisplay();
-  $("#status").textContent = "Replay mode — drag slider or press Play";
+  $("#status").textContent = "Replay mode - drag slider or press Play";
 }
 
 function exitReplayMode() {
@@ -2777,7 +2777,7 @@ function exitReplayMode() {
 }
 
 function renderReplayControls() {
-  const panel = $("#assess-stage-detail");
+  // panel variable already declared above
   if (!panel) return;
   
   if (assess.replay.mode) {
@@ -2796,10 +2796,10 @@ function renderReplayControls() {
         <div style="flex:1;display:flex;align-items:center;gap:8px">
           <label>Speed:</label>
           <select id="replay-speed" style="width:auto">
-            <option value="0.5" ${assess.replay.speed === 0.5 ? 'selected':''}>0.5×</option>
-            <option value="1" ${assess.replay.speed === 1 ? 'selected':''}>1×</option>
-            <option value="2" ${assess.replay.speed === 2 ? 'selected':''}>2×</option>
-            <option value="4" ${assess.replay.speed === 4 ? 'selected':''}>4×</option>
+            <option value="0.5" ${assess.replay.speed === 0.5 ? 'selected':''}>0.5*</option>
+            <option value="1" ${assess.replay.speed === 1 ? 'selected':''}>1*</option>
+            <option value="2" ${assess.replay.speed === 2 ? 'selected':''}>2*</option>
+            <option value="4" ${assess.replay.speed === 4 ? 'selected':''}>4*</option>
           </select>
         </div>
       </div>
@@ -2866,7 +2866,7 @@ function updateReplayDisplay() {
     const stageLabel = ASSESS_STAGE_KEYS.has(ev.stage) ? (ASSESS_STAGES.find((s) => s.key === ev.stage) || {}).label : label(ev.stage);
     const detail = `
       <div style="padding:12px;border:1px solid var(--line);border-radius:8px;background:#fafafa">
-        <div style="font-weight:600;margin-bottom:4px">${esc(stageLabel || ev.stage)} · <span class="ev-name">${esc(label(ev.event))}</span></div>
+        <div style="font-weight:600;margin-bottom:4px">${esc(stageLabel || ev.stage)} . <span class="ev-name">${esc(label(ev.event))}</span></div>
         <div style="color:var(--muted);font-size:12px">+${fmt(ev.elapsed_ms)} ms</div>
         ${detailText(ev.detail) ? '<div class="ev-detail" style="margin-top:4px;font-family:monospace;font-size:11px">' + esc(detailText(ev.detail)) + '</div>' : ''}
       </div>
@@ -2902,7 +2902,7 @@ function enterComparisonMode(runAId) {
           events: assess.events 
         };
         renderComparisonView();
-        $("#status").textContent = "Comparison mode — Run A: " + runAId.slice(0,8) + " vs Run B: current";
+        $("#status").textContent = "Comparison mode - Run A: " + runAId.slice(0,8) + " vs Run B: current";
       } else {
         alert("Failed to load comparison run: " + (res.error || "unknown"));
       }
@@ -2919,7 +2919,7 @@ function exitComparisonMode() {
 }
 
 function renderComparisonView() {
-  const panel = $("#assess-stage-detail");
+  // panel variable already declared above
   if (!panel || !assess.comparison.runA || !assess.comparison.runB) return;
   
   const A = assess.comparison.runA;
@@ -2953,22 +2953,22 @@ function renderComparisonView() {
   
   const decisionsHtml = decisions.map(d => {
     const diff = d.A !== d.B ? ' style="background:#fff3cd"' : '';
-    return `<tr${diff}><td><strong>${esc(d.label)}</strong></td><td>${esc(String(d.A ?? "—"))}</td><td>${esc(String(d.B ?? "—"))}</td></tr>`;
+    return `<tr${diff}><td><strong>${esc(d.label)}</strong></td><td>${esc(String(d.A ?? "-"))}</td><td>${esc(String(d.B ?? "-"))}</td></tr>`;
   }).join("");
   
   const metricsHtml = metricDeltas.map(m => {
-    const aImp = m.a_improvement !== undefined ? fmt(m.a_improvement) : "—";
-    const bImp = m.b_improvement !== undefined ? fmt(m.b_improvement) : "—";
-    const aProg = m.a_target_progress !== undefined ? (m.a_target_progress * 100).toFixed(1) + "%" : "—";
-    const bProg = m.b_target_progress !== undefined ? (m.b_target_progress * 100).toFixed(1) + "%" : "—";
+    const aImp = m.a_improvement !== undefined ? fmt(m.a_improvement) : "-";
+    const bImp = m.b_improvement !== undefined ? fmt(m.b_improvement) : "-";
+    const aProg = m.a_target_progress !== undefined ? (m.a_target_progress * 100).toFixed(1) + "%" : "-";
+    const bProg = m.b_target_progress !== undefined ? (m.b_target_progress * 100).toFixed(1) + "%" : "-";
     const diff = (m.a_improvement !== m.b_improvement) ? ' style="background:#fff3cd"' : '';
     return `<tr${diff}><td><strong>${esc(m.metric)}</strong></td><td>${aImp}</td><td>${bImp}</td><td>${aProg}</td><td>${bProg}</td></tr>`;
   }).join("");
   
-  const panel = $("#assess-stage-detail");
+  // panel variable already declared above
   panel.innerHTML = `
     <div class="stage-detail-head">
-      <h4>Comparison — Run A vs Run B</h4>
+      <h4>Comparison - Run A vs Run B</h4>
       <p class="sub">Run A: ${esc(A.request_id.slice(0,8))}... vs Run B: ${esc(B.request_id.slice(0,8))}...</p>
       <button class="btn" id="comparison-exit" style="margin-left:auto">Exit Comparison</button>
     </div>
@@ -3010,7 +3010,7 @@ function enterWhatIfMode() {
   assess.whatIf.originalEvents = [...assess.events];
   assess.whatIf.modifiedObservations = {};
   renderWhatIfPanel();
-  $("#status").textContent = "What-If mode — modify post observations to see impact";
+  $("#status").textContent = "What-If mode - modify post observations to see impact";
 }
 
 function exitWhatIfMode() {
@@ -3029,7 +3029,7 @@ function exitWhatIfMode() {
 function renderWhatIfPanel() {
   if (!assess.data || !assess.data.assessment) return;
   const deltas = assess.data.assessment.deltas || {};
-  const panel = $("#assess-stage-detail");
+  // panel variable already declared above
   
   let html = `
     <div class="stage-detail-head">
@@ -3091,7 +3091,7 @@ function renderWhatIfResult(metricName, postValue, delta) {
   const targetProgress = target !== baseline ? improvement / (direction === "up" ? target - baseline : baseline - target) : null;
   const outcome = classifyWhatIfOutcome(improvement, targetProgress, delta);
   
-  return `Improvement: <strong>${fmt(improvement)}</strong> | Target Progress: <strong>${targetProgress !== null ? (targetProgress * 100).toFixed(1) + "%" : "—"}</strong> | Projected Outcome: <span class="pill ${outcome}">${esc(outcome)}</span>`;
+  return `Improvement: <strong>${fmt(improvement)}</strong> | Target Progress: <strong>${targetProgress !== null ? (targetProgress * 100).toFixed(1) + "%" : "-"}</strong> | Projected Outcome: <span class="pill ${outcome}">${esc(outcome)}</span>`;
 }
 
 function classifyWhatIfOutcome(improvement, targetProgress, delta) {
@@ -3158,7 +3158,7 @@ function recomputeWhatIf() {
   renderAssessEventLog();
   renderAssessStageDetail();
   updateAssessProgress();
-  $("#status").textContent = "What-If recomputed — projected disposition: " + disposition;
+  $("#status").textContent = "What-If recomputed - projected disposition: " + disposition;
 }
 
 function updateDecisionProjection() {
@@ -3221,7 +3221,7 @@ async function startRecording() {
     
     assess.recording.mediaRecorder.start(100);
     assess.recording.recording = true;
-    $("#status").textContent = "Recording started — click Stop when done";
+    $("#status").textContent = "Recording started - click Stop when done";
     renderRecordingControls();
   } catch (err) {
     alert("Recording failed: " + err.message + " (browser may not support captureStream/MediaRecorder)");
@@ -3241,7 +3241,7 @@ function stopRecording() {
 }
 
 function renderRecordingControls() {
-  const panel = $("#assess-stage-detail");
+  // panel variable already declared above
   if (!panel) return;
   
   if (assess.recording.recording) {
@@ -3275,10 +3275,10 @@ function addPhase4Controls() {
   controls.id = "phase4-controls";
   controls.style.cssText = "display:flex;gap:8px;margin-left:auto;flex-wrap:wrap";
   controls.innerHTML = `
-    <button class="btn" id="btn-replay" title="Replay mode">▶ Replay</button>
-    <button class="btn" id="btn-compare" title="Compare with another run">⚖ Compare</button>
-    <button class="btn" id="btn-whatif" title="What-if simulation">🔮 What-If</button>
-    <button class="btn" id="btn-record" title="Record replay as video">🎥 Record</button>
+    <button class="btn" id="btn-replay" title="Replay mode">[Play] Replay</button>
+    <button class="btn" id="btn-compare" title="Compare with another run">[Compare] Compare</button>
+    <button class="btn" id="btn-whatif" title="What-if simulation">[WhatIf] What-If</button>
+    <button class="btn" id="btn-record" title="Record replay as video">[Record] Record</button>
   `;
   header.appendChild(controls);
   
@@ -3417,7 +3417,7 @@ function renderAssessStages() {
       assess.selectedStage = stage.key;
       assess.manualStage = true;
       renderAssessPipeline();
-      $("#status").textContent = "Inspecting stage " + (stage.number || "↻") + " — " + stage.label + ".";
+      $("#status").textContent = "Inspecting stage " + (stage.number || "↻") + " - " + stage.label + ".";
     });
   });
 }
@@ -3439,7 +3439,7 @@ function renderAssessEventLog() {
     const current = i === assess.cursor;
     return '<li><button type="button" class="event-item" data-event-index="' + i + '"' + (current ? ' aria-current="true"' : "") + ">" +
       '<span class="ev-time">+' + fmt(ev.elapsed_ms) + " ms</span>" +
-      '<span class="ev-stage">' + esc(stageLabel || ev.stage) + " · <span class=\"ev-name\">" + label(ev.event) + "</span></span>" +
+      '<span class="ev-stage">' + esc(stageLabel || ev.stage) + " . <span class=\"ev-name\">" + label(ev.event) + "</span></span>" +
       (detailText(ev.detail) ? '<span class="ev-detail">' + esc(detailText(ev.detail)) + "</span>" : "") +
       "</button></li>";
   }).join("");
@@ -3494,10 +3494,10 @@ function showAssessResults(data) {
   $("#results").hidden = false;
   const html = '<div class="demo-decision-banner ' + disp + '">' +
     '<div class="decision"><span class="pill ' + disp + '">' + esc(d.disposition || "n/a") + "</span>" +
-    "<h2>" + esc(a?.initiative_id || "—") + " — " + label(a?.outcome_state) + "</h2></div>" +
-    '<p class="meta">Primary metric <strong>' + esc(a?.primary_metric || "—") + "</strong> · Owner <strong>" + esc(d.accountable_owner || "—") +
-    "</strong> · Contract v" + esc(d.version ?? "—") +
-    (d.requires_human_approval ? ' · <span class="warn">Human approval required</span>' : "") + "</p>" +
+    "<h2>" + esc(a?.initiative_id || "-") + " - " + label(a?.outcome_state) + "</h2></div>" +
+    '<p class="meta">Primary metric <strong>' + esc(a?.primary_metric || "-") + "</strong> . Owner <strong>" + esc(d.accountable_owner || "-") +
+    "</strong> . Contract v" + esc(d.version ?? "-") +
+    (d.requires_human_approval ? ' . <span class="warn">Human approval required</span>' : "") + "</p>" +
     '<div class="kpis">' +
     countKpi("Net realized value", d.net_value, ' data-prefix="$" data-decimals="0"') +
     countKpi("ROI", d.roi_pct, ' data-suffix="%" data-decimals="2"') +
@@ -3508,11 +3508,11 @@ function showAssessResults(data) {
     '<div class="grid2" style="margin-top:14px"><div><h4 style="margin:0 0 6px">Why this decision</h4><ul class="clean">' +
     ((d.rationale || []).map((r) => "<li>" + esc(r) + "</li>").join("") || "<li>No rationale recorded.</li>") + "</ul></div>" +
     '<div><h4 style="margin:0 0 6px">Follow-ups</h4>' +
-    ((d.follow_ups || []).length ? '<ul class="clean">' + d.follow_ups.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>" : '<p class="sub">None — no follow-up conditions.</p>') +
+    ((d.follow_ups || []).length ? '<ul class="clean">' + d.follow_ups.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>" : '<p class="sub">None - no follow-up conditions.</p>') +
     "</div></div>";
   $("#results").innerHTML = html;
   animateCounters($("#results"));
-  $("#status").textContent = "Assessment complete — " + label(d.disposition) + ".";
+  $("#status").textContent = "Assessment complete - " + label(d.disposition) + ".";
   setBusy(false);
 }
 
