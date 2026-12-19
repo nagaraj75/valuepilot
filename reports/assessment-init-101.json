@@ -1,0 +1,1356 @@
+{
+  "initiative_id": "INIT-101",
+  "outcome_state": "partially_realized",
+  "primary_metric": "onboarding_completion_pct",
+  "deltas": {
+    "onboarding_completion_pct": {
+      "baseline": 62.0,
+      "actual": 70.0,
+      "target": 72.0,
+      "unit": "%",
+      "direction": "up",
+      "improvement": 8.0,
+      "target_progress": 0.8
+    },
+    "activation_rate_pct": {
+      "baseline": 48.0,
+      "actual": 55.0,
+      "target": 56.0,
+      "unit": "%",
+      "direction": "up",
+      "improvement": 7.0,
+      "target_progress": 0.875
+    },
+    "time_to_activation_days": {
+      "baseline": 3.2,
+      "actual": 2.7,
+      "target": 2.4,
+      "unit": "days",
+      "direction": "down",
+      "improvement": 0.5,
+      "target_progress": 0.625
+    },
+    "support_tickets_per_month": {
+      "baseline": 1200.0,
+      "actual": 1080.0,
+      "target": 1000.0,
+      "unit": "tickets",
+      "direction": "down",
+      "improvement": 120.0,
+      "target_progress": 0.6
+    },
+    "feature_engagement_pct": {
+      "baseline": 0.0,
+      "actual": 18.0,
+      "target": 18.0,
+      "unit": "%",
+      "direction": "up",
+      "improvement": 18.0,
+      "target_progress": 1.0
+    },
+    "security_incidents": {
+      "baseline": 0.0,
+      "actual": 0.0,
+      "target": 0.0,
+      "unit": "incidents",
+      "direction": "down",
+      "improvement": 0.0,
+      "target_progress": null
+    },
+    "p95_page_latency_ms": {
+      "baseline": 1100.0,
+      "actual": 1090.0,
+      "target": 1100.0,
+      "unit": "ms",
+      "direction": "down",
+      "improvement": 10.0,
+      "target_progress": null
+    }
+  },
+  "net_value": 5500.0,
+  "roi_pct": 11.83,
+  "confidence": 0.53,
+  "attribution": "contribution",
+  "composite_score": 0.6383,
+  "hard_gate_failed": false,
+  "findings": [
+    {
+      "id": "F1",
+      "agent": "execution",
+      "severity": "material",
+      "message": "Scope changed beyond the approved plan: social login option (unplanned scope).",
+      "criterion": "Confirm the change is aligned to the objective or remove it from the value claim.",
+      "evidence_ids": [
+        "EV-3"
+      ],
+      "resolved": false,
+      "accepted_by_governance": true
+    },
+    {
+      "id": "F2",
+      "agent": "challenge",
+      "severity": "material",
+      "message": "Attribution method 'difference_in_differences' claims a causal design, but no valid experiment with evidence is recorded.",
+      "criterion": "Attach a valid experiment/holdout result with an evidence id, or downgrade the attribution claim.",
+      "evidence_ids": [
+        "EV-1",
+        "EV-4"
+      ],
+      "resolved": false,
+      "accepted_by_governance": true
+    },
+    {
+      "id": "F3",
+      "agent": "challenge",
+      "severity": "material",
+      "message": "No segment breakdown: the effect on the target segment 'self-serve SMB' is unverified.",
+      "criterion": "Instrument segment-level reporting and re-assess per segment.",
+      "evidence_ids": [
+        "EV-1",
+        "EV-4"
+      ],
+      "resolved": false,
+      "accepted_by_governance": true
+    }
+  ],
+  "verification": {
+    "status": "pass",
+    "checks": [
+      {
+        "id": "V1",
+        "check": "calculation_consistency",
+        "status": "pass",
+        "detail": "Independently recomputed deltas and outcome state match reported values."
+      },
+      {
+        "id": "V2",
+        "check": "source_provenance",
+        "status": "pass",
+        "detail": "All observations carry source and timestamp."
+      },
+      {
+        "id": "V3",
+        "check": "measurement_window",
+        "status": "pass",
+        "detail": "Post-release observations fall after the release date."
+      },
+      {
+        "id": "V4",
+        "check": "contract_approved",
+        "status": "pass",
+        "detail": "Measurement contract is approved and versioned."
+      },
+      {
+        "id": "V5",
+        "check": "contract_owner",
+        "status": "pass",
+        "detail": "Contract has an accountable owner."
+      },
+      {
+        "id": "V6",
+        "check": "no_retroactive_redefinition",
+        "status": "pass",
+        "detail": "Success criteria were not changed after release."
+      },
+      {
+        "id": "V7",
+        "check": "data_freshness",
+        "status": "pass",
+        "detail": "Observations are within freshness limits."
+      },
+      {
+        "id": "V8",
+        "check": "observations_complete",
+        "status": "pass",
+        "detail": "All contracted metrics have observations."
+      },
+      {
+        "id": "V9",
+        "check": "evidence_supports_claim",
+        "status": "pass",
+        "detail": "Evidence exists for each outcome metric."
+      }
+    ],
+    "critical_failures": 0,
+    "warnings": 0,
+    "recomputed": {
+      "onboarding_completion_pct": {
+        "baseline": 62.0,
+        "actual": 70.0,
+        "target": 72.0,
+        "unit": "%",
+        "direction": "up",
+        "improvement": 8.0,
+        "target_progress": 0.8
+      },
+      "activation_rate_pct": {
+        "baseline": 48.0,
+        "actual": 55.0,
+        "target": 56.0,
+        "unit": "%",
+        "direction": "up",
+        "improvement": 7.0,
+        "target_progress": 0.875
+      },
+      "time_to_activation_days": {
+        "baseline": 3.2,
+        "actual": 2.7,
+        "target": 2.4,
+        "unit": "days",
+        "direction": "down",
+        "improvement": 0.5,
+        "target_progress": 0.625
+      },
+      "support_tickets_per_month": {
+        "baseline": 1200.0,
+        "actual": 1080.0,
+        "target": 1000.0,
+        "unit": "tickets",
+        "direction": "down",
+        "improvement": 120.0,
+        "target_progress": 0.6
+      },
+      "feature_engagement_pct": {
+        "baseline": 0.0,
+        "actual": 18.0,
+        "target": 18.0,
+        "unit": "%",
+        "direction": "up",
+        "improvement": 18.0,
+        "target_progress": 1.0
+      },
+      "security_incidents": {
+        "baseline": 0.0,
+        "actual": 0.0,
+        "target": 0.0,
+        "unit": "incidents",
+        "direction": "down",
+        "improvement": 0.0,
+        "target_progress": null
+      },
+      "p95_page_latency_ms": {
+        "baseline": 1100.0,
+        "actual": 1090.0,
+        "target": 1100.0,
+        "unit": "ms",
+        "direction": "down",
+        "improvement": 10.0,
+        "target_progress": null
+      }
+    },
+    "as_of": "2026-04-30"
+  },
+  "agent_outputs": {
+    "understanding": {
+      "agent": "understanding",
+      "instance": "understanding#896565ff",
+      "stage": "understand",
+      "task": "Establish business objective, customer problem, constraints, assumptions and success intent.",
+      "method": "Completeness and alignment checks over objective, problem, and context inputs.",
+      "findings": [
+        "Objective 'Lift self-serve SMB activation by removing friction from onboarding' is approved, aligned to a validated self-serve SMB problem, and worth solving."
+      ],
+      "data": {
+        "problem_statement": "Lift self-serve SMB activation by removing friction from onboarding",
+        "customer_problem": "62% of new self-serve SMB signups abandon before completing onboarding",
+        "segment": "self-serve SMB",
+        "strategic_alignment": "aligned",
+        "worth_solving": true,
+        "outcome_intent": "More new SMB accounts reach first successful action quickly",
+        "deliverable_only": false,
+        "assumptions_applied": [],
+        "open_questions": [],
+        "conflicts": []
+      },
+      "evidence_ids": [
+        "EV-1",
+        "EV-2"
+      ],
+      "confidence": 0.95,
+      "limitations": [],
+      "risks": [],
+      "recommendation": "proceed_to_decompose",
+      "status": "complete",
+      "traceability": [
+        "OBJ-12"
+      ]
+    },
+    "decomposition": {
+      "agent": "decomposition",
+      "instance": "decomposition#fb498ec7",
+      "stage": "decompose",
+      "task": "Translate business intent into outcome hypotheses, metrics, guardrails and dependencies.",
+      "method": "Metric classification, hypothesis construction, and guardrail/trade-off mapping.",
+      "findings": [
+        "4 outcome metric(s) and 3 activity metric(s) classified.",
+        "Guardrail: security_incidents must not regress.",
+        "Guardrail: p95_page_latency_ms must not regress.",
+        "Activity metrics are explicitly excluded from the value score: feature_engagement_pct, security_incidents, p95_page_latency_ms."
+      ],
+      "data": {
+        "hypotheses": [
+          {
+            "metric": "onboarding_completion_pct",
+            "category": "customer_outcome",
+            "statement": "Increase onboarding completion pct from 62.0 to 72.0 %"
+          },
+          {
+            "metric": "activation_rate_pct",
+            "category": "customer_outcome",
+            "statement": "Increase activation rate pct from 48.0 to 56.0 %"
+          },
+          {
+            "metric": "time_to_activation_days",
+            "category": "customer_outcome",
+            "statement": "Reduce time to activation days from 3.2 to 2.4 days"
+          },
+          {
+            "metric": "support_tickets_per_month",
+            "category": "business_outcome",
+            "statement": "Reduce support tickets per month from 1200.0 to 1000.0 tickets"
+          },
+          {
+            "metric": "feature_engagement_pct",
+            "category": "output",
+            "statement": "Increase feature engagement pct from 0.0 to 18.0 %"
+          },
+          {
+            "metric": "security_incidents",
+            "category": "quality",
+            "statement": "Reduce security incidents from 0.0 to 0.0 incidents"
+          },
+          {
+            "metric": "p95_page_latency_ms",
+            "category": "quality",
+            "statement": "Reduce p95 page latency ms from 1100.0 to 1100.0 ms"
+          }
+        ],
+        "outcome_metrics": [
+          "onboarding_completion_pct",
+          "activation_rate_pct",
+          "time_to_activation_days",
+          "support_tickets_per_month"
+        ],
+        "activity_metrics": [
+          "feature_engagement_pct",
+          "security_incidents",
+          "p95_page_latency_ms"
+        ],
+        "leading_indicators": [],
+        "lagging_indicators": [
+          "support_tickets_per_month"
+        ],
+        "guardrails": [
+          "security_incidents",
+          "p95_page_latency_ms"
+        ],
+        "primary_valid": true,
+        "dependencies": [
+          "billing service",
+          "email verification"
+        ],
+        "smallest_intervention": "3-step onboarding wizard with inline validation"
+      },
+      "evidence_ids": [
+        "EV-1",
+        "EV-2"
+      ],
+      "confidence": 0.85,
+      "limitations": [
+        "Metric links rely on the contract as supplied; no warehouse lineage check at this stage."
+      ],
+      "risks": [
+        "Output metrics can be gamed; guardrails must be monitored."
+      ],
+      "recommendation": "proceed_to_plan",
+      "status": "complete",
+      "traceability": [
+        "OBJ-12",
+        "INIT-101"
+      ]
+    },
+    "planning": {
+      "agent": "planning",
+      "instance": "planning#8b48353c",
+      "stage": "plan",
+      "task": "Size expected value, cost, time-to-value and measurement readiness; assemble the measurement contract.",
+      "method": "Contract completeness gate, expected-impact calculation, cost aggregation, risk assessment.",
+      "findings": [
+        "Measurement contract is complete and versioned.",
+        "Expected impact on onboarding_completion_pct: +10 % over 45 days at estimated cost 46,500."
+      ],
+      "data": {
+        "contract_version": 2,
+        "contract_complete": true,
+        "missing_fields": [],
+        "expected_impact": 10.0,
+        "primary_metric": "onboarding_completion_pct",
+        "costs": {
+          "engineering": 42000.0,
+          "agent_inference": 1800.0,
+          "cloud": 900.0,
+          "analytics": 300.0,
+          "maintenance": 1500.0
+        },
+        "total_cost": 46500.0,
+        "measurement_window_days": 45,
+        "attribution_method": "difference_in_differences",
+        "risks": [],
+        "time_to_value_days": 45
+      },
+      "evidence_ids": [],
+      "confidence": 0.9,
+      "limitations": [
+        "Expected impact is the approved target gap; it is a plan, not evidence of realization."
+      ],
+      "risks": [],
+      "recommendation": "proceed",
+      "status": "complete",
+      "traceability": [
+        "INIT-101",
+        "contract:v2"
+      ]
+    },
+    "execution": {
+      "agent": "execution",
+      "instance": "execution#e262d7be",
+      "stage": "execute",
+      "task": "Track delivery against plan, collect release/exposure/instrumentation evidence, flag deviations.",
+      "method": "Execution-ladder reconstruction from work items, releases and observations.",
+      "findings": [
+        "Execution ladder: 5 completed, 5 accepted, 5 released, 4 available to customers, 4 used, outcomes observed.",
+        "Scope deviation from approved plan: social login option (unplanned scope).",
+        "1 release(s) recorded: v2.14.0 (2026-03-02)."
+      ],
+      "data": {
+        "ladder": {
+          "completed": 5,
+          "accepted": 5,
+          "released": 5,
+          "available_to_customers": 4,
+          "used": 4,
+          "producing_outcomes": true
+        },
+        "deviations": [
+          "social login option (unplanned scope)"
+        ],
+        "instrumentation_ok": true,
+        "releases": [
+          {
+            "version": "v2.14.0",
+            "date": "2026-03-02",
+            "rollout": "100%"
+          }
+        ],
+        "exposure": {
+          "exposed_share": 1.0,
+          "first_exposed": "2026-03-03"
+        },
+        "observations_collected": 14,
+        "observation_sources": [
+          "apm",
+          "product_analytics",
+          "secops",
+          "support_system"
+        ]
+      },
+      "evidence_ids": [
+        "EV-3"
+      ],
+      "confidence": 0.85,
+      "limitations": [
+        "Shipped work is not counted as value; only cost and traceability are credited here."
+      ],
+      "risks": [
+        "Unapproved scope counted as outcome delivery inflates apparent value."
+      ],
+      "recommendation": "proceed_to_attribution",
+      "status": "complete",
+      "traceability": [
+        "INIT-101",
+        "v2.14.0"
+      ]
+    },
+    "attribution": {
+      "agent": "attribution",
+      "instance": "attribution#855fd8c6",
+      "stage": "execute",
+      "task": "Compare actual outcomes to baselines, assess confounders, and state attribution with confidence.",
+      "method": "Baseline-vs-post comparison, confounder assessment, attribution-kind classification.",
+      "findings": [
+        "onboarding_completion_pct: 62.0 -> 70.0 (improvement +8 %, target 72.0, progress 0.8).",
+        "activation_rate_pct: 48.0 -> 55.0 (improvement +7 %, target 56.0, progress 0.875).",
+        "time_to_activation_days: 3.2 -> 2.7 (improvement +0.5 days, target 2.4, progress 0.625).",
+        "support_tickets_per_month: 1200.0 -> 1080.0 (improvement +120 tickets, target 1000.0, progress 0.6).",
+        "feature_engagement_pct: 0.0 -> 18.0 (improvement +18 %, target 18.0, progress 1.0).",
+        "security_incidents: 0.0 -> 0.0 (improvement +0 incidents, target 0.0, progress None).",
+        "p95_page_latency_ms: 1100.0 -> 1090.0 (improvement +10 ms, target 1100.0, progress None).",
+        "Attribution method: difference_in_differences; assessed kind: contribution; confidence 0.53."
+      ],
+      "data": {
+        "deltas": {
+          "onboarding_completion_pct": {
+            "baseline": 62.0,
+            "actual": 70.0,
+            "target": 72.0,
+            "unit": "%",
+            "direction": "up",
+            "improvement": 8.0,
+            "improvement_pct": 12.9,
+            "target_progress": 0.8
+          },
+          "activation_rate_pct": {
+            "baseline": 48.0,
+            "actual": 55.0,
+            "target": 56.0,
+            "unit": "%",
+            "direction": "up",
+            "improvement": 7.0,
+            "improvement_pct": 14.58,
+            "target_progress": 0.875
+          },
+          "time_to_activation_days": {
+            "baseline": 3.2,
+            "actual": 2.7,
+            "target": 2.4,
+            "unit": "days",
+            "direction": "down",
+            "improvement": 0.5,
+            "improvement_pct": 15.62,
+            "target_progress": 0.625
+          },
+          "support_tickets_per_month": {
+            "baseline": 1200.0,
+            "actual": 1080.0,
+            "target": 1000.0,
+            "unit": "tickets",
+            "direction": "down",
+            "improvement": 120.0,
+            "improvement_pct": 10.0,
+            "target_progress": 0.6
+          },
+          "feature_engagement_pct": {
+            "baseline": 0.0,
+            "actual": 18.0,
+            "target": 18.0,
+            "unit": "%",
+            "direction": "up",
+            "improvement": 18.0,
+            "improvement_pct": null,
+            "target_progress": 1.0
+          },
+          "security_incidents": {
+            "baseline": 0.0,
+            "actual": 0.0,
+            "target": 0.0,
+            "unit": "incidents",
+            "direction": "down",
+            "improvement": 0.0,
+            "improvement_pct": null,
+            "target_progress": null
+          },
+          "p95_page_latency_ms": {
+            "baseline": 1100.0,
+            "actual": 1090.0,
+            "target": 1100.0,
+            "unit": "ms",
+            "direction": "down",
+            "improvement": 10.0,
+            "improvement_pct": 0.91,
+            "target_progress": null
+          }
+        },
+        "attribution_kind": "contribution",
+        "confidence": 0.53,
+        "method": "difference_in_differences",
+        "confounders": [
+          "Spring pricing campaign launched 2026-03-05",
+          "Q2 seasonal signup mix shift"
+        ],
+        "experiments_matched": 0,
+        "adverse_guardrails": [],
+        "outcome_state": "partially_realized",
+        "limitations": [
+          "Concurrent factors: Spring pricing campaign launched 2026-03-05; Q2 seasonal signup mix shift.",
+          "No valid experiment result was available for the primary metric."
+        ]
+      },
+      "evidence_ids": [
+        "EV-1",
+        "EV-4"
+      ],
+      "confidence": 0.53,
+      "limitations": [
+        "Concurrent factors: Spring pricing campaign launched 2026-03-05; Q2 seasonal signup mix shift.",
+        "No valid experiment result was available for the primary metric."
+      ],
+      "risks": [],
+      "recommendation": "proceed_to_challenge",
+      "status": "complete",
+      "traceability": [
+        "INIT-101",
+        "contract:v2"
+      ]
+    },
+    "challenge": {
+      "agent": "challenge",
+      "instance": "challenge#b72c69cd",
+      "stage": "challenge",
+      "task": "Independently attack the value claim: vanity metrics, baselines, attribution, gaming, externalities, cost.",
+      "method": "Rule-based adversarial review over raw scenario inputs; independent of producing agents.",
+      "findings": [
+        "[material] Attribution method 'difference_in_differences' claims a causal design, but no valid experiment with evidence is recorded.",
+        "[material] No segment breakdown: the effect on the target segment 'self-serve SMB' is unverified."
+      ],
+      "data": {
+        "raised": [
+          {
+            "id": "F2",
+            "severity": "material",
+            "message": "Attribution method 'difference_in_differences' claims a causal design, but no valid experiment with evidence is recorded.",
+            "criterion": "Attach a valid experiment/holdout result with an evidence id, or downgrade the attribution claim."
+          },
+          {
+            "id": "F3",
+            "severity": "material",
+            "message": "No segment breakdown: the effect on the target segment 'self-serve SMB' is unverified.",
+            "criterion": "Instrument segment-level reporting and re-assess per segment."
+          }
+        ],
+        "critical_count": 0,
+        "material_count": 2
+      },
+      "evidence_ids": [
+        "EV-1",
+        "EV-4"
+      ],
+      "confidence": 0.75,
+      "limitations": [
+        "Adversarial review is only as good as the supplied evidence and contex."
+      ],
+      "risks": [
+        "Claim overstates realized value."
+      ],
+      "recommendation": "return_for_refinement",
+      "status": "complete",
+      "traceability": [
+        "INIT-101",
+        "F2",
+        "F3"
+      ]
+    },
+    "refinement": {
+      "agent": "refinement",
+      "instance": "refinement#cc1fb2fe",
+      "stage": "refine",
+      "task": "Propose product, measurement, experiment, or scope refinements tied to documented findings.",
+      "method": "Finding-to-action mapping; preserves the original business objective and approved target.",
+      "findings": [
+        "3 refinement(s) proposed for open findings.",
+        "Approved target and success criteria are preserved; refinement never redefines success after the fact."
+      ],
+      "data": {
+        "proposals": [
+          {
+            "finding_id": "F1",
+            "severity": "material",
+            "issue": "Scope changed beyond the approved plan: social login option (unplanned scope).",
+            "action": "Confirm the added scope is aligned to the objective or remove it from the value claim; log an approved scope change.",
+            "expected_uplift": "Restores claim integrity; enables a defensible outcome state.",
+            "estimated_effort_days": 3
+          },
+          {
+            "finding_id": "F2",
+            "severity": "material",
+            "issue": "Attribution method 'difference_in_differences' claims a causal design, but no valid experiment with evidence is recorded.",
+            "action": "Run a holdout/control experiment or difference-in-differences analysis to separate the effect from confounders.",
+            "expected_uplift": "Restores claim integrity; enables a defensible outcome state.",
+            "estimated_effort_days": 3
+          },
+          {
+            "finding_id": "F3",
+            "severity": "material",
+            "issue": "No segment breakdown: the effect on the target segment 'self-serve SMB' is unverified.",
+            "action": "Add segment-level instrumentation and report outcomes for the target segment.",
+            "expected_uplift": "Restores claim integrity; enables a defensible outcome state.",
+            "estimated_effort_days": 3
+          }
+        ],
+        "target_unchanged": true,
+        "contract_version": 2,
+        "iterations": 1
+      },
+      "evidence_ids": [],
+      "confidence": 0.7,
+      "limitations": [
+        "Proposals require re-execution against updated data to confirm they resolve the finding."
+      ],
+      "risks": [
+        "Refinement must not become a way to redefine success; target is locked."
+      ],
+      "recommendation": "apply_refinements_and_reassess",
+      "status": "complete",
+      "traceability": []
+    },
+    "verification": {
+      "agent": "verification",
+      "instance": "verification#75fef98b",
+      "stage": "verify",
+      "task": "Independently validate calculations, provenance, windows, freshness, and policy compliance.",
+      "method": "Independent recomputation from raw observations plus provenance and policy checks.",
+      "findings": [
+        "[pass] V1 calculation_consistency: Independently recomputed deltas and outcome state match reported values.",
+        "[pass] V2 source_provenance: All observations carry source and timestamp.",
+        "[pass] V3 measurement_window: Post-release observations fall after the release date.",
+        "[pass] V4 contract_approved: Measurement contract is approved and versioned.",
+        "[pass] V5 contract_owner: Contract has an accountable owner.",
+        "[pass] V6 no_retroactive_redefinition: Success criteria were not changed after release.",
+        "[pass] V7 data_freshness: Observations are within freshness limits.",
+        "[pass] V8 observations_complete: All contracted metrics have observations.",
+        "[pass] V9 evidence_supports_claim: Evidence exists for each outcome metric."
+      ],
+      "data": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "V1",
+            "check": "calculation_consistency",
+            "status": "pass",
+            "detail": "Independently recomputed deltas and outcome state match reported values."
+          },
+          {
+            "id": "V2",
+            "check": "source_provenance",
+            "status": "pass",
+            "detail": "All observations carry source and timestamp."
+          },
+          {
+            "id": "V3",
+            "check": "measurement_window",
+            "status": "pass",
+            "detail": "Post-release observations fall after the release date."
+          },
+          {
+            "id": "V4",
+            "check": "contract_approved",
+            "status": "pass",
+            "detail": "Measurement contract is approved and versioned."
+          },
+          {
+            "id": "V5",
+            "check": "contract_owner",
+            "status": "pass",
+            "detail": "Contract has an accountable owner."
+          },
+          {
+            "id": "V6",
+            "check": "no_retroactive_redefinition",
+            "status": "pass",
+            "detail": "Success criteria were not changed after release."
+          },
+          {
+            "id": "V7",
+            "check": "data_freshness",
+            "status": "pass",
+            "detail": "Observations are within freshness limits."
+          },
+          {
+            "id": "V8",
+            "check": "observations_complete",
+            "status": "pass",
+            "detail": "All contracted metrics have observations."
+          },
+          {
+            "id": "V9",
+            "check": "evidence_supports_claim",
+            "status": "pass",
+            "detail": "Evidence exists for each outcome metric."
+          }
+        ],
+        "critical_failures": 0,
+        "warnings": 0,
+        "recomputed": {
+          "onboarding_completion_pct": {
+            "baseline": 62.0,
+            "actual": 70.0,
+            "target": 72.0,
+            "unit": "%",
+            "direction": "up",
+            "improvement": 8.0,
+            "target_progress": 0.8
+          },
+          "activation_rate_pct": {
+            "baseline": 48.0,
+            "actual": 55.0,
+            "target": 56.0,
+            "unit": "%",
+            "direction": "up",
+            "improvement": 7.0,
+            "target_progress": 0.875
+          },
+          "time_to_activation_days": {
+            "baseline": 3.2,
+            "actual": 2.7,
+            "target": 2.4,
+            "unit": "days",
+            "direction": "down",
+            "improvement": 0.5,
+            "target_progress": 0.625
+          },
+          "support_tickets_per_month": {
+            "baseline": 1200.0,
+            "actual": 1080.0,
+            "target": 1000.0,
+            "unit": "tickets",
+            "direction": "down",
+            "improvement": 120.0,
+            "target_progress": 0.6
+          },
+          "feature_engagement_pct": {
+            "baseline": 0.0,
+            "actual": 18.0,
+            "target": 18.0,
+            "unit": "%",
+            "direction": "up",
+            "improvement": 18.0,
+            "target_progress": 1.0
+          },
+          "security_incidents": {
+            "baseline": 0.0,
+            "actual": 0.0,
+            "target": 0.0,
+            "unit": "incidents",
+            "direction": "down",
+            "improvement": 0.0,
+            "target_progress": null
+          },
+          "p95_page_latency_ms": {
+            "baseline": 1100.0,
+            "actual": 1090.0,
+            "target": 1100.0,
+            "unit": "ms",
+            "direction": "down",
+            "improvement": 10.0,
+            "target_progress": null
+          }
+        },
+        "as_of": "2026-04-30"
+      },
+      "evidence_ids": [
+        "EV-1",
+        "EV-2",
+        "EV-3",
+        "EV-4"
+      ],
+      "confidence": 0.95,
+      "limitations": [
+        "Verification covers supplied data; upstream connector integrity is assumed."
+      ],
+      "risks": [],
+      "recommendation": "proceed_to_final_gate",
+      "status": "complete",
+      "traceability": [
+        "INIT-101",
+        "contract:v2"
+      ]
+    },
+    "final_gate": {
+      "agent": "final_gate",
+      "instance": "final_gate#4dfcf0e8",
+      "stage": "final_gate",
+      "task": "Enforce gate policy, consolidate findings, and record the final value decision.",
+      "method": "Deterministic policy precedence: blocked -> contract -> verification -> critical findings -> material findings -> outcome state.",
+      "findings": [
+        "Disposition: conditional_accept.",
+        "Outcome state: partially_realized",
+        "Part of the intended value was realized; material outcomes remain incomplete.",
+        "Value is supported, but material challenge findings remain open and are accepted only with follow-up conditions:",
+        "F1: Scope changed beyond the approved plan: social login option (unplanned scope).",
+        "F2: Attribution method 'difference_in_differences' claims a causal design, but no valid experiment with evidence is recorded.",
+        "F3: No segment breakdown: the effect on the target segment 'self-serve SMB' is unverified."
+      ],
+      "data": {
+        "decision": {
+          "disposition": "conditional_accept",
+          "rationale": [
+            "Part of the intended value was realized; material outcomes remain incomplete.",
+            "Value is supported, but material challenge findings remain open and are accepted only with follow-up conditions:",
+            "F1: Scope changed beyond the approved plan: social login option (unplanned scope).",
+            "F2: Attribution method 'difference_in_differences' claims a causal design, but no valid experiment with evidence is recorded.",
+            "F3: No segment breakdown: the effect on the target segment 'self-serve SMB' is unverified."
+          ],
+          "follow_ups": [
+            "Close the remaining outcome gap and re-assess.",
+            "Confirm the added scope is aligned to the objective or remove it from the value claim; log an approved scope change.",
+            "Run a holdout/control experiment or difference-in-differences analysis to separate the effect from confounders.",
+            "Add segment-level instrumentation and report outcomes for the target segment."
+          ],
+          "accountable_owner": "VP Product",
+          "requires_human_approval": false,
+          "status": "recorded",
+          "outcome_state": "partially_realized",
+          "confidence": 0.53,
+          "net_value": 5500.0,
+          "roi_pct": 11.83,
+          "evidence_refs": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "version": 2
+        }
+      },
+      "evidence_ids": [],
+      "confidence": 0.9,
+      "limitations": [
+        "Decision is a governed recommendation; it does not override policy or human approval."
+      ],
+      "risks": [
+        "Claim remains conditional, deferred, or rejected."
+      ],
+      "recommendation": "conditional_accept",
+      "status": "complete",
+      "traceability": [
+        "INIT-101",
+        "contract:v2"
+      ]
+    },
+    "agent_performance": {
+      "agent": "agent_performance",
+      "instance": "agent_performance#10654814",
+      "stage": "learning",
+      "task": "Evaluate agents on outcome contribution, quality, cost, rework and plan accuracy.",
+      "method": "Per-run cost/quality aggregation; plan-vs-actual accuracy; no ranking by activity volume.",
+      "findings": [
+        "Workflow disposition: conditional_accept; verified outcome: False.",
+        "Plan accuracy on primary metric: 0.8.",
+        "Refinement iterations: 1; open findings at gate: 0.",
+        "Agent contribution is reported at initiative level; individual causality is not claimed."
+      ],
+      "data": {
+        "per_agent": {
+          "understanding": {
+            "instance": "understanding#896565ff",
+            "status": "complete",
+            "confidence": 0.95,
+            "cost_usd": 0.0,
+            "findings_raised": 1,
+            "adverse_or_failed": false
+          },
+          "decomposition": {
+            "instance": "decomposition#fb498ec7",
+            "status": "complete",
+            "confidence": 0.85,
+            "cost_usd": 0.0,
+            "findings_raised": 4,
+            "adverse_or_failed": false
+          },
+          "planning": {
+            "instance": "planning#8b48353c",
+            "status": "complete",
+            "confidence": 0.9,
+            "cost_usd": 0.0,
+            "findings_raised": 2,
+            "adverse_or_failed": false
+          },
+          "execution": {
+            "instance": "execution#e262d7be",
+            "status": "complete",
+            "confidence": 0.85,
+            "cost_usd": 0.0,
+            "findings_raised": 3,
+            "adverse_or_failed": false
+          },
+          "attribution": {
+            "instance": "attribution#855fd8c6",
+            "status": "complete",
+            "confidence": 0.53,
+            "cost_usd": 0.0,
+            "findings_raised": 8,
+            "adverse_or_failed": false
+          },
+          "challenge": {
+            "instance": "challenge#b72c69cd",
+            "status": "complete",
+            "confidence": 0.75,
+            "cost_usd": 0.0,
+            "findings_raised": 2,
+            "adverse_or_failed": false
+          },
+          "refinement": {
+            "instance": "refinement#cc1fb2fe",
+            "status": "complete",
+            "confidence": 0.7,
+            "cost_usd": 0.0,
+            "findings_raised": 2,
+            "adverse_or_failed": false
+          },
+          "verification": {
+            "instance": "verification#75fef98b",
+            "status": "complete",
+            "confidence": 0.95,
+            "cost_usd": 0.0,
+            "findings_raised": 9,
+            "adverse_or_failed": false
+          },
+          "final_gate": {
+            "instance": "final_gate#4dfcf0e8",
+            "status": "complete",
+            "confidence": 0.9,
+            "cost_usd": 0.0,
+            "findings_raised": 7,
+            "adverse_or_failed": false
+          }
+        },
+        "portfolio": {
+          "decision": "conditional_accept",
+          "verified_outcome": false,
+          "plan_accuracy": 0.8,
+          "refinement_iterations": 1,
+          "agent_spend_usd": 0.0,
+          "value_efficiency": null,
+          "attribution_method": "initiative-level; no individual causal attribution"
+        }
+      },
+      "evidence_ids": [],
+      "confidence": 0.6,
+      "limitations": [
+        "Single initiative; no cross-context comparison yet.",
+        "Agent value efficiency is not proof of individual causality."
+      ],
+      "risks": [
+        "Activity-based metrics would reward volume over outcomes."
+      ],
+      "recommendation": "feed_outcome_to_agent_learning_loop",
+      "status": "complete",
+      "traceability": [
+        "INIT-101"
+      ]
+    }
+  },
+  "decision": {
+    "disposition": "conditional_accept",
+    "rationale": [
+      "Part of the intended value was realized; material outcomes remain incomplete.",
+      "Value is supported, but material challenge findings remain open and are accepted only with follow-up conditions:",
+      "F1: Scope changed beyond the approved plan: social login option (unplanned scope).",
+      "F2: Attribution method 'difference_in_differences' claims a causal design, but no valid experiment with evidence is recorded.",
+      "F3: No segment breakdown: the effect on the target segment 'self-serve SMB' is unverified."
+    ],
+    "follow_ups": [
+      "Close the remaining outcome gap and re-assess.",
+      "Confirm the added scope is aligned to the objective or remove it from the value claim; log an approved scope change.",
+      "Run a holdout/control experiment or difference-in-differences analysis to separate the effect from confounders.",
+      "Add segment-level instrumentation and report outcomes for the target segment."
+    ],
+    "accountable_owner": "VP Product",
+    "requires_human_approval": false,
+    "status": "recorded",
+    "outcome_state": "partially_realized",
+    "confidence": 0.53,
+    "net_value": 5500.0,
+    "roi_pct": 11.83,
+    "evidence_refs": [
+      "EV-1",
+      "EV-2",
+      "EV-3",
+      "EV-4"
+    ],
+    "version": 2
+  },
+  "refinements": [
+    {
+      "finding_id": "F1",
+      "severity": "material",
+      "issue": "Scope changed beyond the approved plan: social login option (unplanned scope).",
+      "action": "Confirm the added scope is aligned to the objective or remove it from the value claim; log an approved scope change.",
+      "expected_uplift": "Restores claim integrity; enables a defensible outcome state.",
+      "estimated_effort_days": 3
+    },
+    {
+      "finding_id": "F2",
+      "severity": "material",
+      "issue": "Attribution method 'difference_in_differences' claims a causal design, but no valid experiment with evidence is recorded.",
+      "action": "Run a holdout/control experiment or difference-in-differences analysis to separate the effect from confounders.",
+      "expected_uplift": "Restores claim integrity; enables a defensible outcome state.",
+      "estimated_effort_days": 3
+    },
+    {
+      "finding_id": "F3",
+      "severity": "material",
+      "issue": "No segment breakdown: the effect on the target segment 'self-serve SMB' is unverified.",
+      "action": "Add segment-level instrumentation and report outcomes for the target segment.",
+      "expected_uplift": "Restores claim integrity; enables a defensible outcome state.",
+      "estimated_effort_days": 3
+    }
+  ],
+  "audit": [
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "workflow",
+      "event": "started",
+      "detail": {
+        "scenario": "onboarding-2026",
+        "initiative": "INIT-101"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "understand",
+      "event": "agent_started",
+      "detail": {
+        "agent": "understanding",
+        "instance": "understanding#896565ff"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "understand",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "understanding",
+        "status": "complete",
+        "confidence": 0.95,
+        "findings": 1,
+        "recommendation": "proceed_to_decompose"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "decompose",
+      "event": "agent_started",
+      "detail": {
+        "agent": "decomposition",
+        "instance": "decomposition#fb498ec7"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "decompose",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "decomposition",
+        "status": "complete",
+        "confidence": 0.85,
+        "findings": 4,
+        "recommendation": "proceed_to_plan"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "plan",
+      "event": "agent_started",
+      "detail": {
+        "agent": "planning",
+        "instance": "planning#8b48353c"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "plan",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "planning",
+        "status": "complete",
+        "confidence": 0.9,
+        "findings": 2,
+        "recommendation": "proceed"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "plan",
+      "event": "gate_passed",
+      "detail": {
+        "contract_version": 2
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "agent_started",
+      "detail": {
+        "agent": "execution",
+        "instance": "execution#e262d7be"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "execution",
+        "status": "complete",
+        "confidence": 0.85,
+        "findings": 3,
+        "recommendation": "proceed_to_attribution"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "gate_passed",
+      "detail": {
+        "ladder": {
+          "completed": 5,
+          "accepted": 5,
+          "released": 5,
+          "available_to_customers": 4,
+          "used": 4,
+          "producing_outcomes": true
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "agent_started",
+      "detail": {
+        "agent": "attribution",
+        "instance": "attribution#855fd8c6"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "attribution",
+        "status": "complete",
+        "confidence": 0.53,
+        "findings": 8,
+        "recommendation": "proceed_to_challenge"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "challenge",
+      "event": "agent_started",
+      "detail": {
+        "agent": "challenge",
+        "instance": "challenge#b72c69cd"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "challenge",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "challenge",
+        "status": "complete",
+        "confidence": 0.75,
+        "findings": 2,
+        "recommendation": "return_for_refinement"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "challenge",
+      "event": "gate_returned_for_refinement",
+      "detail": {
+        "material": 3,
+        "iteration": 1
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "refine",
+      "event": "agent_started",
+      "detail": {
+        "agent": "refinement",
+        "instance": "refinement#cc1fb2fe"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "refine",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "refinement",
+        "status": "complete",
+        "confidence": 0.7,
+        "findings": 2,
+        "recommendation": "apply_refinements_and_reassess"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "verify",
+      "event": "agent_started",
+      "detail": {
+        "agent": "verification",
+        "instance": "verification#75fef98b"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "verify",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "verification",
+        "status": "complete",
+        "confidence": 0.95,
+        "findings": 9,
+        "recommendation": "proceed_to_final_gate"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "final_gate",
+      "event": "agent_started",
+      "detail": {
+        "agent": "final_gate",
+        "instance": "final_gate#4dfcf0e8"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "final_gate",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "final_gate",
+        "status": "complete",
+        "confidence": 0.9,
+        "findings": 7,
+        "recommendation": "conditional_accept"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "final_gate",
+      "event": "decision_recorded",
+      "detail": {
+        "disposition": "conditional_accept",
+        "outcome_state": "partially_realized",
+        "requires_human_approval": false,
+        "version": 2
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "learning",
+      "event": "agent_started",
+      "detail": {
+        "agent": "agent_performance",
+        "instance": "agent_performance#10654814"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "learning",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "agent_performance",
+        "status": "complete",
+        "confidence": 0.6,
+        "findings": 4,
+        "recommendation": "feed_outcome_to_agent_learning_loop"
+      }
+    }
+  ],
+  "scenario": {
+    "id": "onboarding-2026",
+    "initiative": "INIT-101"
+  }
+}

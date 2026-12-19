@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.vercel/
+.env
+.env.*
+!.env.example
+.valuepilot-data/
+.valuepilot-server.log
+.valuepilot-server.pid

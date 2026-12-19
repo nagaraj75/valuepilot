@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{tests/**,.github/**,reports/**,supabase/**,*.docx,a_clean_modern_colorful_product_prd_document_lay.png,*.jpeg,*.jpg,README.md,.env,.env.*,.valuepilot-data/**,.valuepilot-server.*}"
+    }
+  }
+}

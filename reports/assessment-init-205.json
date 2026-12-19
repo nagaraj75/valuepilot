@@ -1,0 +1,1151 @@
+{
+  "initiative_id": "INIT-205",
+  "outcome_state": "uncertain",
+  "primary_metric": "prs_merged",
+  "deltas": {
+    "prs_merged": {
+      "baseline": 90.0,
+      "actual": 180.0,
+      "target": 180.0,
+      "unit": "PRs",
+      "direction": "up",
+      "improvement": 90.0,
+      "target_progress": 1.0
+    },
+    "checkout_conversion_pct": {
+      "baseline": 3.1,
+      "actual": 3.15,
+      "target": 3.6,
+      "unit": "%",
+      "direction": "up",
+      "improvement": 0.05,
+      "target_progress": 0.1
+    },
+    "checkout_error_rate_pct": {
+      "baseline": 1.2,
+      "actual": 2.4,
+      "target": 1.2,
+      "unit": "%",
+      "direction": "down",
+      "improvement": -1.2,
+      "target_progress": null
+    }
+  },
+  "net_value": 5800.0,
+  "roi_pct": 16.96,
+  "confidence": 0.44,
+  "attribution": "correlation",
+  "composite_score": 0.0636,
+  "hard_gate_failed": true,
+  "findings": [
+    {
+      "id": "F1",
+      "agent": "decomposition",
+      "severity": "critical",
+      "message": "Primary metric 'prs_merged' is an output metric. It measures activity, not customer or business value.",
+      "criterion": "Replace the primary metric with a customer or business outcome.",
+      "evidence_ids": [
+        "EV-10"
+      ],
+      "resolved": false,
+      "accepted_by_governance": false
+    },
+    {
+      "id": "F2",
+      "agent": "attribution",
+      "severity": "critical",
+      "message": "Guardrail metric 'checkout_error_rate_pct' breached its limit after release (1.2 -> 2.4, target 1.2).",
+      "criterion": "Halt the value claim and remediate the guardrail regression.",
+      "evidence_ids": [
+        "EV-10"
+      ],
+      "resolved": false,
+      "accepted_by_governance": false
+    },
+    {
+      "id": "F3",
+      "agent": "challenge",
+      "severity": "critical",
+      "message": "'prs_merged' is an output metric. Growth in activity is not verified customer or business value.",
+      "criterion": "Redefine the primary metric as a customer or business outcome and re-baseline.",
+      "evidence_ids": [
+        "EV-10",
+        "EV-12"
+      ],
+      "resolved": false,
+      "accepted_by_governance": false
+    },
+    {
+      "id": "F4",
+      "agent": "challenge",
+      "severity": "material",
+      "message": "Target implies a 100% change with no experiment to justify the assumption.",
+      "criterion": "Add a controlled experiment or lower the target to a defensible range.",
+      "evidence_ids": [
+        "EV-10",
+        "EV-12"
+      ],
+      "resolved": false,
+      "accepted_by_governance": false
+    },
+    {
+      "id": "F5",
+      "agent": "challenge",
+      "severity": "material",
+      "message": "The improvement is timing-coincident with release and not separated from trend or confounders. Concurrent factors: Black Friday traffic spike.",
+      "criterion": "Run a holdout/control experiment or difference-in-differences analysis before claiming impact.",
+      "evidence_ids": [
+        "EV-10",
+        "EV-12"
+      ],
+      "resolved": false,
+      "accepted_by_governance": false
+    },
+    {
+      "id": "F6",
+      "agent": "challenge",
+      "severity": "material",
+      "message": "No segment breakdown: the effect on the target segment 'returning mobile buyers' is unverified.",
+      "criterion": "Instrument segment-level reporting and re-assess per segment.",
+      "evidence_ids": [
+        "EV-10",
+        "EV-12"
+      ],
+      "resolved": false,
+      "accepted_by_governance": false
+    },
+    {
+      "id": "F7",
+      "agent": "challenge",
+      "severity": "critical",
+      "message": "Guardrail 'checkout_error_rate_pct' breached its limit (1.2 -> 2.4, target 1.2) while the initiative claimed success.",
+      "criterion": "Remediate the guardrail regression; a value claim cannot stand on a breached constraint.",
+      "evidence_ids": [
+        "EV-10",
+        "EV-12"
+      ],
+      "resolved": false,
+      "accepted_by_governance": false
+    },
+    {
+      "id": "F8",
+      "agent": "challenge",
+      "severity": "material",
+      "message": "The primary metric is an activity metric; the contract does not measure customer or business value.",
+      "criterion": "Promote a verified outcome metric to primary.",
+      "evidence_ids": [
+        "EV-10",
+        "EV-12"
+      ],
+      "resolved": false,
+      "accepted_by_governance": false
+    }
+  ],
+  "verification": {
+    "status": "pass",
+    "checks": [
+      {
+        "id": "V1",
+        "check": "calculation_consistency",
+        "status": "pass",
+        "detail": "Independently recomputed deltas and outcome state match reported values."
+      },
+      {
+        "id": "V2",
+        "check": "source_provenance",
+        "status": "pass",
+        "detail": "All observations carry source and timestamp."
+      },
+      {
+        "id": "V3",
+        "check": "measurement_window",
+        "status": "pass",
+        "detail": "Post-release observations fall after the release date."
+      },
+      {
+        "id": "V4",
+        "check": "contract_approved",
+        "status": "pass",
+        "detail": "Measurement contract is approved and versioned."
+      },
+      {
+        "id": "V5",
+        "check": "contract_owner",
+        "status": "pass",
+        "detail": "Contract has an accountable owner."
+      },
+      {
+        "id": "V6",
+        "check": "no_retroactive_redefinition",
+        "status": "pass",
+        "detail": "Success criteria were not changed after release."
+      },
+      {
+        "id": "V7",
+        "check": "data_freshness",
+        "status": "pass",
+        "detail": "Observations are within freshness limits."
+      },
+      {
+        "id": "V8",
+        "check": "observations_complete",
+        "status": "pass",
+        "detail": "All contracted metrics have observations."
+      },
+      {
+        "id": "V9",
+        "check": "evidence_supports_claim",
+        "status": "pass",
+        "detail": "Evidence exists for each outcome metric."
+      }
+    ],
+    "critical_failures": 0,
+    "warnings": 0,
+    "recomputed": {
+      "prs_merged": {
+        "baseline": 90.0,
+        "actual": 180.0,
+        "target": 180.0,
+        "unit": "PRs",
+        "direction": "up",
+        "improvement": 90.0,
+        "target_progress": 1.0
+      },
+      "checkout_conversion_pct": {
+        "baseline": 3.1,
+        "actual": 3.15,
+        "target": 3.6,
+        "unit": "%",
+        "direction": "up",
+        "improvement": 0.05,
+        "target_progress": 0.1
+      },
+      "checkout_error_rate_pct": {
+        "baseline": 1.2,
+        "actual": 2.4,
+        "target": 1.2,
+        "unit": "%",
+        "direction": "down",
+        "improvement": -1.2,
+        "target_progress": null
+      }
+    },
+    "as_of": "2026-05-31"
+  },
+  "agent_outputs": {
+    "understanding": {
+      "agent": "understanding",
+      "instance": "understanding#c276cbc6",
+      "stage": "understand",
+      "task": "Establish business objective, customer problem, constraints, assumptions and success intent.",
+      "method": "Completeness and alignment checks over objective, problem, and context inputs.",
+      "findings": [
+        "Objective 'Ship a redesigned checkout quickly' is approved, aligned to a validated returning mobile buyers problem, and worth solving."
+      ],
+      "data": {
+        "problem_statement": "Ship a redesigned checkout quickly",
+        "customer_problem": "Returning mobile buyers drop off on the payment step",
+        "segment": "returning mobile buyers",
+        "strategic_alignment": "aligned",
+        "worth_solving": true,
+        "outcome_intent": "Increase checkout conversion for returning mobile buyers",
+        "deliverable_only": false,
+        "assumptions_applied": [],
+        "open_questions": [],
+        "conflicts": []
+      },
+      "evidence_ids": [
+        "EV-10"
+      ],
+      "confidence": 0.95,
+      "limitations": [],
+      "risks": [],
+      "recommendation": "proceed_to_decompose",
+      "status": "complete",
+      "traceability": [
+        "OBJ-19"
+      ]
+    },
+    "decomposition": {
+      "agent": "decomposition",
+      "instance": "decomposition#4b320a09",
+      "stage": "decompose",
+      "task": "Translate business intent into outcome hypotheses, metrics, guardrails and dependencies.",
+      "method": "Metric classification, hypothesis construction, and guardrail/trade-off mapping.",
+      "findings": [
+        "1 outcome metric(s) and 2 activity metric(s) classified.",
+        "Primary metric 'prs_merged' is an output metric. It measures activity, not customer or business value.",
+        "Guardrail: checkout_error_rate_pct must not regress.",
+        "Activity metrics are explicitly excluded from the value score: prs_merged, checkout_error_rate_pct."
+      ],
+      "data": {
+        "hypotheses": [
+          {
+            "metric": "prs_merged",
+            "category": "output",
+            "statement": "Increase prs merged from 90.0 to 180.0 PRs"
+          },
+          {
+            "metric": "checkout_conversion_pct",
+            "category": "customer_outcome",
+            "statement": "Increase checkout conversion pct from 3.1 to 3.6 %"
+          },
+          {
+            "metric": "checkout_error_rate_pct",
+            "category": "quality",
+            "statement": "Reduce checkout error rate pct from 1.2 to 1.2 %"
+          }
+        ],
+        "outcome_metrics": [
+          "checkout_conversion_pct"
+        ],
+        "activity_metrics": [
+          "prs_merged",
+          "checkout_error_rate_pct"
+        ],
+        "leading_indicators": [],
+        "lagging_indicators": [],
+        "guardrails": [
+          "checkout_error_rate_pct"
+        ],
+        "primary_valid": false,
+        "dependencies": [
+          "payments provider"
+        ],
+        "smallest_intervention": "Checkout redesign with 40 pull requests"
+      },
+      "evidence_ids": [
+        "EV-10"
+      ],
+      "confidence": 0.85,
+      "limitations": [
+        "Metric links rely on the contract as supplied; no warehouse lineage check at this stage."
+      ],
+      "risks": [
+        "Output metrics can be gamed; guardrails must be monitored."
+      ],
+      "recommendation": "proceed_to_plan",
+      "status": "complete",
+      "traceability": [
+        "OBJ-19",
+        "INIT-205"
+      ]
+    },
+    "planning": {
+      "agent": "planning",
+      "instance": "planning#bacd5df2",
+      "stage": "plan",
+      "task": "Size expected value, cost, time-to-value and measurement readiness; assemble the measurement contract.",
+      "method": "Contract completeness gate, expected-impact calculation, cost aggregation, risk assessment.",
+      "findings": [
+        "Measurement contract is complete and versioned.",
+        "Expected impact on prs_merged: +90 PRs over 30 days at estimated cost 34,200."
+      ],
+      "data": {
+        "contract_version": 1,
+        "contract_complete": true,
+        "missing_fields": [],
+        "expected_impact": 90.0,
+        "primary_metric": "prs_merged",
+        "costs": {
+          "engineering": 30000.0,
+          "agent_inference": 2500.0,
+          "cloud": 700.0,
+          "maintenance": 1000.0
+        },
+        "total_cost": 34200.0,
+        "measurement_window_days": 30,
+        "attribution_method": "before_after",
+        "risks": [
+          "before/after design cannot separate the effect from trend or seasonality."
+        ],
+        "time_to_value_days": 30
+      },
+      "evidence_ids": [],
+      "confidence": 0.9,
+      "limitations": [
+        "Expected impact is the approved target gap; it is a plan, not evidence of realization."
+      ],
+      "risks": [
+        "before/after design cannot separate the effect from trend or seasonality."
+      ],
+      "recommendation": "proceed",
+      "status": "complete",
+      "traceability": [
+        "INIT-205",
+        "contract:v1"
+      ]
+    },
+    "execution": {
+      "agent": "execution",
+      "instance": "execution#52958fc1",
+      "stage": "execute",
+      "task": "Track delivery against plan, collect release/exposure/instrumentation evidence, flag deviations.",
+      "method": "Execution-ladder reconstruction from work items, releases and observations.",
+      "findings": [
+        "Execution ladder: 4 completed, 4 accepted, 4 released, 2 available to customers, 2 used, outcomes observed.",
+        "1 release(s) recorded: v3.2.0 (2026-05-01)."
+      ],
+      "data": {
+        "ladder": {
+          "completed": 4,
+          "accepted": 4,
+          "released": 4,
+          "available_to_customers": 2,
+          "used": 2,
+          "producing_outcomes": true
+        },
+        "deviations": [],
+        "instrumentation_ok": true,
+        "releases": [
+          {
+            "version": "v3.2.0",
+            "date": "2026-05-01",
+            "rollout": "100%"
+          }
+        ],
+        "exposure": {
+          "exposed_share": 1.0,
+          "first_exposed": "2026-05-01"
+        },
+        "observations_collected": 6,
+        "observation_sources": [
+          "apm",
+          "github",
+          "product_analytics"
+        ]
+      },
+      "evidence_ids": [
+        "EV-11"
+      ],
+      "confidence": 0.9,
+      "limitations": [
+        "Shipped work is not counted as value; only cost and traceability are credited here."
+      ],
+      "risks": [],
+      "recommendation": "proceed_to_attribution",
+      "status": "complete",
+      "traceability": [
+        "INIT-205",
+        "v3.2.0"
+      ]
+    },
+    "attribution": {
+      "agent": "attribution",
+      "instance": "attribution#b7fcdc58",
+      "stage": "execute",
+      "task": "Compare actual outcomes to baselines, assess confounders, and state attribution with confidence.",
+      "method": "Baseline-vs-post comparison, confounder assessment, attribution-kind classification.",
+      "findings": [
+        "prs_merged: 90.0 -> 180.0 (improvement +90 PRs, target 180.0, progress 1.0).",
+        "checkout_conversion_pct: 3.1 -> 3.15 (improvement +0.05 %, target 3.6, progress 0.1).",
+        "checkout_error_rate_pct: 1.2 -> 2.4 (improvement -1.2 %, target 1.2, progress None).",
+        "Attribution method: before_after; assessed kind: correlation; confidence 0.44.",
+        "Guardrail deterioration observed: checkout_error_rate_pct."
+      ],
+      "data": {
+        "deltas": {
+          "prs_merged": {
+            "baseline": 90.0,
+            "actual": 180.0,
+            "target": 180.0,
+            "unit": "PRs",
+            "direction": "up",
+            "improvement": 90.0,
+            "improvement_pct": 100.0,
+            "target_progress": 1.0
+          },
+          "checkout_conversion_pct": {
+            "baseline": 3.1,
+            "actual": 3.15,
+            "target": 3.6,
+            "unit": "%",
+            "direction": "up",
+            "improvement": 0.05,
+            "improvement_pct": 1.61,
+            "target_progress": 0.1
+          },
+          "checkout_error_rate_pct": {
+            "baseline": 1.2,
+            "actual": 2.4,
+            "target": 1.2,
+            "unit": "%",
+            "direction": "down",
+            "improvement": -1.2,
+            "improvement_pct": -100.0,
+            "target_progress": null
+          }
+        },
+        "attribution_kind": "correlation",
+        "confidence": 0.44,
+        "method": "before_after",
+        "confounders": [
+          "Black Friday traffic spike"
+        ],
+        "experiments_matched": 0,
+        "adverse_guardrails": [
+          "checkout_error_rate_pct"
+        ],
+        "outcome_state": "uncertain",
+        "limitations": [
+          "No counterfactual/control group: the change cannot be separated from concurrent factors.",
+          "Concurrent factors: Black Friday traffic spike.",
+          "No valid experiment result was available for the primary metric."
+        ]
+      },
+      "evidence_ids": [
+        "EV-10",
+        "EV-12"
+      ],
+      "confidence": 0.44,
+      "limitations": [
+        "No counterfactual/control group: the change cannot be separated from concurrent factors.",
+        "Concurrent factors: Black Friday traffic spike.",
+        "No valid experiment result was available for the primary metric."
+      ],
+      "risks": [
+        "Timing coincidence may be mistaken for impact."
+      ],
+      "recommendation": "escalate_guardrail_breach",
+      "status": "complete",
+      "traceability": [
+        "INIT-205",
+        "contract:v1"
+      ]
+    },
+    "challenge": {
+      "agent": "challenge",
+      "instance": "challenge#c7790082",
+      "stage": "challenge",
+      "task": "Independently attack the value claim: vanity metrics, baselines, attribution, gaming, externalities, cost.",
+      "method": "Rule-based adversarial review over raw scenario inputs; independent of producing agents.",
+      "findings": [
+        "[critical] 'prs_merged' is an output metric. Growth in activity is not verified customer or business value.",
+        "[material] Target implies a 100% change with no experiment to justify the assumption.",
+        "[material] The improvement is timing-coincident with release and not separated from trend or confounders. Concurrent factors: Black Friday traffic spike.",
+        "[material] No segment breakdown: the effect on the target segment 'returning mobile buyers' is unverified.",
+        "[critical] Guardrail 'checkout_error_rate_pct' breached its limit (1.2 -> 2.4, target 1.2) while the initiative claimed success.",
+        "[material] The primary metric is an activity metric; the contract does not measure customer or business value."
+      ],
+      "data": {
+        "raised": [
+          {
+            "id": "F3",
+            "severity": "critical",
+            "message": "'prs_merged' is an output metric. Growth in activity is not verified customer or business value.",
+            "criterion": "Redefine the primary metric as a customer or business outcome and re-baseline."
+          },
+          {
+            "id": "F4",
+            "severity": "material",
+            "message": "Target implies a 100% change with no experiment to justify the assumption.",
+            "criterion": "Add a controlled experiment or lower the target to a defensible range."
+          },
+          {
+            "id": "F5",
+            "severity": "material",
+            "message": "The improvement is timing-coincident with release and not separated from trend or confounders. Concurrent factors: Black Friday traffic spike.",
+            "criterion": "Run a holdout/control experiment or difference-in-differences analysis before claiming impact."
+          },
+          {
+            "id": "F6",
+            "severity": "material",
+            "message": "No segment breakdown: the effect on the target segment 'returning mobile buyers' is unverified.",
+            "criterion": "Instrument segment-level reporting and re-assess per segment."
+          },
+          {
+            "id": "F7",
+            "severity": "critical",
+            "message": "Guardrail 'checkout_error_rate_pct' breached its limit (1.2 -> 2.4, target 1.2) while the initiative claimed success.",
+            "criterion": "Remediate the guardrail regression; a value claim cannot stand on a breached constraint."
+          },
+          {
+            "id": "F8",
+            "severity": "material",
+            "message": "The primary metric is an activity metric; the contract does not measure customer or business value.",
+            "criterion": "Promote a verified outcome metric to primary."
+          }
+        ],
+        "critical_count": 2,
+        "material_count": 4
+      },
+      "evidence_ids": [
+        "EV-10",
+        "EV-12"
+      ],
+      "confidence": 0.75,
+      "limitations": [
+        "Adversarial review is only as good as the supplied evidence and contex."
+      ],
+      "risks": [
+        "Claim overstates realized value."
+      ],
+      "recommendation": "return_for_refinement",
+      "status": "complete",
+      "traceability": [
+        "INIT-205",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ]
+    },
+    "verification": {
+      "agent": "verification",
+      "instance": "verification#05baefed",
+      "stage": "verify",
+      "task": "Independently validate calculations, provenance, windows, freshness, and policy compliance.",
+      "method": "Independent recomputation from raw observations plus provenance and policy checks.",
+      "findings": [
+        "[pass] V1 calculation_consistency: Independently recomputed deltas and outcome state match reported values.",
+        "[pass] V2 source_provenance: All observations carry source and timestamp.",
+        "[pass] V3 measurement_window: Post-release observations fall after the release date.",
+        "[pass] V4 contract_approved: Measurement contract is approved and versioned.",
+        "[pass] V5 contract_owner: Contract has an accountable owner.",
+        "[pass] V6 no_retroactive_redefinition: Success criteria were not changed after release.",
+        "[pass] V7 data_freshness: Observations are within freshness limits.",
+        "[pass] V8 observations_complete: All contracted metrics have observations.",
+        "[pass] V9 evidence_supports_claim: Evidence exists for each outcome metric."
+      ],
+      "data": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "V1",
+            "check": "calculation_consistency",
+            "status": "pass",
+            "detail": "Independently recomputed deltas and outcome state match reported values."
+          },
+          {
+            "id": "V2",
+            "check": "source_provenance",
+            "status": "pass",
+            "detail": "All observations carry source and timestamp."
+          },
+          {
+            "id": "V3",
+            "check": "measurement_window",
+            "status": "pass",
+            "detail": "Post-release observations fall after the release date."
+          },
+          {
+            "id": "V4",
+            "check": "contract_approved",
+            "status": "pass",
+            "detail": "Measurement contract is approved and versioned."
+          },
+          {
+            "id": "V5",
+            "check": "contract_owner",
+            "status": "pass",
+            "detail": "Contract has an accountable owner."
+          },
+          {
+            "id": "V6",
+            "check": "no_retroactive_redefinition",
+            "status": "pass",
+            "detail": "Success criteria were not changed after release."
+          },
+          {
+            "id": "V7",
+            "check": "data_freshness",
+            "status": "pass",
+            "detail": "Observations are within freshness limits."
+          },
+          {
+            "id": "V8",
+            "check": "observations_complete",
+            "status": "pass",
+            "detail": "All contracted metrics have observations."
+          },
+          {
+            "id": "V9",
+            "check": "evidence_supports_claim",
+            "status": "pass",
+            "detail": "Evidence exists for each outcome metric."
+          }
+        ],
+        "critical_failures": 0,
+        "warnings": 0,
+        "recomputed": {
+          "prs_merged": {
+            "baseline": 90.0,
+            "actual": 180.0,
+            "target": 180.0,
+            "unit": "PRs",
+            "direction": "up",
+            "improvement": 90.0,
+            "target_progress": 1.0
+          },
+          "checkout_conversion_pct": {
+            "baseline": 3.1,
+            "actual": 3.15,
+            "target": 3.6,
+            "unit": "%",
+            "direction": "up",
+            "improvement": 0.05,
+            "target_progress": 0.1
+          },
+          "checkout_error_rate_pct": {
+            "baseline": 1.2,
+            "actual": 2.4,
+            "target": 1.2,
+            "unit": "%",
+            "direction": "down",
+            "improvement": -1.2,
+            "target_progress": null
+          }
+        },
+        "as_of": "2026-05-31"
+      },
+      "evidence_ids": [
+        "EV-10",
+        "EV-11",
+        "EV-12"
+      ],
+      "confidence": 0.95,
+      "limitations": [
+        "Verification covers supplied data; upstream connector integrity is assumed."
+      ],
+      "risks": [],
+      "recommendation": "proceed_to_final_gate",
+      "status": "complete",
+      "traceability": [
+        "INIT-205",
+        "contract:v1"
+      ]
+    },
+    "final_gate": {
+      "agent": "final_gate",
+      "instance": "final_gate#02c9dc96",
+      "stage": "final_gate",
+      "task": "Enforce gate policy, consolidate findings, and record the final value decision.",
+      "method": "Deterministic policy precedence: blocked -> contract -> verification -> critical findings -> material findings -> outcome state.",
+      "findings": [
+        "Disposition: reject.",
+        "Outcome state: uncertain",
+        "Hard gate failed: mandatory guardrail breached: checkout_error_rate_pct."
+      ],
+      "data": {
+        "decision": {
+          "disposition": "reject",
+          "rationale": [
+            "Hard gate failed: mandatory guardrail breached: checkout_error_rate_pct."
+          ],
+          "follow_ups": [
+            "Remediate the guardrail breach before any value claim can be accepted.",
+            "Obtain human approval from the accountable owner before this decision takes effect."
+          ],
+          "accountable_owner": "VP Product",
+          "requires_human_approval": true,
+          "status": "recorded",
+          "outcome_state": "uncertain",
+          "confidence": 0.44,
+          "net_value": 5800.0,
+          "roi_pct": 16.96,
+          "evidence_refs": [
+            "EV-10",
+            "EV-11",
+            "EV-12"
+          ],
+          "version": 1
+        }
+      },
+      "evidence_ids": [],
+      "confidence": 0.9,
+      "limitations": [
+        "Decision is a governed recommendation; it does not override policy or human approval."
+      ],
+      "risks": [
+        "Claim remains conditional, deferred, or rejected."
+      ],
+      "recommendation": "reject",
+      "status": "complete",
+      "traceability": [
+        "INIT-205",
+        "contract:v1"
+      ]
+    },
+    "agent_performance": {
+      "agent": "agent_performance",
+      "instance": "agent_performance#923f8b4a",
+      "stage": "learning",
+      "task": "Evaluate agents on outcome contribution, quality, cost, rework and plan accuracy.",
+      "method": "Per-run cost/quality aggregation; plan-vs-actual accuracy; no ranking by activity volume.",
+      "findings": [
+        "Workflow disposition: reject; verified outcome: False.",
+        "Plan accuracy on primary metric: 1.0.",
+        "Refinement iterations: 0; open findings at gate: 8.",
+        "Agent contribution is reported at initiative level; individual causality is not claimed."
+      ],
+      "data": {
+        "per_agent": {
+          "understanding": {
+            "instance": "understanding#c276cbc6",
+            "status": "complete",
+            "confidence": 0.95,
+            "cost_usd": 0.0,
+            "findings_raised": 1,
+            "adverse_or_failed": false
+          },
+          "decomposition": {
+            "instance": "decomposition#4b320a09",
+            "status": "complete",
+            "confidence": 0.85,
+            "cost_usd": 0.0,
+            "findings_raised": 4,
+            "adverse_or_failed": false
+          },
+          "planning": {
+            "instance": "planning#bacd5df2",
+            "status": "complete",
+            "confidence": 0.9,
+            "cost_usd": 0.0,
+            "findings_raised": 2,
+            "adverse_or_failed": false
+          },
+          "execution": {
+            "instance": "execution#52958fc1",
+            "status": "complete",
+            "confidence": 0.9,
+            "cost_usd": 0.0,
+            "findings_raised": 2,
+            "adverse_or_failed": false
+          },
+          "attribution": {
+            "instance": "attribution#b7fcdc58",
+            "status": "complete",
+            "confidence": 0.44,
+            "cost_usd": 0.0,
+            "findings_raised": 5,
+            "adverse_or_failed": false
+          },
+          "challenge": {
+            "instance": "challenge#c7790082",
+            "status": "complete",
+            "confidence": 0.75,
+            "cost_usd": 0.0,
+            "findings_raised": 6,
+            "adverse_or_failed": false
+          },
+          "verification": {
+            "instance": "verification#05baefed",
+            "status": "complete",
+            "confidence": 0.95,
+            "cost_usd": 0.0,
+            "findings_raised": 9,
+            "adverse_or_failed": false
+          },
+          "final_gate": {
+            "instance": "final_gate#02c9dc96",
+            "status": "complete",
+            "confidence": 0.9,
+            "cost_usd": 0.0,
+            "findings_raised": 3,
+            "adverse_or_failed": false
+          }
+        },
+        "portfolio": {
+          "decision": "reject",
+          "verified_outcome": false,
+          "plan_accuracy": 1.0,
+          "refinement_iterations": 0,
+          "agent_spend_usd": 0.0,
+          "value_efficiency": null,
+          "attribution_method": "initiative-level; no individual causal attribution"
+        }
+      },
+      "evidence_ids": [],
+      "confidence": 0.6,
+      "limitations": [
+        "Single initiative; no cross-context comparison yet.",
+        "Agent value efficiency is not proof of individual causality."
+      ],
+      "risks": [
+        "Activity-based metrics would reward volume over outcomes."
+      ],
+      "recommendation": "feed_outcome_to_agent_learning_loop",
+      "status": "complete",
+      "traceability": [
+        "INIT-205"
+      ]
+    }
+  },
+  "decision": {
+    "disposition": "reject",
+    "rationale": [
+      "Hard gate failed: mandatory guardrail breached: checkout_error_rate_pct."
+    ],
+    "follow_ups": [
+      "Remediate the guardrail breach before any value claim can be accepted.",
+      "Obtain human approval from the accountable owner before this decision takes effect."
+    ],
+    "accountable_owner": "VP Product",
+    "requires_human_approval": true,
+    "status": "recorded",
+    "outcome_state": "uncertain",
+    "confidence": 0.44,
+    "net_value": 5800.0,
+    "roi_pct": 16.96,
+    "evidence_refs": [
+      "EV-10",
+      "EV-11",
+      "EV-12"
+    ],
+    "version": 1
+  },
+  "refinements": [],
+  "audit": [
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "workflow",
+      "event": "started",
+      "detail": {
+        "scenario": "checkout-vanity-2026",
+        "initiative": "INIT-205"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "understand",
+      "event": "agent_started",
+      "detail": {
+        "agent": "understanding",
+        "instance": "understanding#c276cbc6"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "understand",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "understanding",
+        "status": "complete",
+        "confidence": 0.95,
+        "findings": 1,
+        "recommendation": "proceed_to_decompose"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "decompose",
+      "event": "agent_started",
+      "detail": {
+        "agent": "decomposition",
+        "instance": "decomposition#4b320a09"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "decompose",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "decomposition",
+        "status": "complete",
+        "confidence": 0.85,
+        "findings": 4,
+        "recommendation": "proceed_to_plan"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "plan",
+      "event": "agent_started",
+      "detail": {
+        "agent": "planning",
+        "instance": "planning#bacd5df2"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "plan",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "planning",
+        "status": "complete",
+        "confidence": 0.9,
+        "findings": 2,
+        "recommendation": "proceed"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "plan",
+      "event": "gate_passed",
+      "detail": {
+        "contract_version": 1
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "agent_started",
+      "detail": {
+        "agent": "execution",
+        "instance": "execution#52958fc1"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "execution",
+        "status": "complete",
+        "confidence": 0.9,
+        "findings": 2,
+        "recommendation": "proceed_to_attribution"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "gate_passed",
+      "detail": {
+        "ladder": {
+          "completed": 4,
+          "accepted": 4,
+          "released": 4,
+          "available_to_customers": 2,
+          "used": 2,
+          "producing_outcomes": true
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "agent_started",
+      "detail": {
+        "agent": "attribution",
+        "instance": "attribution#b7fcdc58"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "execute",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "attribution",
+        "status": "complete",
+        "confidence": 0.44,
+        "findings": 5,
+        "recommendation": "escalate_guardrail_breach"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "challenge",
+      "event": "agent_started",
+      "detail": {
+        "agent": "challenge",
+        "instance": "challenge#c7790082"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "challenge",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "challenge",
+        "status": "complete",
+        "confidence": 0.75,
+        "findings": 6,
+        "recommendation": "return_for_refinement"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "challenge",
+      "event": "gate_blocked_by_critical",
+      "detail": {
+        "critical": [
+          "F1",
+          "F2",
+          "F3",
+          "F7"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "verify",
+      "event": "agent_started",
+      "detail": {
+        "agent": "verification",
+        "instance": "verification#05baefed"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "verify",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "verification",
+        "status": "complete",
+        "confidence": 0.95,
+        "findings": 9,
+        "recommendation": "proceed_to_final_gate"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "final_gate",
+      "event": "agent_started",
+      "detail": {
+        "agent": "final_gate",
+        "instance": "final_gate#02c9dc96"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "final_gate",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "final_gate",
+        "status": "complete",
+        "confidence": 0.9,
+        "findings": 3,
+        "recommendation": "reject"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "final_gate",
+      "event": "decision_recorded",
+      "detail": {
+        "disposition": "reject",
+        "outcome_state": "uncertain",
+        "requires_human_approval": true,
+        "version": 1
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "learning",
+      "event": "agent_started",
+      "detail": {
+        "agent": "agent_performance",
+        "instance": "agent_performance#923f8b4a"
+      }
+    },
+    {
+      "at": "2026-12-19T07:20:08+00:00",
+      "stage": "learning",
+      "event": "agent_completed",
+      "detail": {
+        "agent": "agent_performance",
+        "status": "complete",
+        "confidence": 0.6,
+        "findings": 4,
+        "recommendation": "feed_outcome_to_agent_learning_loop"
+      }
+    }
+  ],
+  "scenario": {
+    "id": "checkout-vanity-2026",
+    "initiative": "INIT-205"
+  }
+}

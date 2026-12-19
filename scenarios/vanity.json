@@ -1,0 +1,223 @@
+{
+  "id": "checkout-vanity-2026",
+  "objective": {
+    "id": "OBJ-19",
+    "statement": "Ship a redesigned checkout quickly",
+    "owner": "VP Product",
+    "approved": true,
+    "strategic_priority": "Growth",
+    "outcome_intent": "Increase checkout conversion for returning mobile buyers"
+  },
+  "problem": {
+    "id": "CP-11",
+    "statement": "Returning mobile buyers drop off on the payment step",
+    "segment": "returning mobile buyers",
+    "severity": "medium",
+    "frequency_per_month": 300,
+    "validated": true
+  },
+  "initiative": {
+    "id": "INIT-205",
+    "deliverable": "Checkout redesign with 40 pull requests",
+    "outcome_intent": "Higher checkout conversion",
+    "work": [
+      {
+        "id": "PR-501",
+        "title": "Checkout layout",
+        "accepted": true,
+        "released": true,
+        "exposed": true,
+        "used": true
+      },
+      {
+        "id": "PR-502",
+        "title": "Payment form refactor",
+        "accepted": true,
+        "released": true,
+        "exposed": true,
+        "used": true
+      },
+      {
+        "id": "PR-503",
+        "title": "Component split 1",
+        "accepted": true,
+        "released": true,
+        "exposed": false,
+        "used": false
+      },
+      {
+        "id": "PR-504",
+        "title": "Component split 2",
+        "accepted": true,
+        "released": true,
+        "exposed": false,
+        "used": false
+      }
+    ],
+    "releases": [
+      {
+        "version": "v3.2.0",
+        "date": "2026-05-01",
+        "rollout": "100%"
+      }
+    ],
+    "exposure": {
+      "exposed_share": 1.0,
+      "first_exposed": "2026-05-01"
+    },
+    "dependencies": [
+      "payments provider"
+    ],
+    "scope_added": [],
+    "time_to_value_days": 30,
+    "risk_class": "high",
+    "verified_benefit": 40000
+  },
+  "contract": {
+    "version": 1,
+    "primary_metric": "prs_merged",
+    "secondary_metrics": [
+      "checkout_conversion_pct"
+    ],
+    "baseline": 90,
+    "target": 180,
+    "window_days": 30,
+    "attribution_method": "before_after",
+    "guardrails": [
+      "checkout_error_rate_pct"
+    ],
+    "failure_criteria": "any checkout error rate regression",
+    "owner": "Growth PM",
+    "approved": true,
+    "amended_after_release": false
+  },
+  "metrics": [
+    {
+      "name": "prs_merged",
+      "category": "output",
+      "direction": "up",
+      "baseline": 90.0,
+      "target": 180.0,
+      "unit": "PRs",
+      "source": "github",
+      "owner": "Eng Lead",
+      "freshness_days": 90
+    },
+    {
+      "name": "checkout_conversion_pct",
+      "category": "customer_outcome",
+      "direction": "up",
+      "baseline": 3.1,
+      "target": 3.6,
+      "unit": "%",
+      "source": "product_analytics",
+      "owner": "Growth PM",
+      "freshness_days": 90
+    },
+    {
+      "name": "checkout_error_rate_pct",
+      "category": "quality",
+      "direction": "down",
+      "baseline": 1.2,
+      "target": 1.2,
+      "unit": "%",
+      "source": "apm",
+      "owner": "Eng Lead",
+      "guardrail": true,
+      "freshness_days": 90
+    }
+  ],
+  "observations": [
+    {
+      "metric": "prs_merged",
+      "value": 90.0,
+      "period": "pre",
+      "observed_at": "2026-04-20",
+      "source": "github"
+    },
+    {
+      "metric": "prs_merged",
+      "value": 180.0,
+      "period": "post",
+      "observed_at": "2026-05-25",
+      "source": "github"
+    },
+    {
+      "metric": "checkout_conversion_pct",
+      "value": 3.1,
+      "period": "pre",
+      "observed_at": "2026-04-20",
+      "source": "product_analytics"
+    },
+    {
+      "metric": "checkout_conversion_pct",
+      "value": 3.15,
+      "period": "post",
+      "observed_at": "2026-05-25",
+      "source": "product_analytics"
+    },
+    {
+      "metric": "checkout_error_rate_pct",
+      "value": 1.2,
+      "period": "pre",
+      "observed_at": "2026-04-20",
+      "source": "apm"
+    },
+    {
+      "metric": "checkout_error_rate_pct",
+      "value": 2.4,
+      "period": "post",
+      "observed_at": "2026-05-25",
+      "source": "apm"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-10",
+      "kind": "analytics",
+      "source": "product_analytics checkout funnel 2026-04-01..2026-05-25",
+      "captured_at": "2026-05-26",
+      "quality": "medium"
+    },
+    {
+      "id": "EV-11",
+      "kind": "release",
+      "source": "release log v3.2.0",
+      "captured_at": "2026-05-01",
+      "quality": "high"
+    },
+    {
+      "id": "EV-12",
+      "kind": "finance",
+      "source": "finance cost allocation",
+      "captured_at": "2026-05-20",
+      "quality": "medium"
+    }
+  ],
+  "costs": {
+    "engineering": 30000,
+    "agent_inference": 2500,
+    "cloud": 700,
+    "maintenance": 1000
+  },
+  "context": {
+    "as_of": "2026-05-31",
+    "baseline_period_days": 20,
+    "confounders": [
+      "Black Friday traffic spike"
+    ],
+    "experiments": [],
+    "instrumentation": [
+      "checkout_events"
+    ],
+    "assumptions": [],
+    "conflicting_objectives": [],
+    "open_questions": []
+  },
+  "weights": {},
+  "policies": {
+    "allow_conditional_acceptance": true,
+    "require_human_approval": false,
+    "require_human_above_value": 100000
+  }
+}

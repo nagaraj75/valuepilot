@@ -1,0 +1,109 @@
+{
+  "id": "onboarding-2026",
+  "objective": {
+    "id": "OBJ-12",
+    "statement": "Lift self-serve SMB activation by removing friction from onboarding",
+    "owner": "VP Product",
+    "approved": true,
+    "strategic_priority": "Growth",
+    "outcome_intent": "More new SMB accounts reach first successful action quickly"
+  },
+  "problem": {
+    "id": "CP-7",
+    "statement": "62% of new self-serve SMB signups abandon before completing onboarding",
+    "segment": "self-serve SMB",
+    "severity": "high",
+    "frequency_per_month": 820,
+    "validated": true,
+    "sources": ["support tickets", "funnel analysis"]
+  },
+  "initiative": {
+    "id": "INIT-101",
+    "deliverable": "3-step onboarding wizard with inline validation",
+    "outcome_intent": "Reduce onboarding abandonment and time to first successful action",
+    "work": [
+      {"id": "PR-401", "title": "Wizard shell", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-402", "title": "Inline validation", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-403", "title": "Progress indicators", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-404", "title": "Event instrumentation", "accepted": true, "released": true, "exposed": false, "used": false},
+      {"id": "PR-405", "title": "Social login (unplanned)", "accepted": true, "released": true, "exposed": true, "used": true}
+    ],
+    "releases": [
+      {"version": "v2.14.0", "date": "2026-03-02", "rollout": "100%"}
+    ],
+    "exposure": {"exposed_share": 1.0, "first_exposed": "2026-03-03"},
+    "dependencies": ["billing service", "email verification"],
+    "scope_added": ["social login option (unplanned scope)"],
+    "time_to_value_days": 45,
+    "risk_class": "medium",
+    "verified_benefit": 52000
+  },
+  "contract": {
+    "version": 2,
+    "primary_metric": "onboarding_completion_pct",
+    "secondary_metrics": ["activation_rate_pct", "time_to_activation_days"],
+    "baseline": 62.0,
+    "target": 72.0,
+    "window_days": 45,
+    "attribution_method": "difference_in_differences",
+    "guardrails": ["security_incidents", "p95_page_latency_ms"],
+    "failure_criteria": "onboarding completion below 65% or any guardrail regression",
+    "owner": "Growth PM",
+    "approved": true,
+    "amended_after_release": false
+  },
+  "metrics": [
+    {"name": "onboarding_completion_pct", "category": "customer_outcome", "direction": "up", "baseline": 62.0, "target": 72.0, "unit": "%", "source": "product_analytics", "owner": "Growth PM", "freshness_days": 90},
+    {"name": "activation_rate_pct", "category": "customer_outcome", "direction": "up", "baseline": 48.0, "target": 56.0, "unit": "%", "source": "product_analytics", "owner": "Growth PM", "freshness_days": 90},
+    {"name": "time_to_activation_days", "category": "customer_outcome", "direction": "down", "baseline": 3.2, "target": 2.4, "unit": "days", "source": "product_analytics", "owner": "Growth PM", "freshness_days": 90},
+    {"name": "support_tickets_per_month", "category": "business_outcome", "direction": "down", "baseline": 1200.0, "target": 1000.0, "unit": "tickets", "source": "support_system", "owner": "Support Lead", "freshness_days": 90},
+    {"name": "feature_engagement_pct", "category": "output", "direction": "up", "baseline": 0.0, "target": 18.0, "unit": "%", "source": "product_analytics", "owner": "Growth PM", "freshness_days": 90},
+    {"name": "security_incidents", "category": "quality", "direction": "down", "baseline": 0.0, "target": 0.0, "unit": "incidents", "source": "secops", "owner": "CISO", "guardrail": true, "freshness_days": 90},
+    {"name": "p95_page_latency_ms", "category": "quality", "direction": "down", "baseline": 1100.0, "target": 1100.0, "unit": "ms", "source": "apm", "owner": "Eng Lead", "guardrail": true, "freshness_days": 90}
+  ],
+  "observations": [
+    {"metric": "onboarding_completion_pct", "value": 62.0, "period": "pre", "observed_at": "2026-02-20", "source": "product_analytics"},
+    {"metric": "onboarding_completion_pct", "value": 70.0, "period": "post", "observed_at": "2026-04-20", "source": "product_analytics"},
+    {"metric": "activation_rate_pct", "value": 48.0, "period": "pre", "observed_at": "2026-02-20", "source": "product_analytics"},
+    {"metric": "activation_rate_pct", "value": 55.0, "period": "post", "observed_at": "2026-04-20", "source": "product_analytics"},
+    {"metric": "time_to_activation_days", "value": 3.2, "period": "pre", "observed_at": "2026-02-20", "source": "product_analytics"},
+    {"metric": "time_to_activation_days", "value": 2.7, "period": "post", "observed_at": "2026-04-20", "source": "product_analytics"},
+    {"metric": "support_tickets_per_month", "value": 1200.0, "period": "pre", "observed_at": "2026-02-20", "source": "support_system"},
+    {"metric": "support_tickets_per_month", "value": 1080.0, "period": "post", "observed_at": "2026-04-20", "source": "support_system"},
+    {"metric": "feature_engagement_pct", "value": 0.0, "period": "pre", "observed_at": "2026-02-20", "source": "product_analytics"},
+    {"metric": "feature_engagement_pct", "value": 18.0, "period": "post", "observed_at": "2026-04-20", "source": "product_analytics"},
+    {"metric": "security_incidents", "value": 0.0, "period": "pre", "observed_at": "2026-02-20", "source": "secops"},
+    {"metric": "security_incidents", "value": 0.0, "period": "post", "observed_at": "2026-04-20", "source": "secops"},
+    {"metric": "p95_page_latency_ms", "value": 1100.0, "period": "pre", "observed_at": "2026-02-20", "source": "apm"},
+    {"metric": "p95_page_latency_ms", "value": 1090.0, "period": "post", "observed_at": "2026-04-20", "source": "apm"}
+  ],
+  "evidence": [
+    {"id": "EV-1", "kind": "analytics", "source": "product_analytics onboarding funnel 2026-02-01..2026-04-20", "captured_at": "2026-04-21", "quality": "high", "detail": "pre/post completion, activation, time-to-activation"},
+    {"id": "EV-2", "kind": "feedback", "source": "support ticket tagging 2026-Q1", "captured_at": "2026-04-01", "quality": "medium"},
+    {"id": "EV-3", "kind": "release", "source": "release log v2.14.0", "captured_at": "2026-03-02", "quality": "high"},
+    {"id": "EV-4", "kind": "finance", "source": "finance cost allocation Q1", "captured_at": "2026-04-15", "quality": "medium"}
+  ],
+  "costs": {
+    "engineering": 42000,
+    "agent_inference": 1800,
+    "cloud": 900,
+    "analytics": 300,
+    "maintenance": 1500
+  },
+  "context": {
+    "as_of": "2026-04-30",
+    "baseline_period_days": 30,
+    "confounders": ["Spring pricing campaign launched 2026-03-05", "Q2 seasonal signup mix shift"],
+    "experiments": [],
+    "instrumentation": ["onboarding_step_events", "activation_event"],
+    "assumptions": [],
+    "conflicting_objectives": [],
+    "open_questions": []
+  },
+  "weights": {},
+  "policies": {
+    "allow_conditional_acceptance": true,
+    "require_human_approval": false,
+    "require_human_above_value": 100000
+  }
+}

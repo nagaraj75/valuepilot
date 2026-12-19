@@ -1,0 +1,2069 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ValuePilot — Value Intelligence</title>
+<link rel="icon" type="image/png" href="/static/logo.png">
+<style>
+  :root {
+    --bg: #f3f5fb; --surface: #ffffff; --ink: #0f172a; --muted: #52607a;
+    --line: #e2e8f0; --accent: #4338ca; --accent-soft: #eef2ff;
+    --ok: #047857; --ok-bg: #ecfdf5; --warn: #b45309; --warn-bg: #fffbeb;
+    --bad: #b91c1c; --bad-bg: #fef2f2; --info: #1d4ed8; --info-bg: #eff6ff;
+    --radius: 14px; --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .05);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; color: var(--ink); background:
+      radial-gradient(900px 420px at 85% -10%, #e0e7ff 0%, transparent 55%),
+      radial-gradient(700px 360px at -10% 10%, #ccfbf1 0%, transparent 50%), var(--bg);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+  .top { padding: 26px 0 8px; }
+  .brandrow { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+  .logo { display: block; width: 42px; height: 42px; border-radius: 10px; object-fit: contain; }
+  .tag { margin: 6px 0 0; color: var(--muted); max-width: 720px; }
+  .tabs { display: flex; gap: 6px; background: #e8ecf7; padding: 4px; border-radius: 12px; }
+  .tab {
+    font: inherit; font-weight: 650; font-size: 13.5px; color: var(--muted); cursor: pointer;
+    background: transparent; border: 0; border-radius: 9px; padding: 7px 14px;
+  }
+  .tab[aria-selected="true"] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+  .tab:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid #a5b4fc; outline-offset: 2px;
+  }
+  main { padding: 16px 0 28px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px;
+  }
+  .controls h1 { margin: 0 0 14px; font-size: 17px; letter-spacing: -.01em; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  select, textarea {
+    font: inherit; color: var(--ink); background: #fff; border: 1px solid #cbd5e1;
+    border-radius: 10px; padding: 9px 11px;
+  }
+  select { min-width: 290px; flex: 1 1 290px; }
+  .btn {
+    font: inherit; font-weight: 650; cursor: pointer; border-radius: 10px; padding: 9px 15px;
+    border: 1px solid #c7d2fe; background: var(--accent-soft); color: var(--accent);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.small { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn:hover { filter: brightness(.97); }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .custom { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .custom summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+  .custom textarea {
+    display: block; width: 100%; min-height: 130px; margin: 10px 0; resize: vertical;
+    font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .status { min-height: 22px; margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #results { margin-top: 18px; display: grid; gap: 16px; }
+  .tabpanel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .banner { border-radius: var(--radius); padding: 18px 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+  .banner .decision { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .pill { display: inline-block; border-radius: 999px; padding: 4px 11px; font-weight: 750; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .pill.accept { color: var(--ok); background: var(--ok-bg); }
+  .pill.conditional_accept { color: var(--warn); background: var(--warn-bg); }
+  .pill.reject { color: var(--bad); background: var(--bad-bg); }
+  .pill.defer { color: var(--info); background: var(--info-bg); }
+  .banner.accept { border-left: 5px solid var(--ok); }
+  .banner.conditional_accept { border-left: 5px solid var(--warn); }
+  .banner.reject { border-left: 5px solid var(--bad); }
+  .banner.defer { border-left: 5px solid var(--info); }
+  .banner h2 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+  .meta { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; }
+  .meta strong { color: var(--ink); }
+  .notice { margin-top: 10px; font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 9px; }
+  .notice.bad { color: var(--bad); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat { border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; background: #fbfcff; }
+  .stat .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .stat .v { margin-top: 2px; font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .stat.bad .v { color: var(--bad); }
+  .section h3 { margin: 0 0 10px; font-size: 15.5px; letter-spacing: -.01em; }
+  .section .sub { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f8fafc; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sev { font-weight: 700; font-size: 12px; text-transform: uppercase; }
+  .sev.critical { color: var(--bad); } .sev.material { color: var(--warn); } .sev.minor { color: var(--muted); }
+  .ok { color: var(--ok); font-weight: 650; } .fail { color: var(--bad); font-weight: 650; } .warn { color: var(--warn); font-weight: 650; }
+  .muted { color: var(--muted); }
+  ul.clean { margin: 0; padding-left: 19px; display: grid; gap: 5px; }
+  .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+  .toolbar h2 { margin: 0; font-size: 17px; }
+  .roadmap { display: grid; gap: 10px; }
+  .roadmap-item { border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; background: #fbfcff; }
+  .roadmap-item h4 { margin: 0 0 4px; font-size: 14px; }
+  .roadmap-item p { margin: 0; color: var(--muted); font-size: 13px; }
+  .tagline { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; background: var(--info-bg); color: var(--info); margin-left: 6px; }
+  .tagline.on { background: var(--ok-bg); color: var(--ok); }
+  code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 5px; }
+  details.raw { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 12px 16px; }
+  details.raw summary { cursor: pointer; font-weight: 650; color: var(--muted); }
+  pre { margin: 10px 0 0; padding: 12px; border-radius: 10px; background: #0f172a; color: #e2e8f0; overflow: auto; max-height: 420px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .error { border-color: #fecaca; background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+  .empty { text-align: center; padding: 26px 16px; color: var(--muted); }
+  .foot { padding: 4px 0 30px; color: var(--muted); font-size: 12.5px; }
+  /* Interactive demo, Scenario Lab, auth */
+  .demo-hero { display: grid; grid-template-columns: 1.35fr .9fr; gap: 22px; align-items: stretch; }
+  .demo-hero > *, .grid2 > *, .toolbar > *, .pipeline-grid > *, .lab-grid > *, .header-side > * { min-width: 0; }
+  .eyebrow { margin: 0 0 6px; font-size: 11.5px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .demo-hero h1 { margin: 0 0 8px; font-size: clamp(23px, 3.2vw, 33px); line-height: 1.12; letter-spacing: -.03em; }
+  .hero-sub { margin: 0 0 14px; color: var(--muted); max-width: 600px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: #e8ecf7; }
+  .segbtn { font: inherit; font-size: 13px; font-weight: 650; color: var(--muted); background: transparent; border: 0; border-radius: 9px; padding: 7px 13px; cursor: pointer; text-align: left; }
+  .segbtn span { display: block; font-size: 11px; font-weight: 600; color: #46536b; }
+  .segbtn[aria-pressed="true"] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+  .hero-side { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #f8fafc; align-self: start; width: 100%; }
+  .live-head { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .live-dot { width: 10px; height: 10px; border-radius: 999px; background: #94a3b8; display: inline-block; flex: none; }
+  .live-dot.live { background: var(--accent); animation: pulseDot 1.2s ease-in-out infinite; }
+  .live-dot.done { background: var(--ok); }
+  .live-dot.error { background: var(--bad); }
+  .live-dot.replay { background: var(--warn); }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+  .live-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+  .live-numbers div { border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; background: #fff; min-width: 0; }
+  .live-numbers dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .live-numbers dd { margin: 2px 0 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+  .demo-progress { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 14px 0 12px; }
+  #demo-progress-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #4f46e5, #0d9488); transition: width .25s ease; }
+  .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+  .stage-btn { width: 100%; font: inherit; text-align: left; cursor: pointer; border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; background: #fbfcff; color: var(--ink); transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+  .stage-btn:hover { border-color: #c7d2fe; box-shadow: 0 4px 12px rgba(67, 56, 202, .09); }
+  .stage-btn .row1 { display: flex; align-items: center; gap: 7px; }
+  .stage-num { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 999px; background: #e2e8f0; color: var(--muted); font-size: 11px; font-weight: 750; flex: none; }
+  .stage-btn .nm { font-size: 13px; font-weight: 700; }
+  .stage-btn .meta { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+  .stage-btn[data-state="pending"] { opacity: .74; }
+  .stage-btn[data-state="done"] { border-color: #a7f3d0; background: #f0fdf9; }
+  .stage-btn[data-state="done"] .stage-num { background: var(--ok); color: #fff; }
+  .stage-btn[data-state="warn"] { border-color: #fde68a; background: #fffbeb; }
+  .stage-btn[data-state="warn"] .stage-num { background: var(--warn); color: #fff; }
+  .stage-btn[data-state="active"] { border-color: var(--accent); background: #eef2ff; box-shadow: 0 0 0 4px rgba(67, 56, 202, .14); }
+  .stage-btn[data-state="active"] .stage-num { background: var(--accent); color: #fff; }
+  .stage-btn[data-state="skipped"] { border-style: dashed; background: #f8fafc; }
+  .stage-btn[data-state="blocked"] { border-color: #fecaca; background: #fef2f2; }
+  .stage-btn[data-state="blocked"] .stage-num { background: var(--bad); color: #fff; }
+  .pipeline-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 16px; margin-top: 14px; align-items: start; }
+  .event-log-wrap { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 8px; background: #f8fafc; min-width: 0; }
+  .event-log-wrap h4 { margin: 0; font-size: 13.5px; }
+  .event-log { list-style: none; margin: 9px 0 0; padding: 0; display: grid; gap: 5px; max-height: 410px; overflow: auto; }
+  .event-item { width: 100%; display: grid; grid-template-columns: 58px 1fr; gap: 2px 8px; align-items: baseline; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; background: #fff; color: var(--ink); }
+  .event-item:hover { border-color: #c7d2fe; }
+  .event-item[aria-current="true"] { border-color: var(--accent); background: #eef2ff; }
+  .event-item .ev-time { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); grid-row: span 2; }
+  .event-item .ev-stage { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .event-item .ev-name { font-size: 12.5px; font-weight: 700; overflow-wrap: anywhere; }
+  .event-item .ev-detail { grid-column: 2; font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .event-empty { padding: 14px 4px; font-size: 13px; }
+  .stage-detail { border: 1px solid var(--line); border-radius: 12px; padding: 15px 16px; background: #f8fafc; min-width: 0; }
+  .stage-detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .stage-kicker { font-size: 11px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .stage-detail h4 { margin: 2px 0 4px; font-size: 16.5px; }
+  .stage-detail .sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .stage-events { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 5px; }
+  .stage-events li { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 6px 9px; font-size: 12.5px; overflow-wrap: anywhere; }
+  .stage-events .se-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+  .stage-events .se-time { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); }
+  .stage-events .se-detail { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .gate-chip { display: inline-block; flex: none; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
+  .gate-chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .gate-chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .gate-chip.neutral { background: #e2e8f0; color: var(--muted); }
+  .stage-agents { display: grid; gap: 10px; margin-top: 12px; }
+  .agent-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+  .agent-card .ah { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .agent-card .ah strong { font-size: 13.5px; }
+  .agent-card .inst { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); margin-left: auto; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 7px 14px; margin: 8px 0 0; }
+  .kv dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+  .kv dd { margin: 1px 0 0; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { display: inline-block; font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .chip.info { background: var(--info-bg); color: var(--info); }
+  .ladder { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .ladder .arrow { color: var(--muted); font-size: 11px; }
+  .stage-detail ul.clean { font-size: 13px; }
+  .demo-decision-banner { border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 12px; padding: 14px 16px; background: #fbfcff; }
+  .demo-decision-banner.accept { border-left-color: var(--ok); }
+  .demo-decision-banner.conditional_accept { border-left-color: var(--warn); }
+  .demo-decision-banner.reject { border-left-color: var(--bad); }
+  .demo-decision-banner.defer { border-left-color: var(--info); }
+  .demo-decision-banner .decision { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .demo-decision-banner h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+  .demo-decision-banner h3 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi { border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; background: #fff; }
+  .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .kpi .v { margin-top: 2px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kpi.bad .v { color: var(--bad); }
+  .metric { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .metric:last-child { border-bottom: 0; padding-bottom: 0; }
+  .metric-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; justify-content: space-between; }
+  .metric-head strong { font-size: 13.5px; }
+  .track { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 7px 0 6px; }
+  .track .fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #10b981, #059669); transition: width .6s ease; }
+  .track .fill.warn { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .track .fill.bad { background: linear-gradient(90deg, #f87171, #dc2626); }
+  .metric-nums { display: flex; flex-wrap: wrap; gap: 5px 16px; font-size: 12.5px; color: var(--muted); }
+  .metric-nums b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .finding-card { border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 10px; padding: 10px 12px; background: #fff; margin-bottom: 8px; }
+  .finding-card.critical { border-left-color: var(--bad); }
+  .finding-card.minor { border-left-color: #94a3b8; }
+  .finding-card p { margin: 4px 0 0; font-size: 13.4px; }
+  .finding-card .crit { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+  .check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .check-list li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 13px; }
+  .check-list .mark { font-weight: 800; }
+  .check-list .mark.pass { color: var(--ok); } .check-list .mark.fail { color: var(--bad); } .check-list .mark.warning { color: var(--warn); }
+  .check-list .det { color: var(--muted); font-size: 12.5px; }
+  .cta { background: linear-gradient(135deg, #eef2ff, #ecfdf5); }
+  /* Scenario Lab */
+  .lab-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr); gap: 16px; align-items: start; margin-top: 4px; }
+  .lab-controls { display: grid; gap: 12px; }
+  .lab-controls fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; margin: 0; display: grid; gap: 10px; background: #fbfcff; min-width: 0; }
+  .lab-controls legend { font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 0 4px; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .field { display: grid; gap: 4px; font-weight: 600; color: var(--muted); font-size: 12.5px; min-width: 0; }
+  .field input, .field select { min-width: 0; width: 100%; }
+  input[type="number"], input[type="password"], input[type="text"] {
+    font: inherit; color: var(--ink); background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px;
+  }
+  input:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--ink); font-weight: 500; cursor: pointer; }
+  .check input { margin-top: 3px; flex: none; accent-color: var(--accent); width: 15px; height: 15px; }
+  .lab-result { border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; background: #f8fafc; min-width: 0; display: grid; gap: 12px; }
+  .lab-result h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .lab-result .kpis { margin-top: 0; }
+  .lab-result .table-wrap { background: #fff; }
+  .error-text { margin: 0; color: var(--bad); font-size: 13px; font-weight: 650; min-height: 18px; }
+  /* Auth dialog */
+  dialog.auth-dialog { border: 0; border-radius: 16px; padding: 0; width: min(430px, 92vw); max-width: 92vw; box-shadow: 0 24px 70px rgba(15, 23, 42, .35); }
+  dialog.auth-dialog::backdrop { background: rgba(15, 23, 42, .65); }
+  .auth-form { padding: 18px; display: grid; gap: 10px; }
+  .auth-form h3 { margin: 0; font-size: 17px; }
+  .auth-form label { display: block; }
+  .auth-form input { width: 100%; }
+  .auth-form .btn { justify-self: start; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  }
+  @media (max-width: 900px) {
+    .demo-hero, .pipeline-grid, .lab-grid { grid-template-columns: 1fr; }
+    .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) { .controls { padding: 16px; } select { min-width: 0; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand"><img class="logo" src="/static/logo.png" width="42" height="42" alt=""> ValuePilot</div>
+      <div class="header-side">
+      <nav class="tabs" role="tablist" aria-label="ValuePilot views">
+        <button class="tab" id="tabbtn-demo" role="tab" aria-selected="true" aria-controls="tab-demo" data-tab="demo" type="button">Demo</button>
+        <button class="tab" id="tabbtn-assess" role="tab" aria-selected="false" aria-controls="tab-assess" data-tab="assess" type="button">Assess</button>
+        <button class="tab" id="tabbtn-portfolio" role="tab" aria-selected="false" aria-controls="tab-portfolio" data-tab="portfolio" type="button">Portfolio</button>
+        <button class="tab" id="tabbtn-extensions" role="tab" aria-selected="false" aria-controls="tab-extensions" data-tab="extensions" type="button">Extensions</button>
+      </nav>
+        <button id="auth-btn" class="btn small" type="button" hidden>Sign in</button>
+      </div>
+    </div>
+    <p class="tag">Measure the real business value of shipped work — 8 stages, 10 agents, independent verification, and a governed final decision.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section id="tab-demo" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-demo" style="margin-top:0">
+    <section class="panel demo-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Live deterministic pipeline</p>
+        <h1>From “we shipped it” to “here is the proven value.”</h1>
+        <p class="hero-sub">Every number and event below comes from the real 8-stage, 10-agent engine. The pipeline streams its audit trail live as it runs, and nothing on this page is saved to the portfolio.</p>
+        <div class="seg" role="group" aria-label="Choose a demo scenario">
+          <button class="segbtn" type="button" data-demo-fixture="onboarding" aria-pressed="true">Onboarding<span>→ conditional accept</span></button>
+          <button class="segbtn" type="button" data-demo-fixture="vanity" aria-pressed="false">Vanity metrics<span>→ hard-gate reject</span></button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button id="demo-play" class="btn primary" type="button" disabled>Replay recorded events</button>
+          <button id="demo-reset" class="btn" type="button" disabled>Reset view</button>
+          <p id="demo-status" class="status" role="status" aria-live="polite" style="margin:0; flex:1 1 220px"></p>
+        </div>
+      </div>
+      <aside class="hero-side" aria-label="Pipeline stream status">
+        <div class="live-head"><span id="live-dot" class="live-dot" aria-hidden="true"></span><strong id="live-mode-label">Idle</strong></div>
+        <dl class="live-numbers">
+          <div><dt>Events</dt><dd id="live-events">0</dd></div>
+          <div><dt>Last stage</dt><dd id="live-last-stage">—</dd></div>
+          <div><dt>Engine time</dt><dd id="live-elapsed">—</dd></div>
+          <div><dt>Transport</dt><dd id="live-source">—</dd></div>
+        </dl>
+        <p class="sub" id="demo-stream-state" style="margin:10px 0 0">Ready.</p>
+      </aside>
+    </section>
+
+    <section class="panel section" aria-labelledby="demo-pipeline-title">
+      <div class="toolbar">
+        <div>
+          <h3 id="demo-pipeline-title" style="margin-bottom:2px">1 · Live pipeline</h3>
+          <p class="sub" style="margin:0">Stages light up as audit events stream in. Prev and Next step through the recorded event trail; Replay walks those recorded events explicitly.</p>
+        </div>
+        <div class="row">
+          <button id="demo-prev" class="btn small" type="button" disabled>← Prev event</button>
+          <button id="demo-next" class="btn small" type="button" disabled>Next event →</button>
+        </div>
+      </div>
+      <div class="demo-progress" aria-hidden="true"><span id="demo-progress-fill"></span></div>
+      <ol id="demo-stages" class="stages" aria-label="Pipeline stages"></ol>
+      <div class="pipeline-grid">
+        <div class="event-log-wrap">
+          <div class="toolbar"><h4>Event stream</h4><span id="demo-event-count" class="muted" style="font-size:12px"></span></div>
+          <ol id="demo-event-log" class="event-log" aria-label="Pipeline audit events"></ol>
+        </div>
+        <div id="demo-stage-detail" class="stage-detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel section" aria-labelledby="demo-decision-title">
+      <h3 id="demo-decision-title">2 · The governed decision</h3>
+      <div id="demo-decision"><p class="sub">Connecting to the live stream…</p></div>
+    </section>
+
+    <section class="panel section" aria-labelledby="demo-value-title">
+      <h3 id="demo-value-title">3 · Value realization, metric by metric</h3>
+      <p class="sub">Baseline → actual → target, recomputed by the independent verification agent from raw observations.</p>
+      <div id="demo-value"><p class="sub">Waiting for the pipeline result…</p></div>
+    </section>
+
+    <div class="grid2">
+      <section class="panel section" aria-labelledby="demo-challenge-title">
+        <h3 id="demo-challenge-title">4 · Challenge &amp; refinement</h3>
+        <div id="demo-challenge"><p class="sub">Waiting for the pipeline result…</p></div>
+      </section>
+      <section class="panel section" aria-labelledby="demo-verify-title">
+        <h3 id="demo-verify-title">5 · Independent verification</h3>
+        <div id="demo-verify"><p class="sub">Waiting for the pipeline result…</p></div>
+      </section>
+    </div>
+
+    <section class="panel section" aria-labelledby="demo-evidence-title">
+      <h3 id="demo-evidence-title">6 · What the evidence actually says</h3>
+      <div id="demo-evidence"><p class="sub">Waiting for the pipeline result…</p></div>
+    </section>
+
+    <section class="panel section" id="lab" aria-labelledby="lab-title" style="margin-top:0">
+      <div class="toolbar">
+        <div>
+          <h3 id="lab-title" style="margin-bottom:2px">7 · Scenario Lab</h3>
+          <p class="sub" style="margin:0">Edit the contract and observations for <strong id="lab-fixture-name">this fixture</strong>. Every change re-runs the real deterministic engine through <code>POST /api/demo</code> and never persists.</p>
+        </div>
+        <div class="row">
+          <button id="lab-clean" class="btn small" type="button" disabled>Clean-evidence preset</button>
+          <button id="lab-reset" class="btn small" type="button" disabled>Reset edits</button>
+          <button id="lab-run" class="btn small primary" type="button" disabled>Run scenario</button>
+        </div>
+      </div>
+      <div class="lab-grid">
+        <form id="lab-form" class="lab-controls" novalidate aria-label="Scenario Lab controls"></form>
+        <div id="lab-result" class="lab-result" aria-live="polite"><p class="sub" style="margin:0">Waiting for the fixture to load…</p></div>
+      </div>
+      <p id="lab-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel section cta" aria-labelledby="demo-cta-title" style="margin-top:0">
+      <h3 id="demo-cta-title">Ready to run it yourself?</h3>
+      <p class="sub">The demo and Scenario Lab never save anything. Run the same scenario for real on Assess, paste your own JSON, or open the saved portfolio (sign-in protected).</p>
+      <div class="row">
+        <button id="demo-run-real" class="btn primary" type="button">Run this scenario for real →</button>
+        <button id="demo-goto-portfolio" class="btn" type="button">Open portfolio</button>
+        <button id="demo-goto-extensions" class="btn" type="button">Extension points</button>
+      </div>
+    </section>
+  </section>
+
+  <section id="tab-assess" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-assess" hidden style="margin-top:0">
+    <h1 class="sr-only">Run a value assessment</h1>
+    <section class="panel controls" aria-labelledby="run-title">
+      <h1 id="run-title">Run a value assessment</h1>
+      <div class="row">
+        <label for="fixture">Bundled scenario</label>
+        <select id="fixture">
+          <option value="onboarding">Onboarding — strong claim → conditional accept</option>
+          <option value="vanity">Vanity — PRs merged + guardrail breach → reject</option>
+        </select>
+        <button id="run-demo" class="btn primary" type="button">Run assessment</button>
+      </div>
+      <details class="custom">
+        <summary>Assess a custom scenario JSON</summary>
+        <label class="sr-only" for="scenario-json">Scenario JSON</label>
+        <textarea id="scenario-json" spellcheck="false" placeholder="Paste a scenario JSON object (same shape as scenarios/onboarding.json)"></textarea>
+        <div class="row">
+          <button id="run-custom" class="btn" type="button">Run custom scenario</button>
+          <button id="load-example" class="btn" type="button">Load onboarding example</button>
+        </div>
+      </details>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <section id="results" hidden aria-live="polite"></section>
+  </section>
+
+  <section id="tab-portfolio" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-portfolio" hidden>
+    <h1 class="sr-only">Portfolio dashboard</h1>
+    <div id="portfolio-view"></div>
+  </section>
+
+  <section id="tab-extensions" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-extensions" hidden>
+    <h1 class="sr-only">Extension points</h1>
+    <div id="extensions-view"></div>
+  </section>
+</main>
+<dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-title">
+  <form id="auth-form" class="auth-form" novalidate>
+    <div class="toolbar"><h3 id="auth-title">Operator sign in</h3><button id="auth-cancel" class="btn small" type="button">Close</button></div>
+    <p id="auth-message" class="sub" style="margin:0">Enter the operator access token to continue.</p>
+    <label for="auth-token">Access token</label>
+    <input type="text" name="username" autocomplete="username" value="operator" aria-label="username" hidden>
+    <input id="auth-token" name="token" type="password" autocomplete="current-password" required>
+    <p id="auth-error" class="error-text" role="alert"></p>
+    <button id="auth-submit" class="btn primary" type="submit">Sign in</button>
+  </form>
+</dialog>
+<footer class="wrap foot">Numbers are deterministic · judges are independent agents · optional LLM narration never changes a number or a decision.</footer>
+<script>
+const $ = (sel) => document.querySelector(sel);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (v) => {
+  if (v === null || v === undefined || v === "") return "—";
+  if (typeof v === "number") return v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return esc(v);
+};
+const label = (v) => esc(String(v ?? "—").replace(/_/g, " "));
+const D_CLASSES = new Set(["accept", "conditional_accept", "reject", "defer"]);
+const kv = (rows) => '<dl class="kv">' + rows.map(([k, v]) => "<div><dt>" + esc(k) + "</dt><dd>" + (v === null || v === undefined || v === "" ? "—" : v) + "</dd></div>").join("") + "</dl>";
+const chips = (items, cls) => (items || []).map((x) => '<span class="chip ' + (cls || "") + '">' + esc(x) + "</span>").join("") ? '<span class="chips">' + (items || []).map((x) => '<span class="chip ' + (cls || "") + '">' + esc(x) + "</span>").join("") + "</span>" : "";
+let busy = false;
+
+function setBusy(on) {
+  busy = on;
+  $("#run-demo").disabled = on;
+  $("#run-custom").disabled = on;
+}
+
+function storeText(store) {
+  if (!store) return "";
+  if (store.backend === "supabase") return "Supabase persistence";
+  if (store.backend === "file") return "Local file persistence";
+  return "Persistence disabled" + (store.reason ? " — " + store.reason : "");
+}
+
+async function run(payload) {
+  if (busy) return;
+  setBusy(true);
+  $("#status").textContent = "Running the 8-stage pipeline…";
+  try {
+    const res = await fetch("/api/assess", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      openAuth("Sign in to run and save assessments.");
+      $("#status").textContent = "Sign in required to run and save assessments.";
+      return;
+    }
+    if (res.status === 503 && data.auth_required) {
+      throw new Error("Access control is not configured on the server. Set VALUEPILOT_ACCESS_TOKEN.");
+    }
+    if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+    render(data.assessment, data.markdown, data);
+    let note = data.assessment.decision.disposition;
+    if (data.persisted) note += " — saved to portfolio (" + storeText(data.store) + ").";
+    else if (data.persistence_error) note += " — not saved: " + data.persistence_error;
+    else if (data.store && !data.store.enabled) note += " — not persisted. " + (data.store.reason || "");
+    $("#status").textContent = "Assessment complete — " + note;
+  } catch (err) {
+    $("#status").textContent = "";
+    renderError(err && err.message ? err.message : String(err));
+  } finally {
+    setBusy(false);
+  }
+}
+
+function renderError(message) {
+  const box = $("#results");
+  box.hidden = false;
+  box.innerHTML = '<div class="panel error" role="alert">' + esc(message) + "</div>";
+}
+
+function stat(k, v, bad) {
+  return '<div class="stat' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + v + "</div></div>";
+}
+
+function render(a, markdown, extra) {
+  const d = a.decision || {};
+  const disp = D_CLASSES.has(d.disposition) ? d.disposition : "defer";
+  let html = "";
+
+  html += '<div class="banner ' + disp + '"><div class="decision">' +
+    '<span class="pill ' + disp + '">' + esc(d.disposition || "n/a") + "</span>" +
+    "<h2>" + esc(a.initiative_id) + " — " + label(a.outcome_state) + "</h2></div>" +
+    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "—") + "</strong> · Owner <strong>" + esc(d.accountable_owner || "—") +
+    "</strong> · Status <strong>" + label(d.status) + "</strong> · Contract v" + esc(d.version ?? "—") + "</p>";
+
+  const net = a.net_value !== null && a.net_value !== undefined ? fmt(a.net_value) : "—";
+  const roi = a.roi_pct !== null && a.roi_pct !== undefined ? fmt(a.roi_pct) + "%" : "—";
+  html += '<div class="stats">' +
+    stat("Outcome state", label(a.outcome_state)) +
+    stat("Confidence", fmt(a.confidence)) +
+    stat("Attribution", esc(a.attribution)) +
+    stat("Net realized value", net) +
+    stat("ROI", roi) +
+    stat("Composite score" + (a.hard_gate_failed ? " · hard gate failed" : ""), fmt(a.composite_score), !!a.hard_gate_failed) +
+    "</div>";
+  if (extra) {
+    if (extra.persisted) {
+      html += '<div class="notice">Saved to portfolio · ' + esc(storeText(extra.store)) + " · id " + esc(extra.record_id || "") + "</div>";
+    } else if (extra.persistence_error) {
+      html += '<div class="notice bad">Portfolio persistence failed: ' + esc(extra.persistence_error) + "</div>";
+    } else if (extra.store && !extra.store.enabled) {
+      html += '<div class="notice">Not persisted: ' + esc(extra.store.reason || "persistence disabled") + "</div>";
+    } else if (extra.viewed) {
+      html += '<div class="notice">Loaded from portfolio' + (extra.record_id ? " · id " + esc(extra.record_id) : "") + "</div>";
+    }
+  }
+  html += "</div>";
+
+  html += '<div class="grid2">';
+
+  html += '<section class="panel section"><h3>Decision rationale</h3>';
+  html += '<ul class="clean">' + (d.rationale || []).map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul>";
+  if (d.requires_human_approval) {
+    html += '<p class="meta"><strong>Human approval required</strong> before this decision takes effect.</p>';
+  }
+  if ((d.follow_ups || []).length) {
+    html += '<h3 style="margin-top:14px">Follow-ups</h3><ul class="clean">' + d.follow_ups.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>";
+  }
+  html += "</section>";
+
+  const v = a.verification || {};
+  const vClass = v.status === "pass" ? "ok" : v.status === "fail" ? "fail" : "muted";
+  html += '<section class="panel section"><h3>Independent verification — <span class="' + vClass + '">' + label(v.status || "not run") + "</span></h3>";
+  const checks = v.checks || [];
+  if (checks.length) {
+    html += '<div class="table-wrap"><table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody>' +
+      checks.map((c) => '<tr><td><strong>' + esc(c.id) + "</strong> " + label(c.check) + '</td><td class="' + (c.status === "pass" ? "ok" : c.status === "fail" ? "fail" : "warn") + '">' +
+        esc(c.status) + "</td><td>" + esc(c.detail) + "</td></tr>").join("") + "</tbody></table></div>";
+  } else {
+    html += '<p class="sub">Verification did not run for this assessment.</p>';
+  }
+  html += "</section></div>";
+
+  html += '<section class="panel section"><h3>Value realization</h3><div class="table-wrap"><table><thead><tr>' +
+    '<th>Metric</th><th class="num">Baseline</th><th class="num">Actual</th><th class="num">Target</th><th class="num">Improvement</th><th class="num">Target progress</th>' +
+    "</tr></thead><tbody>";
+  for (const [name, r] of Object.entries(a.deltas || {})) {
+    const unit = r.unit ? " " + esc(r.unit) : "";
+    html += "<tr><td><strong>" + esc(name) + "</strong></td>" +
+      '<td class="num">' + fmt(r.baseline) + "</td>" +
+      '<td class="num">' + fmt(r.actual) + "</td>" +
+      '<td class="num">' + fmt(r.target) + "</td>" +
+      '<td class="num">' + fmt(r.improvement) + unit + "</td>" +
+      '<td class="num">' + (r.target_progress === null || r.target_progress === undefined ? "—" : fmt(r.target_progress)) + "</td></tr>";
+  }
+  html += "</tbody></table></div></section>";
+
+  const findings = a.findings || [];
+  html += '<section class="panel section"><h3>Challenge findings</h3>';
+  if (findings.length) {
+    html += '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Severity</th><th>Agent</th><th>Evidence</th><th>Status</th><th>Finding</th></tr></thead><tbody>' +
+      findings.map((f) => {
+        const status = f.resolved ? "Resolved" : f.accepted_by_governance ? "Accepted with condition" : "Open";
+        return '<tr><td><strong>' + esc(f.id) + '</strong></td><td><span class="sev ' + esc(f.severity) + '">' + esc(f.severity) + "</span></td>" +
+          "<td>" + esc(f.agent) + "</td><td>" + ((f.evidence_ids || []).length ? esc(f.evidence_ids.join(", ")) : "—") + "</td>" +
+          "<td>" + esc(status) + "</td><td>" + esc(f.message) +
+          (f.criterion ? '<div class="muted" style="font-size:12.5px;margin-top:3px">→ ' + esc(f.criterion) + "</div>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  } else {
+    html += '<p class="sub">No findings recorded.</p>';
+  }
+  html += "</section>";
+
+  html += '<div class="grid2">';
+  html += '<section class="panel section"><h3>Refinements</h3>';
+  if ((a.refinements || []).length) {
+    html += '<ul class="clean">' + a.refinements.map((p) => "<li><strong>" + esc(p.finding_id) + "</strong> (" + esc(p.severity) + "): " + esc(p.action) + "</li>").join("") + "</ul>";
+  } else {
+    html += '<p class="sub">No refinements proposed.</p>';
+  }
+  html += "</section>";
+
+  const perf = (a.agent_outputs || {}).agent_performance;
+  html += '<section class="panel section"><h3>Agent performance feedback</h3>';
+  if (perf) {
+    const p = perf.data.portfolio || {};
+    html += '<p class="sub">Verified outcome: <strong>' + (p.verified_outcome ? "yes" : "no") +
+      "</strong> · Plan accuracy: <strong>" + fmt(p.plan_accuracy) + "</strong> · Refinement iterations: <strong>" + fmt(p.refinement_iterations) +
+      "</strong> · Agent spend: <strong>$" + fmt(p.agent_spend_usd) + "</strong></p>";
+    html += '<div class="table-wrap"><table><thead><tr><th>Agent</th><th>Status</th><th class="num">Confidence</th><th class="num">Findings</th><th class="num">Cost (USD)</th></tr></thead><tbody>' +
+      Object.entries(perf.data.per_agent || {}).map(([name, r]) => "<tr><td><strong>" + esc(name) + "</strong></td><td>" + esc(r.status) +
+        '</td><td class="num">' + fmt(r.confidence) + '</td><td class="num">' + fmt(r.findings_raised) +
+        '</td><td class="num">' + fmt(r.cost_usd) + "</td></tr>").join("") + "</tbody></table></div>";
+  } else {
+    html += '<p class="sub">No performance data.</p>';
+  }
+  html += "</section></div>";
+
+  html += '<details class="raw"><summary>Raw JSON · Markdown · Audit trail (' + ((a.audit || []).length) + " events)</summary>" +
+    '<pre aria-label="Raw JSON assessment">' + esc(JSON.stringify(a, null, 2)) + "</pre>" +
+    '<pre aria-label="Markdown report">' + esc(markdown || "") + "</pre>" +
+    '<pre aria-label="Audit trail">' + esc(JSON.stringify(a.audit || [], null, 2)) + "</pre></details>";
+
+  const box = $("#results");
+  box.innerHTML = html;
+  box.hidden = false;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function loadPortfolio() {
+  const view = $("#portfolio-view");
+  view.innerHTML = '<div class="panel"><p class="status">Loading portfolio…</p></div>';
+  try {
+    const res = await fetch("/api/assessments");
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 || (res.status === 503 && data.auth_required)) {
+      if (res.status === 401) openAuth("Sign in to open the saved portfolio.");
+      view.innerHTML = authPromptHtml(res.status === 401 ? "Sign in to open the saved portfolio." : (data.error || "Access control is not configured on the server."));
+      bindPortfolioSignin();
+      return;
+    }
+    if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+    const records = data.records || [];
+    const store = data.store || {};
+    const accepted = records.filter((r) => r.disposition === "accept" || r.disposition === "conditional_accept").length;
+    const rejected = records.filter((r) => r.disposition === "reject").length;
+    const deferred = records.filter((r) => r.disposition === "defer").length;
+    const netTotal = records.reduce((sum, r) => sum + (typeof r.net_value === "number" ? r.net_value : 0), 0);
+    const confs = records.map((r) => r.confidence).filter((c) => typeof c === "number");
+    const avgConf = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : null;
+    const hardFails = records.filter((r) => r.hard_gate_failed).length;
+
+    let html = '<div class="panel"><div class="toolbar"><div><h2>Portfolio dashboard</h2>' +
+      '<p class="meta" style="margin-top:3px">' + esc(storeText(store)) + (store.enabled ? "" : " · " + esc(store.reason || "")) + '</p></div>' +
+      '<button id="refresh-portfolio" class="btn small" type="button">Refresh</button></div>' +
+      '<div class="stats">' +
+      stat("Assessments", fmt(records.length)) +
+      stat("Accepted / conditional", fmt(accepted)) +
+      stat("Rejected", fmt(rejected)) +
+      stat("Deferred", fmt(deferred)) +
+      stat("Total net realized value", fmt(netTotal)) +
+      stat("Avg confidence", fmt(avgConf)) +
+      stat("Hard gate failures", fmt(hardFails), hardFails > 0) +
+      "</div></div>";
+
+    html += '<section class="panel section"><h3>Initiative assessments</h3>';
+    if (!records.length) {
+      html += '<div class="empty">' +
+        (store.enabled
+          ? "No assessments stored yet. Run a scenario from the Assess tab."
+          : "Persistence is disabled. " + esc(store.reason || "") + " Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, apply supabase/schema.sql, and redeploy.") +
+        "</div>";
+    } else {
+      html += '<div class="table-wrap"><table><thead><tr>' +
+        '<th>Created</th><th>Initiative</th><th>Decision</th><th>Outcome</th><th>Primary metric</th><th class="num">Confidence</th><th class="num">Net value</th><th>Owner</th><th></th>' +
+        "</tr></thead><tbody>";
+      for (const r of records) {
+        const disp = D_CLASSES.has(r.disposition) ? r.disposition : "defer";
+        const created = r.created_at ? esc(String(r.created_at).replace("T", " ").slice(0, 16)) : "—";
+        html += "<tr><td>" + created + "</td><td><strong>" + esc(r.initiative_id) + '</strong><div class="muted" style="font-size:12px">' + esc(r.scenario_id || "") + "</div></td>" +
+          '<td><span class="pill ' + disp + '">' + esc(r.disposition) + "</span></td>" +
+          "<td>" + label(r.outcome_state) + "</td><td>" + esc(r.primary_metric || "—") + "</td>" +
+          '<td class="num">' + fmt(r.confidence) + '</td><td class="num">' + fmt(r.net_value) + "</td>" +
+          "<td>" + esc(r.owner || "—") + "</td>" +
+          '<td><button class="btn small" type="button" data-view-id="' + esc(r.id) + '">View</button></td></tr>';
+      }
+      html += "</tbody></table></div>";
+    }
+    html += "</section>";
+    view.innerHTML = html;
+    const refresh = $("#refresh-portfolio");
+    if (refresh) refresh.addEventListener("click", loadPortfolio);
+    view.querySelectorAll("[data-view-id]").forEach((btn) => {
+      btn.addEventListener("click", () => openRecord(btn.getAttribute("data-view-id")));
+    });
+  } catch (err) {
+    view.innerHTML = '<div class="panel error" role="alert">Could not load portfolio: ' + esc(err.message || String(err)) + "</div>";
+  }
+}
+
+async function openRecord(id) {
+  try {
+    const res = await fetch("/api/assessments/" + encodeURIComponent(id));
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      openAuth("Sign in to open saved assessments.");
+      throw new Error("Sign in required to view saved assessments.");
+    }
+    if (res.status === 503 && data.auth_required) throw new Error("Access control is not configured on the server.");
+    if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+    const record = data.record;
+    switchTab("assess");
+    render(record.assessment, record.markdown || "", { viewed: true, record_id: record.id });
+    $("#status").textContent = "Viewing saved assessment " + record.id + ".";
+  } catch (err) {
+    const view = $("#portfolio-view");
+    view.innerHTML = '<div class="panel error" role="alert">Could not load assessment: ' + esc(err.message || String(err)) + "</div>";
+  }
+}
+
+async function loadExtensions() {
+  const view = $("#extensions-view");
+  view.innerHTML = '<div class="panel"><p class="status">Loading extensions…</p></div>';
+  try {
+    const res = await fetch("/api/capabilities");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+
+    const store = data.store || {};
+    const llm = data.llm || {};
+    let html = '<div class="panel"><div class="toolbar"><div><h2>Extensions & backends</h2>' +
+      '<p class="meta" style="margin-top:3px">Live connectors and advanced phases are reserved behind env-gated extension points.</p></div>' +
+      '<button id="refresh-extensions" class="btn small" type="button">Refresh</button></div>' +
+      '<div class="stats">' +
+      stat("Persistence", '<span class="tagline' + (store.enabled ? " on" : "") + '">' + esc(store.backend || "none") + "</span>") +
+      stat("LLM narration", '<span class="tagline' + (llm.enabled ? " on" : "") + '">' + esc(llm.provider || "none") + "</span>") +
+      stat("Connectors planned", fmt((data.connectors || []).length)) +
+      stat("Roadmap options", fmt((data.planned || []).length)) +
+      "</div>";
+    if (!store.enabled) html += '<p class="notice">' + esc(store.reason || "") + "</p>";
+    html += "</div>";
+
+    html += '<section class="panel section"><h3>Live connectors</h3><p class="sub">Contracts exist; implementations are reserved for a later phase.</p><div class="roadmap">';
+    html += (data.connectors || []).map((c) =>
+      '<div class="roadmap-item"><h4>' + esc(c.name) + ' <span class="tagline">planned</span>' +
+      (c.env_configured ? ' <span class="tagline on">env set</span>' : "") + "</h4>" +
+      '<p>Required env: ' + (c.required_env || []).map((e) => "<code>" + esc(e) + "</code>").join(" ") + "</p></div>"
+    ).join("");
+    html += "</div></section>";
+
+    html += '<section class="panel section"><h3>Reserved capabilities</h3><div class="roadmap">';
+    html += (data.planned || []).map((f) =>
+      '<div class="roadmap-item"><h4>' + esc(f.title) + ' <span class="tagline">planned</span></h4>' +
+      "<p>" + esc(f.detail) + "</p>" +
+      ((f.env || []).length ? '<p style="margin-top:6px">Env: ' + f.env.map((e) => "<code>" + esc(e) + "</code>").join(" ") + "</p>" : "") +
+      "</div>"
+    ).join("");
+    html += "</div></section>";
+    view.innerHTML = html;
+    const refresh = $("#refresh-extensions");
+    if (refresh) refresh.addEventListener("click", loadExtensions);
+  } catch (err) {
+    view.innerHTML = '<div class="panel error" role="alert">Could not load capabilities: ' + esc(err.message || String(err)) + "</div>";
+  }
+}
+
+/* ---------- Interactive demo tour ---------- */
+/* ---------- Live demo: streaming, event replay, stage inspection ---------- */
+const DEMO_STAGES = [
+  { key: "understand", number: 1, label: "Understand", blurb: "Is the problem real, validated, aligned, and worth solving?", agents: ["understanding"] },
+  { key: "decompose", number: 2, label: "Decompose", blurb: "Build the outcome tree: hypotheses, metric categories, and guardrails.", agents: ["decomposition"] },
+  { key: "plan", number: 3, label: "Plan", blurb: "Lock and approve the measurement contract before work ships.", agents: ["planning"] },
+  { key: "execute", number: 4, label: "Execute + attribute", blurb: "Climb the execution ladder, then attribute observed deltas.", agents: ["execution", "attribution"] },
+  { key: "challenge", number: 5, label: "Challenge", blurb: "An independent adversarial judge hunts vanity metrics, weak baselines, and guardrail breaches.", agents: ["challenge"] },
+  { key: "refine", number: 6, label: "Refine", blurb: "Turn material findings into remediation actions — without moving the approved target.", agents: ["refinement"] },
+  { key: "verify", number: 7, label: "Verify", blurb: "An independent instance recomputes every number straight from raw observations.", agents: ["verification"] },
+  { key: "final_gate", number: 8, label: "Final gate", blurb: "The governed decision: accept, conditionally accept, reject, or defer.", agents: ["final_gate"] },
+  { key: "learning", label: "Learning feedback", blurb: "Verified outcomes and plan accuracy flow back into agent performance.", agents: ["agent_performance"] },
+];
+const AGENT_TITLES = {
+  understanding: "Understanding agent",
+  decomposition: "Decomposition agent",
+  planning: "Planning agent",
+  execution: "Execution agent",
+  attribution: "Attribution agent",
+  challenge: "Challenge agent",
+  refinement: "Refinement agent",
+  verification: "Verification agent",
+  final_gate: "Final gate agent",
+  agent_performance: "Agent performance (learning)",
+};
+const DEMO_STAGE_KEYS = new Set(DEMO_STAGES.map((s) => s.key));
+const demo = {
+  fixture: "onboarding",
+  data: null,
+  fixtureData: null,
+  events: [],
+  cursor: -1,
+  phase: "idle",
+  selectedStage: null,
+  manualStage: false,
+  playing: false,
+  timer: null,
+  es: null,
+  streamSeq: 0,
+  errorMessage: "",
+};
+
+function visibleEvents() {
+  return demo.cursor >= 0 ? demo.events.slice(0, demo.cursor + 1) : [];
+}
+
+function setDemoStatus(text) {
+  const el = $("#demo-status");
+  if (el) el.textContent = text;
+}
+
+function detailText(detail) {
+  if (detail === null || detail === undefined || detail === "") return "";
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) return detail.map((x) => (typeof x === "object" ? JSON.stringify(x) : String(x))).join(", ");
+  if (typeof detail === "object") {
+    return Object.entries(detail).map(([k, v]) => {
+      const val = v !== null && typeof v === "object" ? JSON.stringify(v) : String(v);
+      return k.replace(/_/g, " ") + ": " + val;
+    }).join(" · ");
+  }
+  return String(detail);
+}
+
+function agentFacts(agentKey, data) {
+  if (!data) return "";
+  const yesNo = (v, yes) => v ? '<span class="ok">' + (yes || "Yes") + "</span>" : '<span class="fail">No</span>';
+  if (agentKey === "understanding") {
+    return kv([
+      ["Problem", esc(data.problem_statement)],
+      ["Customer problem", esc(data.customer_problem)],
+      ["Segment", esc(data.segment)],
+      ["Worth solving", yesNo(data.worth_solving)],
+      ["Alignment", label(data.strategic_alignment)],
+      ["Outcome intent", esc(data.outcome_intent)],
+    ]);
+  }
+  if (agentKey === "decomposition") {
+    const hyps = (data.hypotheses || []).slice(0, 4).map((h) => esc(h.statement)).join("<br>");
+    const more = (data.hypotheses || []).length > 4 ? "<br>+" + (data.hypotheses.length - 4) + " more hypotheses" : "";
+    return kv([
+      ["Primary metric valid", data.primary_valid ? '<span class="ok">Yes — an outcome metric</span>' : '<span class="fail">No — not an outcome metric</span>'],
+      ["Outcome metrics", chips(data.outcome_metrics, "ok")],
+      ["Activity / output metrics", chips(data.activity_metrics, "")],
+      ["Guardrails", chips(data.guardrails, "warn")],
+      ["Dependencies", chips(data.dependencies, "info") || "—"],
+      ["Hypotheses", hyps + more],
+    ]);
+  }
+  if (agentKey === "planning") {
+    return kv([
+      ["Contract version", "v" + esc(data.contract_version)],
+      ["Contract complete", data.contract_complete ? '<span class="ok">Yes</span>' : '<span class="fail">No — ' + esc((data.missing_fields || []).join(", ")) + "</span>"],
+      ["Primary metric", "<code>" + esc(data.primary_metric) + "</code>"],
+      ["Expected impact", fmt(data.expected_impact)],
+      ["Total cost", typeof data.total_cost === "number" ? "$" + fmt(data.total_cost) : "—"],
+      ["Measurement window", fmt(data.measurement_window_days) + " days"],
+      ["Attribution method", label(data.attribution_method)],
+    ]);
+  }
+  if (agentKey === "execution") {
+    const lad = data.ladder || {};
+    const ladder = ["completed", "accepted", "released", "available_to_customers", "used"].map((k) =>
+      '<span class="chip ' + (lad[k] ? "ok" : "") + '">' + esc(k.replace(/_/g, " ")) + " " + fmt(lad[k]) + "</span>"
+    ).join('<span class="arrow">→</span>');
+    return kv([
+      ["Execution ladder", '<div class="ladder">' + ladder + "</div>"],
+      ["Producing outcomes", yesNo(lad.producing_outcomes)],
+      ["Observations collected", fmt(data.observations_collected)],
+      ["Sources", chips(data.observation_sources, "info")],
+      ["Instrumentation OK", yesNo(data.instrumentation_ok)],
+      ["Deviations", (data.deviations || []).length ? chips(data.deviations, "warn") : "None"],
+    ]);
+  }
+  if (agentKey === "attribution") {
+    const kind = data.attribution_kind;
+    const kindClass = kind === "causation" ? "ok" : kind === "contribution" ? "info" : "warn";
+    return kv([
+      ["Attribution kind", '<span class="chip ' + kindClass + '">' + label(kind) + "</span>"],
+      ["Confidence", fmt(data.confidence)],
+      ["Outcome state", label(data.outcome_state)],
+      ["Method", label(data.method)],
+      ["Confounders", (data.confounders || []).length ? chips(data.confounders, "warn") : "None recorded"],
+      ["Adverse guardrails", (data.adverse_guardrails || []).length ? chips(data.adverse_guardrails, "bad") : "None"],
+    ]);
+  }
+  if (agentKey === "challenge") {
+    return kv([
+      ["Critical findings", '<span class="' + (data.critical_count ? "fail" : "ok") + '">' + fmt(data.critical_count) + "</span>"],
+      ["Material findings", '<span class="' + (data.material_count ? "warn" : "ok") + '">' + fmt(data.material_count) + "</span>"],
+    ]);
+  }
+  if (agentKey === "refinement") {
+    const proposals = (data.proposals || []).map((p) =>
+      "<strong>" + esc(p.finding_id) + "</strong>: " + esc(p.action) + ' <span class="muted">(' + fmt(p.estimated_effort_days) + "d)</span>"
+    ).join("<br>");
+    return kv([
+      ["Target unchanged", data.target_unchanged ? '<span class="ok">Yes — approved target locked</span>' : '<span class="fail">No</span>'],
+      ["Contract version", "v" + esc(data.contract_version)],
+      ["Iterations", fmt(data.iterations)],
+      ["Proposals", proposals],
+    ]);
+  }
+  if (agentKey === "verification") {
+    return kv([
+      ["Status", '<span class="' + (data.status === "pass" ? "ok" : "fail") + '">' + label(data.status) + "</span>"],
+      ["Checks passed", (data.checks || []).filter((c) => c.status === "pass").length + " / " + (data.checks || []).length],
+      ["Critical failures", fmt(data.critical_failures)],
+      ["Warnings", fmt(data.warnings)],
+      ["Recomputed", data.recomputed ? Object.keys(data.recomputed).length + " metrics from raw observations" : "—"],
+      ["As of", fmt(data.as_of)],
+    ]);
+  }
+  if (agentKey === "final_gate") {
+    const dec = data.decision || {};
+    return kv([
+      ["Disposition", '<span class="pill ' + (D_CLASSES.has(dec.disposition) ? dec.disposition : "defer") + '">' + esc(dec.disposition) + "</span>"],
+      ["Outcome state", label(dec.outcome_state)],
+      ["Net realized value", typeof dec.net_value === "number" ? "$" + fmt(dec.net_value) : "—"],
+      ["ROI", typeof dec.roi_pct === "number" ? fmt(dec.roi_pct) + "%" : "—"],
+      ["Confidence", fmt(dec.confidence)],
+      ["Accountable owner", esc(dec.accountable_owner)],
+      ["Human approval", dec.requires_human_approval ? '<span class="warn">Required</span>' : "Not required"],
+    ]);
+  }
+  if (agentKey === "agent_performance") {
+    const p = data.portfolio || {};
+    return kv([
+      ["Verified outcome", yesNo(p.verified_outcome)],
+      ["Plan accuracy", fmt(p.plan_accuracy)],
+      ["Refinement iterations", fmt(p.refinement_iterations)],
+      ["Agent spend", typeof p.agent_spend_usd === "number" ? "$" + fmt(p.agent_spend_usd) : "—"],
+      ["Agents tracked", fmt(Object.keys(data.per_agent || {}).length)],
+    ]);
+  }
+  return "";
+}
+function stageInfo(stage) {
+  const a = (demo.data && demo.data.assessment) || {};
+  const allEvents = (a.audit && a.audit.length ? a.audit : demo.events) || [];
+  const events = allEvents.filter((e) => e.stage === stage.key);
+  const outputs = (stage.agents || []).map((k) => (a.agent_outputs || {})[k]).filter(Boolean);
+  const gate = events.find((e) => e.event !== "agent_started" && e.event !== "agent_completed");
+  const info = { ready: events.length > 0 || outputs.length > 0, state: "done", meta: "", chip: "", chipClass: "", note: "" };
+  if (!info.ready) {
+    info.state = "skipped";
+    info.meta = "Skipped";
+    info.chip = "not run";
+    info.chipClass = "neutral";
+    info.note = "This stage did not run in this scenario — an earlier critical finding blocked the path. The final gate still records a decision from the evidence collected.";
+    return info;
+  }
+  if (stage.key === "refine") {
+    info.chip = "Target unchanged";
+    info.meta = "Target unchanged";
+    return info;
+  }
+  if (stage.key === "verify" && outputs.length) {
+    const d = outputs[0].data || {};
+    const passed = (d.checks || []).filter((c) => c.status === "pass").length;
+    info.chip = d.status === "pass" ? "All checks pass" : label(d.status);
+    info.chipClass = d.status === "pass" ? "" : "bad";
+    info.meta = passed + "/" + (d.checks || []).length + " checks pass";
+    return info;
+  }
+  if (stage.key === "learning") {
+    info.chip = "Feedback recorded";
+    info.meta = "Learning loop";
+    return info;
+  }
+  if (gate && gate.event === "gate_passed") {
+    info.chip = stage.key === "plan" ? "Contract approved v" + ((gate.detail || {}).contract_version ?? "") : "Gate passed";
+    info.meta = info.chip;
+  } else if (gate && gate.event === "gate_returned_for_refinement") {
+    info.chip = "Returned for refinement";
+    info.chipClass = "warn";
+    info.state = "warn";
+    info.meta = "Material issues → refine";
+  } else if (gate && gate.event === "gate_blocked_by_critical") {
+    info.chip = "Blocked by critical finding";
+    info.chipClass = "bad";
+    info.state = "blocked";
+    info.meta = "Critical finding blocks";
+  } else if (gate && gate.event === "decision_recorded") {
+    const disp = (gate.detail || {}).disposition || "";
+    info.chip = disp;
+    info.chipClass = disp === "reject" ? "bad" : disp === "conditional_accept" ? "warn" : "";
+    info.state = disp === "reject" ? "blocked" : "done";
+    info.meta = label(disp);
+  } else if (outputs.length) {
+    const o = outputs[0];
+    info.chip = o.status === "complete" ? "complete" : String(o.status);
+    info.chipClass = o.status === "complete" ? "" : "bad";
+    info.meta = "conf " + fmt(o.confidence);
+  } else if (events.length) {
+    const last = events[events.length - 1];
+    info.chip = label(last.event);
+    info.meta = label(last.event);
+  }
+  if (!info.meta && outputs.length) info.meta = "conf " + fmt(outputs[0].confidence);
+  return info;
+}
+
+function activeStageKey() {
+  const vis = visibleEvents();
+  const last = vis[vis.length - 1];
+  return last && DEMO_STAGE_KEYS.has(last.stage) ? last.stage : null;
+}
+
+function stageRailState(stage, info, seen, activeKey) {
+  if (demo.phase === "complete" || demo.phase === "snapshot") {
+    return info.ready ? info.state : "skipped";
+  }
+  if (stage.key === activeKey) return "active";
+  if (seen.has(stage.key)) return info.ready ? (info.state === "active" ? "done" : info.state) : "done";
+  if (demo.data && info.state === "skipped" && demo.cursor >= demo.events.length - 1) return "skipped";
+  return "pending";
+}
+
+function renderDemoStages() {
+  const ol = $("#demo-stages");
+  const vis = visibleEvents();
+  const seen = new Set(vis.map((e) => e.stage));
+  const activeKey = activeStageKey();
+  ol.innerHTML = DEMO_STAGES.map((stage, i) => {
+    const info = stageInfo(stage);
+    const state = stageRailState(stage, info, seen, activeKey);
+    let meta = info.meta || "Pending";
+    if (state === "pending") meta = demo.phase === "live" ? "Waiting for events" : "Not reached yet";
+    if (state === "active") meta = demo.phase === "replay" ? "Replaying…" : demo.phase === "step" ? "Inspecting event" : "Running live…";
+    if (state === "skipped" && info.state === "skipped") meta = "Not needed in this run";
+    return '<li><button type="button" class="stage-btn" data-stage-index="' + i + '" data-state="' + state + '"' +
+      (demo.selectedStage === stage.key ? ' aria-pressed="true"' : "") + ">" +
+      '<span class="row1"><span class="stage-num">' + (stage.number || "↻") + '</span><span class="nm">' + esc(stage.label) + "</span></span>" +
+      '<span class="meta">' + esc(meta) + "</span></button></li>";
+  }).join("");
+  ol.querySelectorAll(".stage-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const stage = DEMO_STAGES[Number(btn.getAttribute("data-stage-index"))];
+      if (!stage) return;
+      demo.selectedStage = stage.key;
+      demo.manualStage = true;
+      renderPipeline();
+      setDemoStatus("Inspecting stage " + (stage.number || "↻") + " — " + stage.label + ".");
+    });
+  });
+}
+
+function renderEventLog() {
+  const log = $("#demo-event-log");
+  const vis = visibleEvents();
+  const count = $("#demo-event-count");
+  if (count) {
+    count.textContent = demo.events.length
+      ? (demo.phase === "live" ? vis.length + " streamed" : vis.length + " of " + demo.events.length + " recorded")
+      : "";
+  }
+  if (!vis.length) {
+    log.innerHTML = '<li class="event-empty muted">' + (demo.phase === "live" ? "Waiting for the first audit event…" : "No events revealed yet. Press Replay or Next event.") + "</li>";
+    return;
+  }
+  log.innerHTML = vis.map((ev, i) => {
+    const stageLabel = DEMO_STAGE_KEYS.has(ev.stage) ? (DEMO_STAGES.find((s) => s.key === ev.stage) || {}).label : label(ev.stage);
+    const current = i === demo.cursor;
+    return '<li><button type="button" class="event-item" data-event-index="' + i + '"' + (current ? ' aria-current="true"' : "") + ">" +
+      '<span class="ev-time">+' + fmt(ev.elapsed_ms) + " ms</span>" +
+      '<span class="ev-stage">' + esc(stageLabel || ev.stage) + " · <span class=\"ev-name\">" + label(ev.event) + "</span></span>" +
+      (detailText(ev.detail) ? '<span class="ev-detail">' + esc(detailText(ev.detail)) + "</span>" : "") +
+      "</button></li>";
+  }).join("");
+  if (demo.phase === "live" || demo.playing) log.scrollTop = log.scrollHeight;
+}
+
+function renderStageDetail() {
+  const box = $("#demo-stage-detail");
+  const key = demo.selectedStage;
+  const stage = DEMO_STAGES.find((s) => s.key === key);
+  if (!stage) {
+    box.innerHTML = '<p class="sub" style="margin:0">Audit events stream in live and light up the stage rail. Select a stage above, or press <strong>Replay recorded events</strong> once the run completes.</p>';
+    return;
+  }
+  const a = (demo.data && demo.data.assessment) || {};
+  const info = stageInfo(stage);
+  const stageEvents = visibleEvents().filter((e) => e.stage === stage.key);
+  const outputs = (stage.agents || []).map((k) => ({ key: k, out: (a.agent_outputs || {})[k] })).filter((x) => x.out);
+  let html = '<div class="stage-detail-head"><div><div class="stage-kicker">' +
+    (stage.number ? "Stage " + stage.number + " of 8" : "Post-gate feedback") + "</div><h4>" + esc(stage.label) + "</h4>" +
+    '<p class="sub">' + esc(stage.blurb) + "</p></div>" +
+    (info.chip ? '<span class="gate-chip ' + (info.chipClass || "") + '">' + esc(info.chip) + "</span>" : "") + "</div>";
+  if (stageEvents.length) {
+    html += '<ol class="stage-events" aria-label="Events for ' + esc(stage.label) + '">' + stageEvents.map((ev) => {
+      const current = demo.events[demo.cursor] === ev;
+      return "<li" + (current ? ' style="border-color:#4338ca"' : "") + '><div class="se-head"><span class="se-time">+' + fmt(ev.elapsed_ms) +
+        ' ms</span><strong>' + label(ev.event) + "</strong></div>" +
+        (detailText(ev.detail) ? '<div class="se-detail">' + esc(detailText(ev.detail)) + "</div>" : "") + "</li>";
+    }).join("") + "</ol>";
+  } else {
+    html += '<p class="sub" style="margin-top:10px">No audit events for this stage have been revealed yet.</p>';
+  }
+  if (outputs.length) {
+    html += '<div class="stage-agents">' + outputs.map(({ key: agentKey, out }) => {
+      const findings = out.findings || [];
+      const shown = findings.slice(0, 4);
+      return '<article class="agent-card"><div class="ah"><strong>' + esc(AGENT_TITLES[agentKey] || agentKey) + "</strong>" +
+        '<span class="chip ' + (out.status === "complete" ? "ok" : "bad") + '">' + esc(out.status) + "</span>" +
+        '<span class="chip info">confidence ' + fmt(out.confidence) + "</span>" +
+        '<span class="chip">' + label(out.recommendation) + "</span>" +
+        '<span class="inst">' + esc(out.instance || "") + "</span></div>" +
+        agentFacts(agentKey, out.data || {}) +
+        (shown.length ? '<ul class="clean" style="margin-top:8px">' + shown.map((f) => "<li>" + esc(f) + "</li>").join("") +
+          (findings.length > shown.length ? '<li class="muted">+' + (findings.length - shown.length) + " more findings in the audit trail</li>" : "") + "</ul>" : "") +
+        "</article>";
+    }).join("") + "</div>";
+  } else if (demo.data && info.note) {
+    html += '<p class="sub" style="margin-top:10px">' + esc(info.note) + "</p>";
+  } else if (demo.data) {
+    html += '<p class="sub" style="margin-top:10px">No agent output was recorded for this stage in this scenario.</p>';
+  } else {
+    html += '<p class="sub" style="margin-top:10px">Agent output appears here when the live result arrives.</p>';
+  }
+  box.innerHTML = html;
+}
+
+function renderProgress() {
+  const fill = $("#demo-progress-fill");
+  if (!fill) return;
+  const seen = new Set(visibleEvents().map((e) => e.stage));
+  const count = DEMO_STAGES.filter((s) => seen.has(s.key) || ((demo.phase === "complete" || demo.phase === "snapshot") && stageInfo(s).ready)).length;
+  fill.style.width = (count / DEMO_STAGES.length * 100) + "%";
+}
+
+function updateStreamIndicators() {
+  const dot = $("#live-dot");
+  const mode = $("#live-mode-label");
+  const vis = visibleEvents();
+  const last = vis[vis.length - 1];
+  const total = demo.events.length;
+  let modeText = "Idle";
+  let dotClass = "";
+  let source = "—";
+  let message = "Ready.";
+  if (demo.phase === "live") {
+    modeText = "Receiving live stream"; dotClass = "live"; source = "SSE live";
+    message = total ? "Receiving live audit events from the engine…" : "Connecting to the SSE stream…";
+  } else if (demo.phase === "complete") {
+    modeText = "Live run complete"; dotClass = "done"; source = "SSE (recorded)";
+    message = "Live stream finished — " + total + " audit events recorded.";
+  } else if (demo.phase === "snapshot") {
+    modeText = "Snapshot loaded"; dotClass = "done"; source = "REST snapshot";
+    message = "Live stream unavailable — loaded an engine snapshot via GET /api/demo.";
+  } else if (demo.phase === "replay") {
+    modeText = demo.playing ? "Replaying recorded events" : "Replay paused"; dotClass = "replay"; source = "Recorded audit trail";
+    message = demo.playing ? "Replaying recorded events (not live)…" : "Replay paused at recorded event " + (demo.cursor + 1) + " of " + total + ".";
+  } else if (demo.phase === "step") {
+    modeText = "Inspecting recorded events"; dotClass = "replay"; source = "Recorded audit trail";
+    message = "Inspecting recorded event " + (demo.cursor + 1) + " of " + total + ".";
+  } else if (demo.phase === "error") {
+    modeText = "Stream error"; dotClass = "error"; message = demo.errorMessage || "Pipeline failed.";
+  }
+  if (dot) dot.className = "live-dot" + (dotClass ? " " + dotClass : "");
+  if (mode) mode.textContent = modeText;
+  const eventsEl = $("#live-events");
+  if (eventsEl) eventsEl.textContent = total ? (vis.length < total ? vis.length + " / " + total : String(total)) : "0";
+  const stageEl = $("#live-last-stage");
+  if (stageEl) {
+    if (last) {
+      const s = DEMO_STAGES.find((x) => x.key === last.stage);
+      stageEl.textContent = s ? s.label : label(last.stage);
+    } else {
+      stageEl.textContent = "—";
+    }
+  }
+  const elapsedEl = $("#live-elapsed");
+  if (elapsedEl) elapsedEl.textContent = last && last.elapsed_ms !== undefined ? fmt(last.elapsed_ms) + " ms" : "—";
+  const sourceEl = $("#live-source");
+  if (sourceEl) sourceEl.textContent = source;
+  const stateEl = $("#demo-stream-state");
+  if (stateEl) stateEl.textContent = message;
+}
+
+function updateControls() {
+  const total = demo.events.length;
+  const live = demo.phase === "live";
+  const play = $("#demo-play");
+  if (play) {
+    play.disabled = !demo.data || !total || live;
+    play.textContent = demo.playing ? "Pause replay" : (demo.phase === "replay" && demo.cursor >= 0 && demo.cursor < total - 1 ? "Resume replay" : "Replay recorded events");
+  }
+  const prev = $("#demo-prev");
+  if (prev) prev.disabled = !total || live || demo.playing || demo.cursor <= 0;
+  const next = $("#demo-next");
+  if (next) next.disabled = !total || live || demo.playing || demo.cursor >= total - 1;
+  const reset = $("#demo-reset");
+  if (reset) reset.disabled = !total && !demo.data;
+}
+
+function renderPipeline() {
+  renderDemoStages();
+  renderEventLog();
+  renderStageDetail();
+  renderProgress();
+  updateStreamIndicators();
+  updateControls();
+}
+
+function stopReplayTimer() {
+  if (demo.timer) { clearTimeout(demo.timer); demo.timer = null; }
+  demo.playing = false;
+}
+
+function renderDemoPending(message, isError) {
+  const box = $("#demo-decision");
+  box.innerHTML = isError ? '<div class="panel error" role="alert">' + esc(message) + "</div>" : '<p class="sub">' + esc(message) + "</p>";
+  ["#demo-value", "#demo-challenge", "#demo-verify", "#demo-evidence"].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.innerHTML = '<p class="sub">' + esc(isError ? "No result — the pipeline did not complete." : message) + "</p>";
+  });
+}
+
+function animateCounters(root) {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  root.querySelectorAll("[data-count]").forEach((el) => {
+    const to = Number(el.getAttribute("data-count"));
+    if (!Number.isFinite(to)) { el.textContent = "—"; return; }
+    const suffix = el.getAttribute("data-suffix") || "";
+    const prefix = el.getAttribute("data-prefix") || "";
+    const decimals = Number(el.getAttribute("data-decimals") || 0);
+    const show = (v) => prefix + v.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+    if (reduced) { el.textContent = show(to); return; }
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / 500);
+      el.textContent = show(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = show(0);
+    requestAnimationFrame(tick);
+  });
+}
+
+function countKpi(k, v, attrs, bad) {
+  return '<div class="kpi' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' +
+    (typeof v === "number" ? '<span data-count="' + esc(v) + '"' + attrs + ">0</span>" : fmt(v)) + "</div></div>";
+}
+
+function renderDemoDecision() {
+  const a = demo.data.assessment || {};
+  const d = a.decision || {};
+  const disp = D_CLASSES.has(d.disposition) ? d.disposition : "defer";
+  const html = '<div class="demo-decision-banner ' + disp + '">' +
+    '<div class="decision"><span class="pill ' + disp + '">' + esc(d.disposition || "n/a") + "</span>" +
+    "<h2>" + esc(a.initiative_id) + " — " + label(a.outcome_state) + "</h2></div>" +
+    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "—") + "</strong> · Owner <strong>" + esc(d.accountable_owner || "—") +
+    "</strong> · Contract v" + esc(d.version ?? "—") +
+    (d.requires_human_approval ? ' · <span class="warn">Human approval required</span>' : "") + "</p>" +
+    '<div class="kpis">' +
+    countKpi("Net realized value", d.net_value, ' data-prefix="$" data-decimals="0"') +
+    countKpi("ROI", d.roi_pct, ' data-suffix="%" data-decimals="2"') +
+    countKpi("Confidence", a.confidence, ' data-decimals="2"') +
+    countKpi("Composite score", a.composite_score, ' data-decimals="3"', !!a.hard_gate_failed) +
+    '<div class="kpi"><div class="k">Attribution</div><div class="v" style="font-size:15px;padding-top:5px">' + label(a.attribution) + "</div></div>" +
+    "</div></div>" +
+    '<div class="grid2" style="margin-top:14px"><div><h4 style="margin:0 0 6px">Why this decision</h4><ul class="clean">' +
+    ((d.rationale || []).map((r) => "<li>" + esc(r) + "</li>").join("") || "<li>No rationale recorded.</li>") + "</ul></div>" +
+    '<div><h4 style="margin:0 0 6px">Follow-ups</h4>' +
+    ((d.follow_ups || []).length ? '<ul class="clean">' + d.follow_ups.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>" : '<p class="sub">None — no follow-up conditions.</p>') +
+    "</div></div>";
+  $("#demo-decision").innerHTML = html;
+  animateCounters($("#demo-decision"));
+}
+
+function renderDemoValue() {
+  const a = demo.data.assessment || {};
+  const entries = Object.entries(a.deltas || {});
+  const box = $("#demo-value");
+  if (!entries.length) { box.innerHTML = '<p class="sub">No metric deltas were computed.</p>'; return; }
+  box.innerHTML = entries.map(([name, r]) => {
+    const prog = typeof r.target_progress === "number" ? Math.max(0, Math.min(1, r.target_progress)) : null;
+    const movedWrong = typeof r.improvement === "number" && r.improvement < 0;
+    let badge, cls, width;
+    if (movedWrong) { badge = "Guardrail breach — moved the wrong way"; cls = "bad"; width = 100; }
+    else if (prog === null) { badge = "No change vs baseline"; cls = "warn"; width = 0; }
+    else { const pctShown = Math.round(prog * 100); badge = pctShown + "% of target"; cls = prog >= 0.999 ? "ok" : "warn"; width = Math.max(4, pctShown); }
+    const unit = r.unit ? " " + r.unit : "";
+    return '<div class="metric"><div class="metric-head"><strong>' + esc(name) +
+      (r.unit ? ' <span class="muted" style="font-weight:500">(' + esc(r.unit) + ")</span>" : "") + "</strong>" +
+      '<span class="chip ' + cls + '">' + esc(badge) + "</span></div>" +
+      '<div class="track"><span class="fill ' + cls + '" data-width="' + width + '%"></span></div>' +
+      '<div class="metric-nums"><span>Baseline <b>' + fmt(r.baseline) + "</b></span><span>Actual <b>" + fmt(r.actual) + "</b></span><span>Target <b>" + fmt(r.target) +
+      "</b></span><span>Improvement <b>" + fmt(r.improvement) + esc(unit) + "</b></span>" +
+      (prog !== null ? "<span>Target progress <b>" + Math.round(prog * 100) + "%</b></span>" : "") + "</div></div>";
+  }).join("");
+  requestAnimationFrame(() => {
+    box.querySelectorAll(".fill[data-width]").forEach((el) => { el.style.width = el.getAttribute("data-width"); });
+  });
+}
+
+function renderDemoChallenge() {
+  const a = demo.data.assessment || {};
+  const findings = a.findings || [];
+  let html = "";
+  if (!findings.length) {
+    html += '<p class="sub">No findings were raised.</p>';
+  } else {
+    html += findings.map((f) => {
+      const sev = ["critical", "material", "minor"].includes(f.severity) ? f.severity : "minor";
+      const status = f.resolved ? "Resolved" : f.accepted_by_governance ? "Accepted with conditions" : "Open";
+      const cls = f.resolved ? "ok" : f.accepted_by_governance ? "warn" : "bad";
+      return '<div class="finding-card ' + sev + '"><div class="metric-head"><strong>' + esc(f.id) + " · " + label(f.agent) +
+        '</strong><span class="chip ' + cls + '">' + esc(status) + "</span></div>" +
+        "<p>" + esc(f.message) + "</p>" + (f.criterion ? '<div class="crit">→ ' + esc(f.criterion) + "</div>" : "") + "</div>";
+    }).join("");
+  }
+  const refs = a.refinements || [];
+  html += '<h4 style="margin:12px 0 6px">Refinement proposals</h4>';
+  html += refs.length
+    ? '<ul class="clean">' + refs.map((p) => "<li><strong>" + esc(p.finding_id) + "</strong> — " + esc(p.action) + "</li>").join("") + "</ul>"
+    : '<p class="sub">No refinement loop ran for this scenario.</p>';
+  $("#demo-challenge").innerHTML = html;
+}
+
+function renderDemoVerification() {
+  const v = (demo.data.assessment || {}).verification || {};
+  const checks = v.checks || [];
+  let html = '<p class="sub" style="margin-bottom:8px">Status <strong class="' + (v.status === "pass" ? "ok" : "fail") + '">' + label(v.status || "not run") +
+    "</strong> · " + checks.length + " checks recomputed independently of the producers.</p>";
+  html += '<ul class="check-list">' + checks.map((c) => {
+    const cls = c.status === "pass" ? "pass" : c.status === "fail" ? "fail" : "warning";
+    const mark = c.status === "pass" ? "✓" : c.status === "fail" ? "✕" : "!";
+    return '<li><span class="mark ' + cls + '" aria-hidden="true">' + mark + '</span><div><strong>' + esc(c.id) + " " + label(c.check) +
+      '</strong> <span class="' + (cls === "pass" ? "ok" : cls === "fail" ? "fail" : "warn") + '">' + esc(c.status) + '</span><div class="det">' + esc(c.detail) + "</div></div></li>";
+  }).join("") + "</ul>";
+  $("#demo-verify").innerHTML = html;
+}
+
+function renderDemoEvidence() {
+  const fx = demo.data.fixture || {};
+  const contract = fx.contract || {};
+  const evidence = fx.evidence || [];
+  const observations = fx.observations || [];
+  const metrics = fx.metrics || [];
+  let html = '<div class="grid2">';
+  html += '<div><h4 style="margin:0 0 6px">Approved measurement contract</h4>' + kv([
+    ["Contract version", "v" + esc(contract.version)],
+    ["Approved before release", contract.approved ? '<span class="ok">Yes</span>' : '<span class="fail">No</span>'],
+    ["Primary metric", "<code>" + esc(contract.primary_metric) + "</code>"],
+    ["Baseline → target", fmt(contract.baseline) + " → " + fmt(contract.target)],
+    ["Measurement window", fmt(contract.window_days) + " days"],
+    ["Attribution method", label(contract.attribution_method)],
+    ["Accountable owner", esc(contract.owner)],
+    ["Guardrails", (contract.guardrails || []).length ? chips(contract.guardrails, "warn") : "None"],
+  ]) + "</div>";
+  html += '<div><h4 style="margin:0 0 6px">Evidence register (' + evidence.length + ")</h4>" +
+    (evidence.length ? evidence.map((e) =>
+      '<div class="roadmap-item" style="margin-bottom:7px"><h4>' + esc(e.id) + " · " + label(e.kind) +
+      ' <span class="tagline">' + esc(e.quality || "n/a") + " quality</span></h4><p>" + esc(e.source) +
+      (e.captured_at ? " · captured " + esc(e.captured_at) : "") + (e.detail ? "<br>" + esc(e.detail) : "") + "</p></div>"
+    ).join("") : '<p class="sub">No evidence records.</p>') + "</div>";
+  html += "</div>";
+  html += '<h4 style="margin:14px 0 6px">Metric tree (' + metrics.length + ")</h4>";
+  html += '<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Category</th><th>Direction</th><th class="num">Baseline</th><th class="num">Target</th></tr></thead><tbody>' +
+    metrics.map((m) => "<tr><td><strong>" + esc(m.name) + "</strong></td><td>" + label(m.category) + "</td><td>" + label(m.direction) +
+      '</td><td class="num">' + fmt(m.baseline) + '</td><td class="num">' + fmt(m.target) + "</td></tr>").join("") + "</tbody></table></div>";
+  html += '<h4 style="margin:14px 0 6px">Raw observations (' + observations.length + ")</h4>";
+  html += '<div class="table-wrap"><table><thead><tr><th>Metric</th><th class="num">Value</th><th>Period</th><th>Observed</th><th>Source</th></tr></thead><tbody>' +
+    observations.map((o) => "<tr><td>" + esc(o.metric) + '</td><td class="num">' + fmt(o.value) + "</td><td>" + esc(o.period) +
+      "</td><td>" + esc(o.observed_at || "—") + "</td><td>" + esc(o.source || "—") + "</td></tr>").join("") + "</tbody></table></div>";
+  html += '<p class="meta muted" style="margin-top:10px">These are the same raw observations the verification agent used to recompute the numbers — pre-aggregated claims are not accepted.</p>';
+  $("#demo-evidence").innerHTML = html;
+}
+
+function renderDemoResultSections() {
+  renderDemoDecision();
+  renderDemoValue();
+  renderDemoChallenge();
+  renderDemoVerification();
+  renderDemoEvidence();
+}
+
+function resetDemoForStream(fixture) {
+  stopReplayTimer();
+  if (demo.es) { demo.es.close(); demo.es = null; }
+  demo.streamSeq += 1;
+  demo.fixture = fixture;
+  demo.data = null;
+  demo.fixtureData = null;
+  demo.events = [];
+  demo.cursor = -1;
+  demo.phase = "live";
+  demo.selectedStage = null;
+  demo.manualStage = false;
+  demo.errorMessage = "";
+  document.querySelectorAll("[data-demo-fixture]").forEach((b) => {
+    b.setAttribute("aria-pressed", b.getAttribute("data-demo-fixture") === fixture ? "true" : "false");
+  });
+  renderDemoPending("Streaming the live pipeline for " + fixture + "…", false);
+  renderPipeline();
+  setDemoStatus("Connecting to the live stream for " + fixture + "…");
+  clearLabForLoading();
+  return demo.streamSeq;
+}
+
+function applyDemoSnapshot(data, fixture, phase, message) {
+  demo.fixture = fixture;
+  demo.data = data;
+  demo.fixtureData = data.fixture;
+  const audit = (data.assessment && data.assessment.audit) || [];
+  demo.events = audit.slice();
+  demo.cursor = demo.events.length - 1;
+  demo.phase = phase;
+  if (!demo.manualStage) demo.selectedStage = "final_gate";
+  renderDemoResultSections();
+  renderPipeline();
+  setLabFixture(fixture, data.fixture);
+  const decision = label(((data.assessment || {}).decision || {}).disposition || "n/a");
+  setDemoStatus(message + (phase === "snapshot" ? " Decision: " + decision + "." : ""));
+}
+
+function showDemoError(message) {
+  stopReplayTimer();
+  if (demo.es) { demo.es.close(); demo.es = null; }
+  demo.data = null;
+  demo.fixtureData = null;
+  demo.events = [];
+  demo.cursor = -1;
+  demo.phase = "error";
+  demo.errorMessage = message;
+  renderDemoPending("Could not load the live pipeline: " + message, true);
+  renderPipeline();
+  setDemoStatus("");
+  clearLabForLoading("Fixture could not be loaded.");
+}
+
+async function fallbackDemo(fixture, seq) {
+  try {
+    const res = await fetch("/api/demo?fixture=" + encodeURIComponent(fixture));
+    const data = await res.json().catch(() => ({}));
+    if (seq !== demo.streamSeq) return;
+    if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+    applyDemoSnapshot(data, fixture, "snapshot", "Live stream unavailable — loaded an engine snapshot via GET /api/demo.");
+  } catch (err) {
+    if (seq !== demo.streamSeq) return;
+    showDemoError(err && err.message ? err.message : String(err));
+  }
+}
+
+function loadStream(fixture) {
+  const seq = resetDemoForStream(fixture);
+  if (typeof EventSource !== "function") { fallbackDemo(fixture, seq); return; }
+  let es;
+  try {
+    es = new EventSource("/api/demo/stream?fixture=" + encodeURIComponent(fixture));
+  } catch (err) {
+    fallbackDemo(fixture, seq);
+    return;
+  }
+  demo.es = es;
+  let finished = false;
+  const current = () => demo.streamSeq === seq && demo.es === es;
+  es.addEventListener("audit", (ev) => {
+    if (!current()) return;
+    let entry;
+    try { entry = JSON.parse(ev.data); } catch (err) { return; }
+    demo.events.push(entry);
+    demo.cursor = demo.events.length - 1;
+    if (!demo.manualStage && DEMO_STAGE_KEYS.has(entry.stage)) demo.selectedStage = entry.stage;
+    renderPipeline();
+  });
+  es.addEventListener("result", (ev) => {
+    if (!current()) return;
+    let data;
+    try { data = JSON.parse(ev.data); } catch (err) {
+      finished = true; es.close(); showDemoError("Malformed result from stream."); return;
+    }
+    if (demo.events.length && !demo.manualStage) demo.selectedStage = "final_gate";
+    applyDemoSnapshot(data, fixture, "complete", "");
+    setDemoStatus("Live run complete — " + demo.events.length + " events, decision " + label(((data.assessment || {}).decision || {}).disposition || "n/a") + ".");
+  });
+  es.addEventListener("done", () => {
+    if (demo.streamSeq !== seq) return;
+    finished = true;
+    es.close();
+    if (demo.es === es) demo.es = null;
+    if (demo.phase === "live" && demo.data) {
+      demo.phase = "complete";
+      renderPipeline();
+    }
+    updateControls();
+  });
+  es.addEventListener("error", (ev) => {
+    if (demo.streamSeq !== seq) return;
+    if (ev && typeof ev.data === "string" && ev.data) {
+      finished = true;
+      es.close();
+      if (demo.es === es) demo.es = null;
+      let msg = "pipeline failed";
+      try { msg = JSON.parse(ev.data).error || msg; } catch (err) { /* keep default */ }
+      showDemoError(msg);
+      return;
+    }
+    if (finished) return;
+    finished = true;
+    es.close();
+    if (demo.es === es) demo.es = null;
+    if (demo.data) {
+      demo.phase = "complete";
+      renderPipeline();
+      updateControls();
+    } else {
+      fallbackDemo(fixture, seq);
+    }
+  });
+}
+
+function setDemoCursor(index) {
+  if (!demo.events.length) return;
+  demo.cursor = Math.max(0, Math.min(demo.events.length - 1, index));
+  demo.phase = "step";
+  const ev = demo.events[demo.cursor];
+  if (ev && DEMO_STAGE_KEYS.has(ev.stage)) demo.selectedStage = ev.stage;
+  demo.manualStage = false;
+  renderPipeline();
+  const stage = DEMO_STAGES.find((s) => s.key === (ev && ev.stage));
+  setDemoStatus("Recorded event " + (demo.cursor + 1) + " of " + demo.events.length + " — " + label((stage && stage.label) || (ev && ev.stage) || "") + " · " + label(ev && ev.event) + ".");
+}
+
+function replayStep() {
+  demo.timer = null;
+  if (!demo.playing) return;
+  if (demo.cursor >= demo.events.length - 1) {
+    demo.playing = false;
+    renderPipeline();
+    setDemoStatus("Replay complete — showing recorded event " + demo.events.length + " of " + demo.events.length + " (not live).");
+    return;
+  }
+  demo.cursor += 1;
+  const ev = demo.events[demo.cursor];
+  if (ev && DEMO_STAGE_KEYS.has(ev.stage)) demo.selectedStage = ev.stage;
+  renderPipeline();
+  setDemoStatus("Replaying recorded event " + (demo.cursor + 1) + " of " + demo.events.length + " (not live)…");
+  if (demo.cursor >= demo.events.length - 1) {
+    demo.timer = setTimeout(replayStep, 260);
+  } else {
+    demo.timer = setTimeout(replayStep, 260);
+  }
+}
+
+function toggleReplay() {
+  if (!demo.data || !demo.events.length) return;
+  if (demo.playing) {
+    stopReplayTimer();
+    renderPipeline();
+    setDemoStatus("Replay paused at event " + (demo.cursor + 1) + " of " + demo.events.length + " (recorded).");
+    return;
+  }
+  demo.phase = "replay";
+  if (demo.cursor >= demo.events.length - 1) {
+    demo.cursor = -1;
+    demo.selectedStage = null;
+    demo.manualStage = false;
+  }
+  demo.playing = true;
+  renderPipeline();
+  setDemoStatus("Replaying recorded events (not live)…");
+  replayStep();
+}
+
+function selectDemoFixture(fixture) {
+  loadStream(fixture);
+}
+
+/* ---------- Scenario Lab ---------- */
+const lab = { name: null, base: null, timer: null, seq: 0 };
+
+const cloneJson = (value) => JSON.parse(JSON.stringify(value));
+const LAB_METHODS = ["before_after", "difference_in_differences", "experiment"];
+const LAB_METHOD_LABELS = {
+  before_after: "Before / after",
+  difference_in_differences: "Difference in differences",
+  experiment: "Randomized experiment",
+};
+
+function setLabStatus(text) {
+  const el = $("#lab-status");
+  if (el) el.textContent = text;
+}
+
+function clearLabForLoading(message) {
+  lab.seq += 1;
+  if (lab.timer) { clearTimeout(lab.timer); lab.timer = null; }
+  lab.base = null;
+  lab.name = null;
+  const form = $("#lab-form");
+  if (form) form.innerHTML = '<p class="sub" style="margin:0">' + esc(message || "Loading fixture controls…") + "</p>";
+  const nameEl = $("#lab-fixture-name");
+  if (nameEl) nameEl.textContent = "the selected fixture";
+  const result = $("#lab-result");
+  if (result) result.innerHTML = '<p class="sub" style="margin:0">' + esc(message || "Waiting for the fixture to load…") + "</p>";
+  ["lab-clean", "lab-reset", "lab-run"].forEach((id) => { const b = $("#" + id); if (b) b.disabled = true; });
+  setLabStatus("");
+}
+
+function labMetric(fixture, name) {
+  return (fixture.metrics || []).find((m) => m.name === name) || null;
+}
+
+function postObservation(fixture, metric) {
+  return (fixture.observations || []).find((o) => o.metric === metric && o.period === "post") || null;
+}
+
+function setPostValue(fixture, metric, value) {
+  let obs = postObservation(fixture, metric);
+  if (!obs) {
+    fixture.observations = fixture.observations || [];
+    obs = { metric: metric, value: value, period: "post", observed_at: (fixture.context || {}).as_of || "2026-04-30", source: "scenario_lab" };
+    fixture.observations.push(obs);
+  } else {
+    obs.value = value;
+  }
+}
+
+function buildLabControls() {
+  const b = lab.base;
+  if (!b) return;
+  const primary = b.contract.primary_metric;
+  const pm = labMetric(b, primary) || {};
+  const post = postObservation(b, primary);
+  const method = b.contract.attribution_method || "before_after";
+  const methods = LAB_METHODS.includes(method) ? LAB_METHODS : LAB_METHODS.concat([method]);
+  const guardrails = b.contract.guardrails || [];
+  const options = methods.map((m) => '<option value="' + esc(m) + '"' + (m === method ? " selected" : "") + ">" + esc(LAB_METHOD_LABELS[m] || m) + "</option>").join("");
+  const guardrailFields = guardrails.map((g, i) => {
+    const gm = labMetric(b, g) || {};
+    const go = postObservation(b, g);
+    const unit = gm.unit ? " (" + gm.unit + ")" : "";
+    return '<label class="field" for="lab-guardrail-' + i + '">' + esc(g) + " post-release" + esc(unit) +
+      '<input id="lab-guardrail-' + i + '" data-lab-guardrail="' + esc(g) + '" type="number" step="any" value="' + esc(go ? go.value : (gm.target != null ? gm.target : gm.baseline)) + '"></label>';
+  }).join("");
+  $("#lab-fixture-name").textContent = b.id || lab.name || "this fixture";
+  $("#lab-form").innerHTML =
+    '<fieldset><legend>Measurement contract</legend>' +
+      '<label class="check"><input id="lab-contract-approved" type="checkbox"' + (b.contract.approved ? " checked" : "") + '> Contract approved before release</label>' +
+      '<div class="field-grid">' +
+        '<label class="field" for="lab-attribution">Attribution method<select id="lab-attribution">' + options + "</select></label>" +
+        '<label class="field" for="lab-primary-target">Primary target' + esc(pm.unit ? " (" + pm.unit + ")" : "") +
+          '<input id="lab-primary-target" type="number" step="any" value="' + esc(b.contract.target != null ? b.contract.target : pm.target) + '"></label>' +
+      "</div>" +
+    "</fieldset>" +
+    '<fieldset><legend>Post-release observations</legend>' +
+      '<label class="field" for="lab-post-primary">' + esc(primary) + " post-release value" + esc(pm.unit ? " (" + pm.unit + ")" : "") +
+        '<input id="lab-post-primary" type="number" step="any" value="' + esc(post ? post.value : "") + '"></label>' +
+      (guardrailFields ? '<div class="field-grid">' + guardrailFields + "</div>" : '<p class="sub" style="margin:0">No guardrail metrics in this fixture.</p>') +
+    "</fieldset>" +
+    '<fieldset><legend>Context &amp; evidence</legend>' +
+      '<label class="check"><input id="lab-experiment" type="checkbox"> Attach a valid randomized experiment result (evidence EV-EXP)</label>' +
+      '<label class="check"><input id="lab-clear-confounders" type="checkbox"> Clear concurrent confounders</label>' +
+      '<label class="check"><input id="lab-clear-scope" type="checkbox"> Clear unplanned scope added after release</label>' +
+      '<label class="check"><input id="lab-align-segment" type="checkbox"> Align observations with the target segment</label>' +
+    "</fieldset>";
+  ["lab-clean", "lab-reset", "lab-run"].forEach((id) => { const bEl = $("#" + id); if (bEl) bEl.disabled = false; });
+}
+
+function buildLabScenario() {
+  const s = cloneJson(lab.base);
+  const primary = s.contract.primary_metric;
+  const pm = (s.metrics || []).find((m) => m.name === primary);
+  s.contract.approved = $("#lab-contract-approved").checked;
+  s.contract.attribution_method = $("#lab-attribution").value;
+  const target = Number($("#lab-primary-target").value);
+  if (Number.isFinite(target)) {
+    s.contract.target = target;
+    if (pm) pm.target = target;
+  }
+  const postValue = Number($("#lab-post-primary").value);
+  if (Number.isFinite(postValue)) setPostValue(s, primary, postValue);
+  document.querySelectorAll("[data-lab-guardrail]").forEach((el) => {
+    const v = Number(el.value);
+    if (Number.isFinite(v)) setPostValue(s, el.getAttribute("data-lab-guardrail"), v);
+  });
+  s.context = s.context || {};
+  if ($("#lab-experiment").checked) {
+    s.evidence = s.evidence || [];
+    if (!s.evidence.some((e) => e.id === "EV-EXP")) {
+      s.evidence.push({
+        id: "EV-EXP", kind: "experiment", source: "randomized holdout test",
+        captured_at: s.context.as_of || "2026-04-30", quality: "high",
+        detail: "randomized holdout experiment on the primary metric",
+      });
+    }
+    const experiments = (s.context.experiments || []).filter((e) => e.evidence_id !== "EV-EXP");
+    experiments.push({ metric: primary, valid: true, evidence_id: "EV-EXP" });
+    s.context.experiments = experiments;
+  }
+  if ($("#lab-clear-confounders").checked) s.context.confounders = [];
+  if ($("#lab-clear-scope").checked) { s.initiative = s.initiative || {}; s.initiative.scope_added = []; }
+  if ($("#lab-align-segment").checked) {
+    s.problem = s.problem || {};
+    s.problem.segment = "all";
+    (s.observations || []).forEach((o) => { o.segment = "all"; });
+  }
+  return s;
+}
+
+function labKpi(k, value, bad) {
+  return '<div class="kpi' + (bad ? " bad" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + value + "</div></div>";
+}
+
+function renderLabResult(data) {
+  const a = (data && data.assessment) || {};
+  const d = a.decision || {};
+  const disp = D_CLASSES.has(d.disposition) ? d.disposition : "defer";
+  const net = d.net_value !== null && d.net_value !== undefined ? "$" + fmt(d.net_value) : "—";
+  const roi = d.roi_pct !== null && d.roi_pct !== undefined ? fmt(d.roi_pct) + "%" : "—";
+  let html = '<div class="demo-decision-banner ' + disp + '">' +
+    '<div class="decision"><span class="pill ' + disp + '">' + esc(d.disposition || "n/a") + "</span>" +
+    "<h3>" + esc(a.initiative_id || "") + " — " + label(a.outcome_state) + "</h3></div>" +
+    '<p class="meta">Primary metric <strong>' + esc(a.primary_metric || "—") + "</strong> · Outcome <strong>" + label(a.outcome_state) +
+    "</strong>" + (a.hard_gate_failed ? ' · <span class="fail">HARD GATE FAILED</span>' : "") + "</p>" +
+    '<div class="kpis">' +
+      labKpi("Net realized value", net) +
+      labKpi("ROI", roi) +
+      labKpi("Confidence", fmt(a.confidence)) +
+      labKpi("Composite score", fmt(a.composite_score), !!a.hard_gate_failed) +
+      labKpi("Attribution", label(a.attribution)) +
+    "</div></div>";
+  html += '<div><h4>Why this decision</h4><ul class="clean">' +
+    ((d.rationale || []).map((r) => "<li>" + esc(r) + "</li>").join("") || "<li>No rationale recorded.</li>") + "</ul>" +
+    ((d.follow_ups || []).length ? '<h4 style="margin-top:10px">Follow-ups</h4><ul class="clean">' + d.follow_ups.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>" : "") + "</div>";
+  const deltas = Object.entries(a.deltas || {});
+  html += '<div><h4>Metrics</h4>' + (deltas.length
+    ? '<div class="table-wrap"><table><thead><tr><th>Metric</th><th class="num">Baseline</th><th class="num">Actual</th><th class="num">Target</th><th class="num">Improvement</th><th class="num">Progress</th></tr></thead><tbody>' +
+      deltas.map(([name, r]) => "<tr><td><strong>" + esc(name) + "</strong></td>" +
+        '<td class="num">' + fmt(r.baseline) + '</td><td class="num">' + fmt(r.actual) + '</td><td class="num">' + fmt(r.target) +
+        '</td><td class="num">' + fmt(r.improvement) + (r.unit ? " " + esc(r.unit) : "") + '</td><td class="num">' +
+        (r.target_progress === null || r.target_progress === undefined ? "—" : fmt(r.target_progress)) + "</td></tr>").join("") +
+      "</tbody></table></div>"
+    : '<p class="sub">No metric deltas computed.</p>') + "</div>";
+  const findings = a.findings || [];
+  html += '<div><h4>Findings (' + findings.length + ")</h4>" + (findings.length
+    ? '<ul class="clean">' + findings.map((f) => "<li><strong>" + esc(f.id) + "</strong> [" + esc(f.severity) + "] " + esc(f.agent) + " — " + esc(f.message) + "</li>").join("") + "</ul>"
+    : '<p class="sub">No findings — the evidence satisfies every challenge check.</p>') + "</div>";
+  $("#lab-result").innerHTML = html;
+}
+
+async function runLabNow() {
+  if (!lab.base) return;
+  if (lab.timer) { clearTimeout(lab.timer); lab.timer = null; }
+  const seq = ++lab.seq;
+  let scenario;
+  try {
+    scenario = buildLabScenario();
+  } catch (err) {
+    setLabStatus("Could not build scenario: " + (err.message || String(err)));
+    return;
+  }
+  setLabStatus("Running edited scenario through the deterministic engine…");
+  try {
+    const res = await fetch("/api/demo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenario: scenario }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (seq !== lab.seq) return;
+    if (!res.ok) {
+      $("#lab-result").innerHTML = '<div class="panel error" role="alert">Scenario error: ' + esc(data.error || "Request failed (" + res.status + ")") + "</div>";
+      setLabStatus("Scenario error — adjust the inputs and the engine will re-run.");
+      return;
+    }
+    renderLabResult(data);
+    setLabStatus("Engine result updated — Scenario Lab runs are not saved to the portfolio.");
+  } catch (err) {
+    if (seq !== lab.seq) return;
+    $("#lab-result").innerHTML = '<div class="panel error" role="alert">Scenario Lab request failed: ' + esc((err && err.message) || String(err)) + "</div>";
+    setLabStatus("Request failed — check the server and try Run scenario again.");
+  }
+}
+
+function scheduleLabRun() {
+  if (!lab.base) return;
+  if (lab.timer) clearTimeout(lab.timer);
+  setLabStatus("Inputs changed — re-running the engine…");
+  lab.timer = setTimeout(() => { lab.timer = null; runLabNow(); }, 450);
+}
+
+function applyLabPreset() {
+  if (!lab.base) return;
+  const b = lab.base;
+  const primary = b.contract.primary_metric;
+  const pm = labMetric(b, primary) || {};
+  const select = $("#lab-contract-approved");
+  if (select) select.checked = true;
+  const attr = $("#lab-attribution");
+  if (attr) attr.value = "difference_in_differences";
+  const targetInput = $("#lab-primary-target");
+  if (targetInput) targetInput.value = pm.target != null ? pm.target : b.contract.target;
+  const target = Number(targetInput ? targetInput.value : NaN);
+  const postInput = $("#lab-post-primary");
+  if (postInput) {
+    const post = postObservation(b, primary);
+    postInput.value = Number.isFinite(target) ? target : (post ? post.value : "");
+  }
+  document.querySelectorAll("[data-lab-guardrail]").forEach((el) => {
+    const gm = labMetric(b, el.getAttribute("data-lab-guardrail")) || {};
+    const limit = gm.target != null ? gm.target : gm.baseline;
+    if (limit !== null && limit !== undefined) el.value = limit;
+  });
+  ["lab-experiment", "lab-clear-confounders", "lab-clear-scope", "lab-align-segment"].forEach((id) => {
+    const el = $("#" + id);
+    if (el) el.checked = true;
+  });
+  runLabNow();
+}
+
+function resetLabEdits() {
+  if (!lab.base) return;
+  buildLabControls();
+  runLabNow();
+}
+
+function setLabFixture(name, raw) {
+  if (!raw) { clearLabForLoading("Fixture data unavailable."); return; }
+  lab.name = name;
+  lab.base = cloneJson(raw);
+  buildLabControls();
+  runLabNow();
+}
+
+/* ---------- Auth (signed cookie session) ---------- */
+const authState = { info: { required: false, configured: true, authenticated: true } };
+
+function renderAuthButton() {
+  const btn = $("#auth-btn");
+  if (!btn) return;
+  const s = authState.info || {};
+  if (!s.required) { btn.hidden = true; return; }
+  btn.hidden = false;
+  if (!s.configured) {
+    btn.textContent = "Access not configured";
+    btn.disabled = true;
+  } else {
+    btn.disabled = false;
+    btn.textContent = s.authenticated ? "Sign out" : "Sign in";
+  }
+}
+
+async function loadAuth() {
+  try {
+    const res = await fetch("/api/auth/status");
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) authState.info = data;
+  } catch (err) { /* keep defaults; protected calls surface errors */ }
+  renderAuthButton();
+}
+
+function openAuth(message) {
+  const dlg = $("#auth-dialog");
+  if (!dlg) return;
+  const s = authState.info || {};
+  const configured = s.configured !== false;
+  $("#auth-message").textContent = message || (configured ? "Enter the operator access token to continue." : "Access control is not configured on this server. Set VALUEPILOT_ACCESS_TOKEN.");
+  $("#auth-error").textContent = "";
+  const token = $("#auth-token");
+  token.value = "";
+  token.disabled = !configured;
+  $("#auth-submit").disabled = !configured;
+  if (typeof dlg.showModal === "function") {
+    if (!dlg.open) dlg.showModal();
+  } else {
+    dlg.setAttribute("open", "");
+  }
+  if (configured) token.focus();
+}
+
+function closeAuth() {
+  const dlg = $("#auth-dialog");
+  if (!dlg) return;
+  if (typeof dlg.close === "function" && dlg.open) dlg.close();
+  else dlg.removeAttribute("open");
+}
+
+async function refreshAuthView() {
+  await loadAuth();
+  const selected = document.querySelector('.tab[aria-selected="true"]');
+  const tab = selected ? selected.getAttribute("data-tab") : "";
+  if (tab === "portfolio") loadPortfolio();
+  if (tab === "extensions") loadExtensions();
+}
+
+async function signOut() {
+  try {
+    await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  } catch (err) { /* refresh status below */ }
+  await refreshAuthView();
+}
+
+async function submitAuth(event) {
+  event.preventDefault();
+  const token = $("#auth-token").value.trim();
+  const errEl = $("#auth-error");
+  if (!token) { errEl.textContent = "Enter the access token."; return; }
+  const btn = $("#auth-submit");
+  btn.disabled = true;
+  errEl.textContent = "";
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      errEl.textContent = data.error || "Sign in failed (" + res.status + ").";
+      return;
+    }
+    $("#auth-token").value = "";
+    closeAuth();
+    await refreshAuthView();
+  } catch (err) {
+    errEl.textContent = "Sign in request failed: " + ((err && err.message) || String(err));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function authPromptHtml(message) {
+  return '<div class="panel"><h2>Portfolio is protected</h2><p class="sub">' + esc(message || "Sign in to view saved assessments.") + '</p>' +
+    '<button class="btn primary" type="button" id="portfolio-signin">Sign in</button></div>';
+}
+
+function bindPortfolioSignin() {
+  const btn = $("#portfolio-signin");
+  if (btn) btn.addEventListener("click", () => openAuth("Sign in to open the saved portfolio."));
+}
+
+/* ---------- Wiring ---------- */
+function switchTab(name, focusTab) {
+  const names = ["demo", "assess", "portfolio", "extensions"];
+  for (const tab of names) {
+    const btn = $("#tabbtn-" + tab);
+    const selected = tab === name;
+    btn.setAttribute("aria-selected", selected ? "true" : "false");
+    btn.tabIndex = selected ? 0 : -1;
+    $("#tab-" + tab).hidden = !selected;
+    if (selected && focusTab) btn.focus();
+  }
+  if (name !== "demo" && demo.playing) {
+    stopReplayTimer();
+    renderPipeline();
+    setDemoStatus("Replay paused at event " + (demo.cursor + 1) + " of " + demo.events.length + " (recorded).");
+  }
+  if (name === "portfolio") loadPortfolio();
+  if (name === "extensions") loadExtensions();
+}
+
+document.querySelectorAll(".tab").forEach((btn, i, all) => {
+  btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+  btn.addEventListener("keydown", (e) => {
+    let next = null;
+    if (e.key === "ArrowRight") next = all[(i + 1) % all.length];
+    else if (e.key === "ArrowLeft") next = all[(i - 1 + all.length) % all.length];
+    else if (e.key === "Home") next = all[0];
+    else if (e.key === "End") next = all[all.length - 1];
+    if (next) {
+      e.preventDefault();
+      switchTab(next.getAttribute("data-tab"), true);
+    }
+  });
+});
+
+document.querySelectorAll("[data-demo-fixture]").forEach((btn) => {
+  btn.addEventListener("click", () => selectDemoFixture(btn.getAttribute("data-demo-fixture")));
+});
+$("#demo-play").addEventListener("click", toggleReplay);
+$("#demo-prev").addEventListener("click", () => {
+  if (!demo.events.length || demo.phase === "live" || demo.playing || demo.cursor <= 0) return;
+  setDemoCursor(demo.cursor - 1);
+});
+$("#demo-next").addEventListener("click", () => {
+  if (!demo.events.length || demo.phase === "live" || demo.playing || demo.cursor >= demo.events.length - 1) return;
+  setDemoCursor(demo.cursor + 1);
+});
+$("#demo-reset").addEventListener("click", () => {
+  if (!demo.events.length) return;
+  stopReplayTimer();
+  demo.cursor = demo.events.length - 1;
+  demo.phase = demo.data ? "complete" : "step";
+  demo.selectedStage = "final_gate";
+  demo.manualStage = false;
+  renderPipeline();
+  setDemoStatus("View reset — showing all " + demo.events.length + " recorded events.");
+});
+$("#demo-event-log").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-event-index]");
+  if (!btn || demo.phase === "live" || demo.playing) return;
+  setDemoCursor(Number(btn.getAttribute("data-event-index")));
+});
+$("#demo-run-real").addEventListener("click", () => {
+  const fixture = demo.fixture || "onboarding";
+  $("#fixture").value = fixture;
+  switchTab("assess");
+  run({ fixture: fixture });
+});
+$("#demo-goto-portfolio").addEventListener("click", () => switchTab("portfolio"));
+$("#demo-goto-extensions").addEventListener("click", () => switchTab("extensions"));
+
+$("#lab-form").addEventListener("input", scheduleLabRun);
+$("#lab-form").addEventListener("change", scheduleLabRun);
+$("#lab-run").addEventListener("click", runLabNow);
+$("#lab-clean").addEventListener("click", applyLabPreset);
+$("#lab-reset").addEventListener("click", resetLabEdits);
+
+$("#auth-btn").addEventListener("click", () => {
+  if (authState.info && authState.info.authenticated) signOut();
+  else openAuth("");
+});
+$("#auth-form").addEventListener("submit", submitAuth);
+$("#auth-cancel").addEventListener("click", closeAuth);
+$("#auth-dialog").addEventListener("click", (e) => { if (e.target === $("#auth-dialog")) closeAuth(); });
+
+$("#run-demo").addEventListener("click", () => run({ fixture: $("#fixture").value }));
+$("#run-custom").addEventListener("click", () => {
+  let parsed;
+  try {
+    parsed = JSON.parse($("#scenario-json").value);
+  } catch (err) {
+    renderError("Scenario JSON is not valid JSON: " + err.message);
+    return;
+  }
+  run({ scenario: parsed });
+});
+$("#load-example").addEventListener("click", async () => {
+  try {
+    const res = await fetch("/api/fixtures/onboarding");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+    $("#scenario-json").value = JSON.stringify(data, null, 2);
+  } catch (err) {
+    renderError("Could not load example: " + (err.message || String(err)));
+  }
+});
+
+loadAuth();
+loadStream("onboarding");
+
+</script>
+</body>
+</html>

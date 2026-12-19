@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+  js-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract and syntax-check the UI script
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("valuepilot/ui.html").read_text(encoding="utf-8")
+          script = html.split("<script>", 1)[1].split("</script>", 1)[0]
+          Path("ui-script-check.js").write_text(script, encoding="utf-8")
+          PY
+          node --check ui-script-check.js
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright + Chrome
+        run: |
+          python -m pip install --upgrade pip playwright
+          python -m playwright install --with-deps chrome
+      - name: Start server
+        env:
+          VALUEPILOT_ACCESS_TOKEN: ci-test-token
+        run: |
+          nohup python3 -m valuepilot serve --host 127.0.0.1 --port 8000 > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/healthz > /dev/null; then exit 0; fi
+            sleep 0.5
+          done
+          echo "server failed to start"; cat server.log; exit 1
+      - name: E2E + accessibility checks
+        env:
+          VALUEPILOT_ACCESS_TOKEN: ci-test-token
+        run: python3 tests/e2e_demo.py --base-url http://127.0.0.1:8000 --token ci-test-token
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: server-log
+          path: server.log
