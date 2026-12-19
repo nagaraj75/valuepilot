@@ -273,6 +273,61 @@ def _demo_stream(name: str, raw: dict[str, Any], request_id: str) -> Iterable[by
     yield _sse("done", {})
 
 
+def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
+    """Run the assessment pipeline on a worker thread and yield each audit event as SSE."""
+    events: queue.Queue[tuple[str, dict[str, Any]] | None] = queue.Queue()
+
+    def work() -> None:
+        try:
+            # Validate payload before starting
+            if "fixture" in payload:
+                name = payload["fixture"]
+                raw = _raw_fixture(name) if isinstance(name, str) and name else None
+                if raw is None:
+                    events.put(("error", {"error": f"unknown fixture '{name}'", "request_id": request_id}))
+                    events.put(None)
+                    return
+                scenario = scenario_io.fixture(name)
+            elif "scenario" in payload:
+                raw = payload["scenario"]
+                scenario = scenario_io.from_dict(raw)
+            else:
+                events.put(("error", {"error": "provide either 'fixture' or 'scenario'", "request_id": request_id}))
+                events.put(None)
+                return
+
+            assessment = Orchestrator(on_event=lambda entry: events.put(("audit", entry))).run(scenario)
+            events.put(
+                (
+                    "result",
+                    {
+                        "assessment": to_dict(assessment, scenario),
+                        "markdown": to_markdown(assessment),
+                        "fixture": raw,
+                        "persisted": False,
+                    },
+                )
+            )
+        except (ValueError, FileNotFoundError) as exc:
+            _log("warning", "assess_stream_validation_failed", request_id=request_id, error=str(exc))
+            events.put(("error", {"error": str(exc), "request_id": request_id}))
+        except Exception:
+            _log("error", "assess_stream_failed", request_id=request_id, traceback=traceback.format_exc()[-2000:])
+            events.put(("error", {"error": "pipeline failed", "request_id": request_id}))
+        finally:
+            events.put(None)
+
+    threading.Thread(target=work, daemon=True, name=f"vp-assess-stream-{request_id}").start()
+    yield b": stream-open\n\n"
+    while True:
+        item = events.get()
+        if item is None:
+            break
+        kind, data = item
+        yield _sse(kind, data)
+    yield _sse("done", {})
+
+
 def _route(environ: dict[str, Any], start_response: Callable[..., Any]) -> Iterable[bytes]:
     method = environ.get("REQUEST_METHOD", "GET").upper()
     raw_path = environ.get("PATH_INFO") or "/"
@@ -465,6 +520,32 @@ def _route(environ: dict[str, Any], start_response: Callable[..., Any]) -> Itera
         else:
             result["persistence_note"] = store.reason if isinstance(store, NullStore) else ""
         return _json_response(start_response, "200 OK", result)
+
+    if method == "POST" and path == "/api/assess/stream":
+        gate = _auth_gate(environ, start_response)
+        if gate:
+            return gate
+        limited = _check_rate(start_response, environ, "assess", request_id)
+        if limited:
+            return limited
+        payload = _read_json(environ)
+        if not isinstance(payload, dict):
+            return _json_response(start_response, "400 Bad Request", {"error": "request body must be a JSON object"})
+        # Validate payload early to return proper errors before streaming starts
+        if "fixture" in payload:
+            name = payload["fixture"]
+            if not _raw_fixture(name):
+                return _json_response(start_response, "404 Not Found", {"error": f"unknown fixture '{name}'"})
+        elif "scenario" not in payload:
+            return _json_response(start_response, "400 Bad Request", {"error": "provide either 'fixture' or 'scenario'"})
+        headers = [
+            ("Content-Type", "text/event-stream; charset=utf-8"),
+            ("Cache-Control", "no-cache, no-transform"),
+            ("X-Accel-Buffering", "no"),
+            *SECURITY_HEADERS,
+        ]
+        start_response("200 OK", headers)
+        return _assess_stream(payload, request_id)
 
     return _json_response(start_response, "404 Not Found", {"error": "not found", "request_id": request_id})
 

@@ -270,6 +270,86 @@
     .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 560px) { .controls { padding: 16px; } select { min-width: 0; } }
+  
+  /* Assess Pipeline Styles */
+  .pipeline-header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .pipeline-header h2 { margin: 0; font-size: 18px; font-weight: 700; }
+  .pipeline-progress { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px; }
+  .progress-bar { flex: 1; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; position: relative; }
+  .progress-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #7c3aed); transition: width .4s ease; }
+  .progress-text { font-size: 12px; color: var(--muted); white-space: nowrap; min-width: 100px; text-align: right; font-variant-numeric: tabular-nums; }
+  
+  .pipeline-body { display: grid; grid-template-columns: 220px 1fr; gap: 16px; min-height: 400px; }
+  .stage-rail { position: sticky; top: 80px; max-height: calc(100vh - 160px); overflow-y: auto; padding-right: 8px; }
+  .stage-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .stage-btn { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; transition: all .2s ease; }
+  .stage-btn:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(99, 102, 241, .12); }
+  .stage-btn:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+  .stage-btn[aria-pressed="true"] { border-color: var(--accent); background: #eef2ff; box-shadow: 0 0 0 2px rgba(99, 102, 241, .2); }
+  .stage-btn[data-state="pending"] { opacity: .5; }
+  .stage-btn[data-state="active"] { border-color: var(--accent); background: #fafaff; animation: pulse-ring 1.5s ease-in-out infinite; }
+  .stage-btn[data-state="done"] { border-color: var(--ok); background: #f0fdf4; }
+  .stage-btn[data-state="skipped"] { opacity: .6; border-color: var(--line); }
+  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, .4); } 70% { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0); } 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); } }
+  .stage-btn .row1 { display: flex; align-items: center; gap: 8px; }
+  .stage-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+  .stage-btn[data-state="done"] .stage-num { background: var(--ok); }
+  .stage-btn[data-state="active"] .stage-num { background: var(--accent); }
+  .stage-btn[data-state="skipped"] .stage-num { background: var(--muted); }
+  .stage-btn .nm { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .stage-btn .meta { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  
+  .pipeline-content { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
+  .event-stream-panel, .stage-detail-panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; display: flex; flex-direction: column; min-height: 380px; }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); background: #fbfcff; border-radius: 12px 12px 0 0; }
+  .panel-header h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .stream-controls { display: flex; align-items: center; gap: 8px; }
+  .event-count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  
+  .event-log { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .event-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid transparent; cursor: pointer; transition: all .15s ease; }
+  .event-item:hover { background: #f1f5f9; border-color: var(--line); }
+  .event-item[aria-current="true"] { background: #eef2ff; border-color: var(--accent); box-shadow: inset 2px 0 0 var(--accent); }
+  .ev-time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 60px; }
+  .ev-stage { font-size: 12px; color: var(--ink); flex: 1; min-width: 0; }
+  .ev-name { font-weight: 600; color: var(--accent); }
+  .ev-detail { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; }
+  .event-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 20px; }
+  
+  .stage-detail-panel { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .stage-detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .stage-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .stage-detail-panel h4 { margin: 2px 0 4px; font-size: 16px; }
+  .stage-detail-panel .sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .gate-chip { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700; text-transform: uppercase; }
+  .gate-chip.pending { background: #e2e8f0; color: var(--muted); }
+  .gate-chip.active { background: #eef2ff; color: var(--accent); animation: pulse-ring 1.5s ease-in-out infinite; }
+  .gate-chip.done { background: #dcfce7; color: var(--ok); }
+  .gate-chip.error { background: #fee2e2; color: var(--bad); }
+  .gate-chip.skipped { background: #f1f5f9; color: var(--muted); }
+  .stage-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; }
+  .stage-events li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; }
+  .se-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .se-time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .se-event { font-weight: 600; font-size: 12.5px; }
+  .se-detail { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; }
+  .se-findings { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .se-finding { font-size: 11.5px; padding: 6px 8px; border-radius: 6px; background: #fff; border-left: 3px solid var(--warn); }
+  .se-finding.critical { border-left-color: var(--bad); }
+  .se-finding.minor { border-left-color: #94a3b8; }
+  
+  @media (max-width: 1000px) {
+    .pipeline-body { grid-template-columns: 1fr; }
+    .stage-rail { position: static; max-height: none; padding-right: 0; }
+    .stage-list { flex-direction: row; flex-wrap: wrap; }
+    .stage-btn { flex: 1; min-width: 140px; }
+    .pipeline-content { grid-template-columns: 1fr; }
+  }
+  
+  @media (max-width: 560px) {
+    .stage-btn { min-width: 100%; }
+    .stage-btn .meta { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -413,19 +493,58 @@
           <option value="negative-roi">Negative ROI — costs exceed claimed benefit → reject</option>
           <option value="contract-drift">Contract drift — amended after release → verification reject</option>
         </select>
-        <button id="run-demo" class="btn primary" type="button">Run assessment</button>
+        <button id="run-demo" class="btn primary" type="button">Run assessment (streaming)</button>
       </div>
       <details class="custom">
         <summary>Assess a custom scenario JSON</summary>
         <label class="sr-only" for="scenario-json">Scenario JSON</label>
         <textarea id="scenario-json" spellcheck="false" placeholder="Paste a scenario JSON object (same shape as scenarios/onboarding.json)"></textarea>
         <div class="row">
-          <button id="run-custom" class="btn" type="button">Run custom scenario</button>
+          <button id="run-custom" class="btn" type="button">Run custom scenario (streaming)</button>
           <button id="load-example" class="btn" type="button">Load onboarding example</button>
         </div>
       </details>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
+    
+    <!-- Interactive Pipeline Visualization -->
+    <section id="assess-pipeline" hidden aria-live="polite" aria-label="Agent pipeline">
+      <div class="pipeline-header">
+        <h2>Agent Pipeline</h2>
+        <div class="pipeline-progress">
+          <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" id="pipeline-progress-fill"></div>
+          </div>
+          <span class="progress-text" id="pipeline-progress-text">Initializing…</span>
+        </div>
+      </div>
+      
+      <div class="pipeline-body">
+        <!-- Stage Rail -->
+        <nav class="stage-rail" aria-label="Pipeline stages">
+          <ol id="assess-stages" class="stage-list"></ol>
+        </nav>
+        
+        <!-- Event Stream + Detail Panel -->
+        <div class="pipeline-content">
+          <div class="event-stream-panel">
+            <header class="panel-header">
+              <h3>Live Audit Stream</h3>
+              <div class="stream-controls">
+                <span id="event-count" class="event-count" aria-live="polite">0 events</span>
+                <button id="pause-stream" class="btn small" type="button" title="Pause live updates" hidden>Pause</button>
+              </div>
+            </header>
+            <ul id="assess-event-log" class="event-log" aria-live="polite"></ul>
+          </div>
+          
+          <div class="stage-detail-panel" id="assess-stage-detail">
+            <p class="sub" style="margin:0">Select a stage from the rail, or wait for the live stream to highlight the active stage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
     <section id="results" hidden aria-live="polite"></section>
   </section>
 
@@ -2063,6 +2182,405 @@ $("#load-example").addEventListener("click", async () => {
     $("#scenario-json").value = JSON.stringify(data, null, 2);
   } catch (err) {
     renderError("Could not load example: " + (err.message || String(err)));
+  }
+});
+
+/* ---------- Assess Tab: Interactive Pipeline ---------- */
+const ASSESS_STAGES = [
+  { key: "understand", number: 1, label: "Understand", blurb: "Is the problem real, validated, aligned, and worth solving?", agents: ["understanding"] },
+  { key: "decompose", number: 2, label: "Decompose", blurb: "Build the outcome tree: hypotheses, metric categories, and guardrails.", agents: ["decomposition"] },
+  { key: "plan", number: 3, label: "Plan", blurb: "Lock and approve the measurement contract before work ships.", agents: ["planning"] },
+  { key: "execute", number: 4, label: "Execute + Attribute", blurb: "Climb the execution ladder, then attribute observed deltas.", agents: ["execution", "attribution"] },
+  { key: "challenge", number: 5, label: "Challenge", blurb: "An independent adversarial judge hunts vanity metrics, weak baselines, and guardrail breaches.", agents: ["challenge"] },
+  { key: "refine", number: 6, label: "Refine", blurb: "Turn material findings into remediation actions — without moving the approved target.", agents: ["refinement"] },
+  { key: "verify", number: 7, label: "Verify", blurb: "An independent instance recomputes every number straight from raw observations.", agents: ["verification"] },
+  { key: "final_gate", number: 8, label: "Final Gate", blurb: "The governed decision: accept, conditionally accept, reject, or defer.", agents: ["final_gate"] },
+  { key: "learning", label: "Learning Feedback", blurb: "Verified outcomes and plan accuracy flow back into agent performance.", agents: ["agent_performance"] },
+];
+const ASSESS_STAGE_KEYS = new Set(ASSESS_STAGES.map((s) => s.key));
+
+const assess = {
+  es: null,
+  streamSeq: 0,
+  data: null,
+  events: [],
+  cursor: -1,
+  phase: "idle", // idle | live | complete | error | snapshot
+  selectedStage: null,
+  paused: false,
+};
+
+function runAssessStream(payload) {
+  if (busy) return;
+  const seq = ++assess.streamSeq;
+  assess.es?.close?.();
+  assess.es = null;
+  assess.data = null;
+  assess.events = [];
+  assess.cursor = -1;
+  assess.phase = "live";
+  assess.selectedStage = null;
+  assess.paused = false;
+
+  $("#assess-pipeline").hidden = false;
+  $("#results").hidden = true;
+  setBusy(true);
+  renderAssessStages();
+  renderAssessEventLog();
+  renderAssessStageDetail();
+  updateAssessProgress();
+  updateAssessPauseButton();
+  $("#status").textContent = "Connecting to assessment pipeline…";
+
+  const url = "/api/assess/stream";
+  try {
+    assess.es = new EventSource(url);
+  } catch (err) {
+    showAssessError("EventSource not supported: " + (err.message || String(err)));
+    return;
+  }
+
+  const headers = { "Content-Type": "application/json" };
+  // Send payload via fetch first, then connect to SSE
+  // Since we can't POST to EventSource, we'll use a different approach:
+  // Store the payload in a temp variable and the server will need to accept it via query param
+  // Actually, let's use a fetch+readable stream approach instead for POST+SSE
+  
+  // Fallback: use fetch with stream
+  useFetchStream(url, payload, seq);
+}
+
+async function useFetchStream(url, payload, seq) {
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      if (seq !== assess.streamSeq) return;
+      throw new Error(errData.error || "Request failed (" + res.status + ")");
+    }
+    if (!res.body) throw new Error("No response body");
+    
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (seq !== assess.streamSeq) return;
+      
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n\n");
+      buffer = lines.pop() || "";
+      
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        parseAssessSSE(line);
+      }
+    }
+    // Process any remaining buffer
+    if (buffer.trim() && seq === assess.streamSeq) {
+      parseAssessSSE(buffer);
+    }
+    
+    if (seq === assess.streamSeq) {
+      assess.phase = "complete";
+      updateAssessProgress();
+      renderAssessPipeline();
+    }
+  } catch (err) {
+    if (seq !== assess.streamSeq) return;
+    showAssessError(err.message || String(err));
+  } finally {
+    if (seq === assess.streamSeq) {
+      setBusy(false);
+    }
+  }
+}
+
+function parseAssessSSE(data) {
+  const lines = data.split("\n");
+  let event = "message";
+  let eventData = "";
+  for (const line of lines) {
+    if (line.startsWith("event:")) event = line.slice(6).trim();
+    else if (line.startsWith("data:")) eventData = line.slice(5).trim();
+  }
+  if (!eventData) return;
+  try {
+    const parsed = JSON.parse(eventData);
+    handleAssessEvent(event, parsed);
+  } catch (e) {
+    console.warn("Failed to parse SSE:", e);
+  }
+}
+
+function handleAssessEvent(kind, data) {
+  if (kind === "audit") {
+    assess.events.push(data);
+    assess.cursor = assess.events.length - 1;
+    renderAssessEventLog();
+    if (!assess.paused && !assess.manualStage) {
+      if (ASSESS_STAGE_KEYS.has(data.stage)) {
+        assess.selectedStage = data.stage;
+      }
+      renderAssessStages();
+      renderAssessStageDetail();
+    }
+    updateAssessProgress();
+  } else if (kind === "result") {
+    assess.data = data;
+    assess.phase = "complete";
+    assess.cursor = assess.events.length - 1;
+    assess.selectedStage = "final_gate";
+    renderAssessPipeline();
+    showAssessResults(data);
+  } else if (kind === "error") {
+    showAssessError(data.error || "Assessment failed");
+  }
+}
+
+function showAssessError(message) {
+  assess.es?.close?.();
+  assess.es = null;
+  assess.phase = "error";
+  assess.data = null;
+  setBusy(false);
+  $("#status").textContent = "Error: " + message;
+  renderAssessPipeline();
+  renderAssessStages();
+  renderAssessEventLog();
+  renderAssessStageDetail();
+  updateAssessProgress();
+}
+
+function renderAssessPipeline() {
+  renderAssessStages();
+  renderAssessEventLog();
+  renderAssessStageDetail();
+  updateAssessProgress();
+  updateAssessPauseButton();
+}
+
+function updateAssessProgress() {
+  const total = ASSESS_STAGES.length;
+  let done = 0;
+  const seenStages = new Set(assess.events.map((e) => e.stage).filter((s) => ASSESS_STAGE_KEYS.has(s)));
+  if (assess.phase === "complete" || assess.phase === "snapshot") {
+    done = total;
+  } else if (assess.phase === "live") {
+    done = seenStages.size;
+    if (assess.selectedStage && ASSESS_STAGE_KEYS.has(assess.selectedStage)) {
+      const idx = ASSESS_STAGES.findIndex((s) => s.key === assess.selectedStage);
+      if (idx >= 0) done = Math.max(done, idx + 1);
+    }
+  }
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const fill = $("#pipeline-progress-fill");
+  const text = $("#pipeline-progress-text");
+  if (fill) fill.style.width = pct + "%";
+  if (text) {
+    if (assess.phase === "live") text.textContent = "Stage " + (done + 1) + " of " + total;
+    else if (assess.phase === "complete") text.textContent = "Complete";
+    else if (assess.phase === "error") text.textContent = "Error";
+    else text.textContent = "Initializing…";
+  }
+}
+
+function stageInfoAssess(stage) {
+  const stageEvents = assess.events.filter((e) => e.stage === stage.key);
+  const agentOutputs = stage.agents?.map((k) => (assess.data?.assessment?.agent_outputs || {})[k]).filter(Boolean) || [];
+  const latest = stageEvents[stageEvents.length - 1];
+  const states = stageEvents.map((e) => e.event);
+  let state = "pending";
+  let ready = false;
+  let meta = "Pending";
+  
+  if (assess.phase === "complete" || assess.phase === "snapshot") {
+    if (agentOutputs.length) {
+      const statuses = agentOutputs.map((o) => o.status);
+      if (statuses.includes("blocked") || statuses.includes("rejected")) state = "error";
+      else if (statuses.includes("awaiting_review")) state = "skipped";
+      else state = "done";
+    } else if (stageEvents.length) {
+      state = "done";
+    } else {
+      state = "skipped";
+    }
+    ready = true;
+    meta = state === "done" ? "Completed" : (state === "error" ? "Blocked" : (state === "skipped" ? "Skipped" : "Done"));
+  } else if (assess.phase === "live") {
+    if (assess.selectedStage === stage.key) {
+      state = "active";
+      meta = "Running live…";
+    } else if (seenStages.has(stage.key)) {
+      state = "done";
+      meta = "Completed";
+    } else {
+      state = "pending";
+      meta = "Waiting for events";
+    }
+  } else if (assess.phase === "error") {
+    state = stageEvents.length ? "done" : "pending";
+    meta = stageEvents.length ? "Completed before error" : "Not reached";
+  }
+  return { state, ready, meta, agentOutputs, stageEvents, latest };
+}
+
+function renderAssessStages() {
+  const ol = $("#assess-stages");
+  const seenStages = new Set(assess.events.map((e) => e.stage).filter((s) => ASSESS_STAGE_KEYS.has(s)));
+  const activeKey = assess.selectedStage;
+  ol.innerHTML = ASSESS_STAGES.map((stage, i) => {
+    const info = stageInfoAssess(stage);
+    const state = info.state;
+    let meta = info.meta || "Pending";
+    if (state === "pending") meta = assess.phase === "live" ? "Waiting for events" : "Not reached yet";
+    if (state === "active") meta = "Running live…";
+    if (state === "skipped" && info.state === "skipped") meta = "Not needed in this run";
+    return '<li><button type="button" class="stage-btn" data-stage-index="' + i + '" data-state="' + state + '"' +
+      (assess.selectedStage === stage.key ? ' aria-pressed="true"' : "") + ">" +
+      '<span class="row1"><span class="stage-num">' + (stage.number || "↻") + '</span><span class="nm">' + esc(stage.label) + "</span></span>" +
+      '<span class="meta">' + esc(meta) + "</span></button></li>";
+  }).join("");
+  ol.querySelectorAll(".stage-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const stage = ASSESS_STAGES[Number(btn.getAttribute("data-stage-index"))];
+      if (!stage) return;
+      assess.selectedStage = stage.key;
+      assess.manualStage = true;
+      renderAssessPipeline();
+      $("#status").textContent = "Inspecting stage " + (stage.number || "↻") + " — " + stage.label + ".";
+    });
+  });
+}
+
+function renderAssessEventLog() {
+  const log = $("#assess-event-log");
+  const countEl = $("#event-count");
+  if (countEl) {
+    countEl.textContent = assess.events.length
+      ? (assess.phase === "live" ? assess.events.length + " streamed" : assess.events.length + " recorded")
+      : "";
+  }
+  if (!assess.events.length) {
+    log.innerHTML = '<li class="event-empty muted">' + (assess.phase === "live" ? "Waiting for the first audit event…" : "No events yet. Click Run assessment to start.") + "</li>";
+    return;
+  }
+  log.innerHTML = assess.events.map((ev, i) => {
+    const stageLabel = ASSESS_STAGE_KEYS.has(ev.stage) ? (ASSESS_STAGES.find((s) => s.key === ev.stage) || {}).label : label(ev.stage);
+    const current = i === assess.cursor;
+    return '<li><button type="button" class="event-item" data-event-index="' + i + '"' + (current ? ' aria-current="true"' : "") + ">" +
+      '<span class="ev-time">+' + fmt(ev.elapsed_ms) + " ms</span>" +
+      '<span class="ev-stage">' + esc(stageLabel || ev.stage) + " · <span class=\"ev-name\">" + label(ev.event) + "</span></span>" +
+      (detailText(ev.detail) ? '<span class="ev-detail">' + esc(detailText(ev.detail)) + "</span>" : "") +
+      "</button></li>";
+  }).join("");
+  if (assess.phase === "live" && !assess.paused) log.scrollTop = log.scrollHeight;
+}
+
+function renderAssessStageDetail() {
+  const box = $("#assess-stage-detail");
+  const key = assess.selectedStage;
+  const stage = ASSESS_STAGES.find((s) => s.key === key);
+  if (!stage) {
+    box.innerHTML = '<p class="sub" style="margin:0">Select a stage from the rail, or wait for the live stream to highlight the active stage.</p>';
+    return;
+  }
+  const info = stageInfoAssess(stage);
+  const stageEvents = info.stageEvents;
+  const outputs = info.agentOutputs;
+  let html = '<div class="stage-detail-head"><div><div class="stage-kicker">' +
+    (stage.number ? "Stage " + stage.number + " of 8" : "Post-gate feedback") + "</div><h4>" + esc(stage.label) + "</h4>" +
+    '<p class="sub">' + esc(stage.blurb) + "</p></div>" +
+    (info.meta ? '<span class="gate-chip ' + (info.state || "pending") + '">' + esc(info.meta) + "</span>" : "") + "</div>";
+  if (stageEvents.length) {
+    html += '<ol class="stage-events" aria-label="Events for ' + esc(stage.label) + '">' + stageEvents.map((ev) => {
+      const current = assess.events[assess.cursor] === ev;
+      return "<li" + (current ? ' style="border-color:#4338ca"' : "") + '><div class="se-head"><span class="se-time">+' + fmt(ev.elapsed_ms) +
+        ' ms</span><span class="se-event">' + esc(ev.event) + "</span></div>" +
+        (detailText(ev.detail) ? '<div class="se-detail">' + esc(detailText(ev.detail)) + "</div>" : "") +
+        (ev.findings && ev.findings.length ? '<div class="se-findings">' + ev.findings.map((f) =>
+          '<div class="se-finding ' + (f.severity || "") + '"><strong>' + esc(f.severity || "finding") + ":</strong> " + esc(f.message) + "</div>"
+        ).join("") + "</div>" : "") + "</li>";
+    }).join("") + "</ol>";
+  }
+  if (outputs.length) {
+    html += '<div style="margin-top:12px"><h5 style="margin:0 0 8px">Agent Outputs</h5>' +
+      outputs.map((o) => {
+        const out = o.out;
+        return '<div style="margin-bottom:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fafafa">' +
+          '<div style="font-weight:600;margin-bottom:4px">' + esc(out.agent || o.key) + ' <span class="chip ' + (D_CLASSES.has(out.status) ? out.status : "") + '">' + esc(out.status) + '</span>' +
+          (out.confidence !== undefined ? ' <span style="color:var(--muted);font-weight:400;font-size:12px">confidence: ' + fmt(out.confidence) + "</span>" : "") + "</div>" +
+          (out.findings?.length ? '<div class="chips" style="margin:6px 0">' + out.findings.map((f) => '<span class="chip">' + esc(f) + "</span>").join("") + "</div>" : "") +
+          (out.recommendation ? '<div style="font-size:12.5px;color:var(--muted)">' + esc(out.recommendation) + "</div>" : "") +
+          "</div>";
+      }).join("") + "</div>";
+  }
+  box.innerHTML = html;
+}
+
+function showAssessResults(data) {
+  const a = data.assessment;
+  const d = a?.decision || {};
+  const disp = D_CLASSES.has(d.disposition) ? d.disposition : "defer";
+  $("#results").hidden = false;
+  const html = '<div class="demo-decision-banner ' + disp + '">' +
+    '<div class="decision"><span class="pill ' + disp + '">' + esc(d.disposition || "n/a") + "</span>" +
+    "<h2>" + esc(a?.initiative_id || "—") + " — " + label(a?.outcome_state) + "</h2></div>" +
+    '<p class="meta">Primary metric <strong>' + esc(a?.primary_metric || "—") + "</strong> · Owner <strong>" + esc(d.accountable_owner || "—") +
+    "</strong> · Contract v" + esc(d.version ?? "—") +
+    (d.requires_human_approval ? ' · <span class="warn">Human approval required</span>' : "") + "</p>" +
+    '<div class="kpis">' +
+    countKpi("Net realized value", d.net_value, ' data-prefix="$" data-decimals="0"') +
+    countKpi("ROI", d.roi_pct, ' data-suffix="%" data-decimals="2"') +
+    countKpi("Confidence", a?.confidence, ' data-decimals="2"') +
+    countKpi("Composite score", a?.composite_score, ' data-decimals="3"', !!a?.hard_gate_failed) +
+    '<div class="kpi"><div class="k">Attribution</div><div class="v" style="font-size:15px;padding-top:5px">' + label(a?.attribution) + "</div></div>" +
+    "</div></div>" +
+    '<div class="grid2" style="margin-top:14px"><div><h4 style="margin:0 0 6px">Why this decision</h4><ul class="clean">' +
+    ((d.rationale || []).map((r) => "<li>" + esc(r) + "</li>").join("") || "<li>No rationale recorded.</li>") + "</ul></div>" +
+    '<div><h4 style="margin:0 0 6px">Follow-ups</h4>' +
+    ((d.follow_ups || []).length ? '<ul class="clean">' + d.follow_ups.map((f) => "<li>" + esc(f) + "</li>").join("") + "</ul>" : '<p class="sub">None — no follow-up conditions.</p>') +
+    "</div></div>";
+  $("#results").innerHTML = html;
+  animateCounters($("#results"));
+  $("#status").textContent = "Assessment complete — " + label(d.disposition) + ".";
+  setBusy(false);
+}
+
+function updateAssessPauseButton() {
+  const btn = $("#pause-stream");
+  if (!btn) return;
+  if (assess.phase === "live") {
+    btn.hidden = false;
+    btn.textContent = assess.paused ? "Resume" : "Pause";
+  } else {
+    btn.hidden = true;
+  }
+}
+
+$("#pause-stream")?.addEventListener("click", () => {
+  assess.paused = !assess.paused;
+  updateAssessPauseButton();
+  $("#status").textContent = assess.paused ? "Live updates paused." : "Live updates resumed.";
+});
+
+$("#run-demo").addEventListener("click", () => {
+  const fixture = $("#fixture").value;
+  runAssessStream({ fixture });
+});
+
+$("#run-custom").addEventListener("click", () => {
+  try {
+    const parsed = JSON.parse($("#scenario-json").value);
+    runAssessStream({ scenario: parsed });
+  } catch (err) {
+    renderError("Scenario JSON is not valid JSON: " + err.message);
   }
 });
 
