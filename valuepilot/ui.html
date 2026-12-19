@@ -407,6 +407,11 @@
         <select id="fixture">
           <option value="onboarding">Onboarding — strong claim → conditional accept</option>
           <option value="vanity">Vanity — PRs merged + guardrail breach → reject</option>
+          <option value="experiment-backed">Experiment-backed — causation-proven uplift → accept</option>
+          <option value="guardrail-breach">Guardrail breach — strong value + error regression → hard-gate reject</option>
+          <option value="stale-data">Stale data — no post observations yet → defer</option>
+          <option value="negative-roi">Negative ROI — costs exceed claimed benefit → reject</option>
+          <option value="contract-drift">Contract drift — amended after release → verification reject</option>
         </select>
         <button id="run-demo" class="btn primary" type="button">Run assessment</button>
       </div>

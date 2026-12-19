@@ -1,0 +1,101 @@
+{
+  "id": "search-experiment-2026",
+  "objective": {
+    "id": "OBJ-23",
+    "statement": "Lift enterprise search relevance so trial users reach answers faster",
+    "owner": "VP Product",
+    "approved": true,
+    "strategic_priority": "Retention",
+    "outcome_intent": "Enterprise trial users find the right document on the first try"
+  },
+  "problem": {
+    "id": "CP-14",
+    "statement": "Enterprise trial users abandon search flows when top results are irrelevant",
+    "segment": "enterprise trial",
+    "severity": "high",
+    "frequency_per_month": 240,
+    "validated": true,
+    "sources": ["search query logs", "trial exit interviews"]
+  },
+  "initiative": {
+    "id": "INIT-118",
+    "deliverable": "Ranking model v3 with a relevance feedback loop",
+    "outcome_intent": "Raise first-result relevance for enterprise trial queries",
+    "work": [
+      {"id": "PR-601", "title": "Relevance training pipeline", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-602", "title": "Feedback capture widget", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-603", "title": "Holdout assignment service", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-604", "title": "Query rewriting fallback", "accepted": true, "released": true, "exposed": false, "used": false}
+    ],
+    "releases": [
+      {"version": "v4.2.0", "date": "2026-03-16", "rollout": "100%"}
+    ],
+    "exposure": {"exposed_share": 1.0, "first_exposed": "2026-03-17"},
+    "dependencies": ["search index", "feature store"],
+    "scope_added": [],
+    "time_to_value_days": 40,
+    "risk_class": "medium",
+    "verified_benefit": 68000
+  },
+  "contract": {
+    "version": 3,
+    "primary_metric": "search_success_pct",
+    "secondary_metrics": ["time_to_first_result_sec", "weekly_active_searchers"],
+    "baseline": 58.0,
+    "target": 66.0,
+    "window_days": 45,
+    "attribution_method": "experiment",
+    "guardrails": ["p95_search_latency_ms"],
+    "failure_criteria": "search success below 62% or any latency guardrail regression",
+    "owner": "Search PM",
+    "approved": true,
+    "amended_after_release": false
+  },
+  "metrics": [
+    {"name": "search_success_pct", "category": "customer_outcome", "direction": "up", "baseline": 58.0, "target": 66.0, "unit": "%", "source": "product_analytics", "owner": "Search PM", "freshness_days": 90},
+    {"name": "time_to_first_result_sec", "category": "customer_outcome", "direction": "down", "baseline": 4.5, "target": 3.0, "unit": "sec", "source": "product_analytics", "owner": "Search PM", "freshness_days": 90},
+    {"name": "weekly_active_searchers", "category": "business_outcome", "direction": "up", "baseline": 1200.0, "target": 1500.0, "unit": "users", "source": "product_analytics", "owner": "Search PM", "freshness_days": 90},
+    {"name": "p95_search_latency_ms", "category": "quality", "direction": "down", "baseline": 850.0, "target": 850.0, "unit": "ms", "source": "apm", "owner": "Eng Lead", "guardrail": true, "freshness_days": 90}
+  ],
+  "observations": [
+    {"metric": "search_success_pct", "value": 58.0, "period": "pre", "observed_at": "2026-02-10", "source": "product_analytics", "segment": "enterprise trial"},
+    {"metric": "search_success_pct", "value": 66.5, "period": "post", "observed_at": "2026-04-10", "source": "product_analytics", "segment": "enterprise trial"},
+    {"metric": "time_to_first_result_sec", "value": 4.5, "period": "pre", "observed_at": "2026-02-10", "source": "product_analytics", "segment": "enterprise trial"},
+    {"metric": "time_to_first_result_sec", "value": 3.4, "period": "post", "observed_at": "2026-04-10", "source": "product_analytics", "segment": "enterprise trial"},
+    {"metric": "weekly_active_searchers", "value": 1200.0, "period": "pre", "observed_at": "2026-02-10", "source": "product_analytics", "segment": "enterprise trial"},
+    {"metric": "weekly_active_searchers", "value": 1560.0, "period": "post", "observed_at": "2026-04-10", "source": "product_analytics", "segment": "enterprise trial"},
+    {"metric": "p95_search_latency_ms", "value": 850.0, "period": "pre", "observed_at": "2026-02-10", "source": "apm", "segment": "enterprise trial"},
+    {"metric": "p95_search_latency_ms", "value": 820.0, "period": "post", "observed_at": "2026-04-10", "source": "apm", "segment": "enterprise trial"}
+  ],
+  "evidence": [
+    {"id": "EV-21", "kind": "analytics", "source": "product_analytics search funnel 2026-02-01..2026-04-20", "captured_at": "2026-04-21", "quality": "high", "detail": "pre/post success rate, time-to-first-result, holdout split"},
+    {"id": "EV-22", "kind": "experiment", "source": "randomized holdout experiment exp-search-v3 2026-03-20..2026-04-05", "captured_at": "2026-04-06", "quality": "high", "detail": "+8.5pp vs holdout, p<0.01"},
+    {"id": "EV-23", "kind": "release", "source": "release log v4.2.0", "captured_at": "2026-03-16", "quality": "high"},
+    {"id": "EV-24", "kind": "finance", "source": "finance cost allocation Q1", "captured_at": "2026-04-15", "quality": "medium"}
+  ],
+  "costs": {
+    "engineering": 41000,
+    "agent_inference": 1500,
+    "cloud": 800,
+    "analytics": 300,
+    "maintenance": 1200
+  },
+  "context": {
+    "as_of": "2026-04-30",
+    "baseline_period_days": 30,
+    "confounders": [],
+    "experiments": [
+      {"metric": "search_success_pct", "valid": true, "evidence_id": "EV-22", "result": "+8.5pp vs holdout, p<0.01"}
+    ],
+    "instrumentation": ["search_query_events", "holdout_assignment"],
+    "assumptions": [],
+    "conflicting_objectives": [],
+    "open_questions": []
+  },
+  "weights": {},
+  "policies": {
+    "allow_conditional_acceptance": true,
+    "require_human_approval": false,
+    "require_human_above_value": 100000
+  }
+}

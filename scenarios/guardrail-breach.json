@@ -1,0 +1,93 @@
+{
+  "id": "oneclick-guardrail-2026",
+  "objective": {
+    "id": "OBJ-27",
+    "statement": "Lift checkout conversion for returning mobile buyers with one-click pay",
+    "owner": "VP Product",
+    "approved": true,
+    "strategic_priority": "Growth",
+    "outcome_intent": "Returning mobile buyers complete checkout in a single tap"
+  },
+  "problem": {
+    "id": "CP-16",
+    "statement": "Returning mobile buyers hit payment friction and abandon at checkout",
+    "segment": "returning mobile buyers",
+    "severity": "high",
+    "frequency_per_month": 610,
+    "validated": true,
+    "sources": ["checkout funnel analysis", "app store reviews"]
+  },
+  "initiative": {
+    "id": "INIT-127",
+    "deliverable": "One-click checkout for saved payment methods",
+    "outcome_intent": "Higher checkout conversion without raising payment errors",
+    "work": [
+      {"id": "PR-611", "title": "One-click pay sheet", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-612", "title": "Saved card tokenization", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-613", "title": "Fallback to full form", "accepted": true, "released": true, "exposed": true, "used": true}
+    ],
+    "releases": [
+      {"version": "v5.1.0", "date": "2026-04-06", "rollout": "100%"}
+    ],
+    "exposure": {"exposed_share": 1.0, "first_exposed": "2026-04-07"},
+    "dependencies": ["payments provider"],
+    "scope_added": [],
+    "time_to_value_days": 25,
+    "risk_class": "medium",
+    "verified_benefit": 55000
+  },
+  "contract": {
+    "version": 2,
+    "primary_metric": "one_click_conversion_pct",
+    "secondary_metrics": ["support_contacts_per_month"],
+    "baseline": 4.2,
+    "target": 5.0,
+    "window_days": 30,
+    "attribution_method": "before_after",
+    "guardrails": ["payment_error_rate_pct"],
+    "failure_criteria": "any payment error rate regression",
+    "owner": "Growth PM",
+    "approved": true,
+    "amended_after_release": false
+  },
+  "metrics": [
+    {"name": "one_click_conversion_pct", "category": "customer_outcome", "direction": "up", "baseline": 4.2, "target": 5.0, "unit": "%", "source": "product_analytics", "owner": "Growth PM", "freshness_days": 90},
+    {"name": "support_contacts_per_month", "category": "business_outcome", "direction": "down", "baseline": 500.0, "target": 420.0, "unit": "contacts", "source": "support_system", "owner": "Support Lead", "freshness_days": 90},
+    {"name": "payment_error_rate_pct", "category": "quality", "direction": "down", "baseline": 0.9, "target": 0.9, "unit": "%", "source": "apm", "owner": "Eng Lead", "guardrail": true, "freshness_days": 90}
+  ],
+  "observations": [
+    {"metric": "one_click_conversion_pct", "value": 4.2, "period": "pre", "observed_at": "2026-03-20", "source": "product_analytics", "segment": "returning mobile buyers"},
+    {"metric": "one_click_conversion_pct", "value": 5.1, "period": "post", "observed_at": "2026-04-20", "source": "product_analytics", "segment": "returning mobile buyers"},
+    {"metric": "support_contacts_per_month", "value": 500.0, "period": "pre", "observed_at": "2026-03-20", "source": "support_system", "segment": "returning mobile buyers"},
+    {"metric": "support_contacts_per_month", "value": 480.0, "period": "post", "observed_at": "2026-04-20", "source": "support_system", "segment": "returning mobile buyers"},
+    {"metric": "payment_error_rate_pct", "value": 0.9, "period": "pre", "observed_at": "2026-03-20", "source": "apm", "segment": "returning mobile buyers"},
+    {"metric": "payment_error_rate_pct", "value": 1.8, "period": "post", "observed_at": "2026-04-20", "source": "apm", "segment": "returning mobile buyers"}
+  ],
+  "evidence": [
+    {"id": "EV-31", "kind": "analytics", "source": "product_analytics checkout funnel 2026-03-01..2026-04-20", "captured_at": "2026-04-21", "quality": "medium"},
+    {"id": "EV-32", "kind": "release", "source": "release log v5.1.0", "captured_at": "2026-04-06", "quality": "high"},
+    {"id": "EV-33", "kind": "finance", "source": "finance cost allocation Q2", "captured_at": "2026-04-25", "quality": "medium"}
+  ],
+  "costs": {
+    "engineering": 35000,
+    "agent_inference": 1600,
+    "cloud": 900,
+    "maintenance": 1400
+  },
+  "context": {
+    "as_of": "2026-04-30",
+    "baseline_period_days": 30,
+    "confounders": [],
+    "experiments": [],
+    "instrumentation": ["checkout_events", "payment_provider_webhooks"],
+    "assumptions": [],
+    "conflicting_objectives": [],
+    "open_questions": []
+  },
+  "weights": {},
+  "policies": {
+    "allow_conditional_acceptance": true,
+    "require_human_approval": false,
+    "require_human_above_value": 100000
+  }
+}

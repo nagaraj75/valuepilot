@@ -306,5 +306,36 @@ class ValueMathTest(unittest.TestCase):
         self.assertIsNone(row["target_progress"])
 
 
+class BundledWorkflowOutcomesTest(unittest.TestCase):
+    """Each bundled fixture must load and reach the outcome its UI label promises."""
+
+    EXPECTED = {
+        "experiment-backed": ("realized", "accept"),
+        "guardrail-breach": ("realized", "reject"),
+        "stale-data": ("not_yet_measurable", "defer"),
+        "negative-roi": ("not_realized", "reject"),
+        "contract-drift": ("realized", "reject"),
+    }
+
+    def test_every_bundled_fixture_is_listed_and_loads(self) -> None:
+        from valuepilot import fixtures
+        for name in self.EXPECTED:
+            self.assertIn(name, fixtures())
+            self.assertIsNotNone(fixture(name))
+
+    def test_fixture_reaches_documented_outcome(self) -> None:
+        for name, (outcome, disposition) in self.EXPECTED.items():
+            with self.subTest(fixture=name):
+                assessment = Orchestrator().run(fixture(name))
+                self.assertEqual(assessment.outcome_state, outcome)
+                self.assertEqual(assessment.decision["disposition"], disposition)
+
+    def test_dropdown_lists_every_bundled_fixture(self) -> None:
+        from valuepilot import fixtures
+        from valuepilot.web import UI_HTML
+        for name in fixtures():
+            self.assertIn(f'<option value="{name}">', UI_HTML)
+
+
 if __name__ == "__main__":
     unittest.main()

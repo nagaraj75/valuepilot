@@ -1,0 +1,97 @@
+{
+  "id": "search-drift-2026",
+  "objective": {
+    "id": "OBJ-38",
+    "statement": "Lift self-serve search engagement with relevance tuning",
+    "owner": "VP Product",
+    "approved": true,
+    "strategic_priority": "Growth",
+    "outcome_intent": "Self-serve users locate needed documents without rephrasing queries"
+  },
+  "problem": {
+    "id": "CP-24",
+    "statement": "Self-serve users give up when search misses obvious documents",
+    "segment": "self-serve",
+    "severity": "medium",
+    "frequency_per_month": 320,
+    "validated": true,
+    "sources": ["search query logs", "usability sessions"]
+  },
+  "initiative": {
+    "id": "INIT-149",
+    "deliverable": "Relevance boost for recently-edited documents",
+    "outcome_intent": "Higher first-query find rate for self-serve users",
+    "work": [
+      {"id": "PR-641", "title": "Recency boost ranking signal", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-642", "title": "Edit-frequency indexing job", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-643", "title": "Query logging extension", "accepted": true, "released": true, "exposed": true, "used": true}
+    ],
+    "releases": [
+      {"version": "v3.8.0", "date": "2026-03-02", "rollout": "100%"}
+    ],
+    "exposure": {"exposed_share": 1.0, "first_exposed": "2026-03-03"},
+    "dependencies": ["search index"],
+    "scope_added": [],
+    "time_to_value_days": 15,
+    "risk_class": "medium",
+    "verified_benefit": 30000
+  },
+  "contract": {
+    "version": 4,
+    "primary_metric": "doc_find_rate_pct",
+    "secondary_metrics": ["search_abandon_rate_pct"],
+    "baseline": 41.0,
+    "target": 47.0,
+    "window_days": 30,
+    "attribution_method": "difference_in_differences",
+    "guardrails": ["search_p95_latency_ms"],
+    "failure_criteria": "find rate below 44% or latency regression",
+    "owner": "Search PM",
+    "approved": true,
+    "amended_after_release": true,
+    "amendment_note": "Target raised from 45 to 47 in contract v4 after weak March results; success criteria redefined post-release."
+  },
+  "metrics": [
+    {"name": "doc_find_rate_pct", "category": "customer_outcome", "direction": "up", "baseline": 41.0, "target": 47.0, "unit": "%", "source": "product_analytics", "owner": "Search PM", "freshness_days": 90},
+    {"name": "search_abandon_rate_pct", "category": "customer_outcome", "direction": "down", "baseline": 28.0, "target": 22.0, "unit": "%", "source": "product_analytics", "owner": "Search PM", "freshness_days": 90},
+    {"name": "search_p95_latency_ms", "category": "quality", "direction": "down", "baseline": 620.0, "target": 620.0, "unit": "ms", "source": "apm", "owner": "Eng Lead", "guardrail": true, "freshness_days": 90}
+  ],
+  "observations": [
+    {"metric": "doc_find_rate_pct", "value": 41.0, "period": "pre", "observed_at": "2026-02-09", "source": "product_analytics", "segment": "self-serve"},
+    {"metric": "doc_find_rate_pct", "value": 48.2, "period": "post", "observed_at": "2026-04-06", "source": "product_analytics", "segment": "self-serve"},
+    {"metric": "search_abandon_rate_pct", "value": 28.0, "period": "pre", "observed_at": "2026-02-09", "source": "product_analytics", "segment": "self-serve"},
+    {"metric": "search_abandon_rate_pct", "value": 24.5, "period": "post", "observed_at": "2026-04-06", "source": "product_analytics", "segment": "self-serve"},
+    {"metric": "search_p95_latency_ms", "value": 620.0, "period": "pre", "observed_at": "2026-02-09", "source": "apm", "segment": "self-serve"},
+    {"metric": "search_p95_latency_ms", "value": 610.0, "period": "post", "observed_at": "2026-04-06", "source": "apm", "segment": "self-serve"}
+  ],
+  "evidence": [
+    {"id": "EV-61", "kind": "analytics", "source": "product_analytics search funnel 2026-02-01..2026-04-20", "captured_at": "2026-04-21", "quality": "high"},
+    {"id": "EV-62", "kind": "experiment", "source": "holdout experiment exp-recency-v1 2026-03-09..2026-03-30", "captured_at": "2026-03-31", "quality": "high", "detail": "+7.2pp vs holdout"},
+    {"id": "EV-63", "kind": "release", "source": "release log v3.8.0", "captured_at": "2026-03-02", "quality": "high"},
+    {"id": "EV-64", "kind": "finance", "source": "finance cost allocation Q1", "captured_at": "2026-04-10", "quality": "medium"}
+  ],
+  "costs": {
+    "engineering": 22000,
+    "agent_inference": 900,
+    "cloud": 500,
+    "maintenance": 800
+  },
+  "context": {
+    "as_of": "2026-04-30",
+    "baseline_period_days": 30,
+    "confounders": [],
+    "experiments": [
+      {"metric": "doc_find_rate_pct", "valid": true, "evidence_id": "EV-62", "result": "+7.2pp vs holdout"}
+    ],
+    "instrumentation": ["search_events_v2"],
+    "assumptions": [],
+    "conflicting_objectives": [],
+    "open_questions": ["Should contract v4 be re-approved before any value claim?"]
+  },
+  "weights": {},
+  "policies": {
+    "allow_conditional_acceptance": true,
+    "require_human_approval": false,
+    "require_human_above_value": 100000
+  }
+}

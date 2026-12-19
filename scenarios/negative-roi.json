@@ -1,0 +1,97 @@
+{
+  "id": "invoice-roi-2026",
+  "objective": {
+    "id": "OBJ-35",
+    "statement": "Cut manual invoice handling hours with OCR auto-capture",
+    "owner": "Finance Director",
+    "approved": true,
+    "strategic_priority": "Efficiency",
+    "outcome_intent": "Finance team spends less time keying invoices manually"
+  },
+  "problem": {
+    "id": "CP-21",
+    "statement": "Finance staff manually key invoices received as email attachments",
+    "segment": "finance operations",
+    "severity": "high",
+    "frequency_per_month": 180,
+    "validated": true,
+    "sources": ["time studies", "AP team interviews"]
+  },
+  "initiative": {
+    "id": "INIT-141",
+    "deliverable": "Invoice OCR auto-capture with a review queue",
+    "outcome_intent": "Reduce manual keying hours per invoice batch",
+    "work": [
+      {"id": "PR-631", "title": "OCR ingestion service", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-632", "title": "Review queue UI", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-633", "title": "ERP connector", "accepted": true, "released": true, "exposed": true, "used": false},
+      {"id": "PR-634", "title": "Duplicate invoice detection", "accepted": true, "released": true, "exposed": false, "used": false}
+    ],
+    "releases": [
+      {"version": "v2.7.0", "date": "2026-03-09", "rollout": "75%"}
+    ],
+    "exposure": {"exposed_share": 0.75, "first_exposed": "2026-03-10"},
+    "dependencies": ["ERP vendor API", "email gateway"],
+    "scope_added": [],
+    "time_to_value_days": 35,
+    "risk_class": "medium",
+    "verified_benefit": 12000
+  },
+  "contract": {
+    "version": 2,
+    "primary_metric": "finance_keying_hours",
+    "secondary_metrics": ["invoice_backlog_age_days"],
+    "baseline": 300.0,
+    "target": 160.0,
+    "window_days": 45,
+    "attribution_method": "difference_in_differences",
+    "guardrails": ["invoice_accuracy_pct"],
+    "failure_criteria": "keying hours not reduced or accuracy below 96%",
+    "owner": "Finance Ops Lead",
+    "approved": true,
+    "amended_after_release": false
+  },
+  "metrics": [
+    {"name": "finance_keying_hours", "category": "business_outcome", "direction": "down", "baseline": 300.0, "target": 160.0, "unit": "hours", "source": "time_tracking", "owner": "Finance Ops Lead", "freshness_days": 90},
+    {"name": "invoice_backlog_age_days", "category": "business_outcome", "direction": "down", "baseline": 6.0, "target": 2.0, "unit": "days", "source": "erp_report", "owner": "Finance Ops Lead", "freshness_days": 90},
+    {"name": "invoice_accuracy_pct", "category": "quality", "direction": "up", "baseline": 96.0, "target": 98.5, "unit": "%", "source": "erp_report", "owner": "Finance Ops Lead", "guardrail": true, "freshness_days": 90}
+  ],
+  "observations": [
+    {"metric": "finance_keying_hours", "value": 300.0, "period": "pre", "observed_at": "2026-02-16", "source": "time_tracking", "segment": "finance operations"},
+    {"metric": "finance_keying_hours", "value": 340.0, "period": "post", "observed_at": "2026-04-14", "source": "time_tracking", "segment": "finance operations"},
+    {"metric": "invoice_backlog_age_days", "value": 6.0, "period": "pre", "observed_at": "2026-02-16", "source": "erp_report", "segment": "finance operations"},
+    {"metric": "invoice_backlog_age_days", "value": 7.5, "period": "post", "observed_at": "2026-04-14", "source": "erp_report", "segment": "finance operations"},
+    {"metric": "invoice_accuracy_pct", "value": 96.0, "period": "pre", "observed_at": "2026-02-16", "source": "erp_report", "segment": "finance operations"},
+    {"metric": "invoice_accuracy_pct", "value": 96.8, "period": "post", "observed_at": "2026-04-14", "source": "erp_report", "segment": "finance operations"}
+  ],
+  "evidence": [
+    {"id": "EV-51", "kind": "analytics", "source": "time_tracking monthly report 2026-02..2026-04", "captured_at": "2026-04-15", "quality": "medium"},
+    {"id": "EV-52", "kind": "experiment", "source": "pilot A/B on OCR queue 2026-03-16..2026-04-07", "captured_at": "2026-04-08", "quality": "high", "detail": "no measurable improvement vs control"},
+    {"id": "EV-53", "kind": "finance", "source": "finance cost allocation Q1-Q2", "captured_at": "2026-04-20", "quality": "high"},
+    {"id": "EV-54", "kind": "release", "source": "release log v2.7.0", "captured_at": "2026-03-09", "quality": "high"}
+  ],
+  "costs": {
+    "engineering": 38000,
+    "agent_inference": 4200,
+    "cloud": 1500,
+    "maintenance": 1800
+  },
+  "context": {
+    "as_of": "2026-04-30",
+    "baseline_period_days": 30,
+    "confounders": [],
+    "experiments": [
+      {"metric": "finance_keying_hours", "valid": true, "evidence_id": "EV-52", "result": "no measurable improvement vs control"}
+    ],
+    "instrumentation": ["invoice_processing_events"],
+    "assumptions": [],
+    "conflicting_objectives": [],
+    "open_questions": ["Did the ERP connector outage in April inflate keying hours?"]
+  },
+  "weights": {},
+  "policies": {
+    "allow_conditional_acceptance": true,
+    "require_human_approval": false,
+    "require_human_above_value": 100000
+  }
+}

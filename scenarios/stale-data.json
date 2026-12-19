@@ -1,0 +1,91 @@
+{
+  "id": "deflection-stale-2026",
+  "objective": {
+    "id": "OBJ-31",
+    "statement": "Deflect tier-1 support contacts with an assisted-answer bot",
+    "owner": "VP Support",
+    "approved": true,
+    "strategic_priority": "Efficiency",
+    "outcome_intent": "Fewer human-handled tier-1 contacts without quality loss"
+  },
+  "problem": {
+    "id": "CP-18",
+    "statement": "Tier-1 contacts repeat because help answers are slow to find",
+    "segment": "all",
+    "severity": "high",
+    "frequency_per_month": 1400,
+    "validated": true,
+    "sources": ["support ticket taxonomy", "CSAT survey"]
+  },
+  "initiative": {
+    "id": "INIT-133",
+    "deliverable": "Deflection bot for password, reset and order-status intents",
+    "outcome_intent": "Resolve tier-1 intents without human handoff",
+    "work": [
+      {"id": "PR-621", "title": "Intent classifier", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-622", "title": "Answer retrieval from help center", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-623", "title": "Human handoff path", "accepted": true, "released": true, "exposed": true, "used": true}
+    ],
+    "releases": [
+      {"version": "v1.9.0", "date": "2026-05-04", "rollout": "50%"}
+    ],
+    "exposure": {"exposed_share": 0.5, "first_exposed": "2026-05-05"},
+    "dependencies": ["help center content", "identity service"],
+    "scope_added": [],
+    "time_to_value_days": 20,
+    "risk_class": "medium"
+  },
+  "contract": {
+    "version": 1,
+    "primary_metric": "deflection_rate_pct",
+    "secondary_metrics": ["containment_csat"],
+    "baseline": 22.0,
+    "target": 35.0,
+    "window_days": 45,
+    "attribution_method": "difference_in_differences",
+    "guardrails": ["escalation_rate_pct"],
+    "failure_criteria": "deflection below 25% or any escalation regression",
+    "owner": "Support Ops Lead",
+    "approved": true,
+    "amended_after_release": false
+  },
+  "metrics": [
+    {"name": "deflection_rate_pct", "category": "customer_outcome", "direction": "up", "baseline": 22.0, "target": 35.0, "unit": "%", "source": "support_system", "owner": "Support Ops Lead", "freshness_days": 30},
+    {"name": "containment_csat", "category": "customer_outcome", "direction": "up", "baseline": 3.8, "target": 4.3, "unit": "score", "source": "csat_survey", "owner": "Support Ops Lead", "freshness_days": 30},
+    {"name": "escalation_rate_pct", "category": "quality", "direction": "down", "baseline": 12.0, "target": 12.0, "unit": "%", "source": "support_system", "owner": "Support Lead", "guardrail": true, "freshness_days": 30}
+  ],
+  "observations": [
+    {"metric": "deflection_rate_pct", "value": 22.0, "period": "pre", "observed_at": "2026-04-20", "source": "support_system"},
+    {"metric": "containment_csat", "value": 3.8, "period": "pre", "observed_at": "2026-04-20", "source": "csat_survey"},
+    {"metric": "escalation_rate_pct", "value": 12.0, "period": "pre", "observed_at": "2026-04-20", "source": "support_system"}
+  ],
+  "evidence": [
+    {"id": "EV-40", "kind": "analytics", "source": "support_system baseline pull 2026-04-20", "captured_at": "2026-04-21", "quality": "medium", "detail": "pre-release baseline only; post window still open"},
+    {"id": "EV-41", "kind": "experiment", "source": "holdout design doc approved for exp-deflection-v1", "captured_at": "2026-05-02", "quality": "high", "detail": "design approved; results pending window close"},
+    {"id": "EV-42", "kind": "release", "source": "release log v1.9.0", "captured_at": "2026-05-04", "quality": "high"}
+  ],
+  "costs": {
+    "engineering": 28000,
+    "agent_inference": 2200,
+    "cloud": 600,
+    "maintenance": 900
+  },
+  "context": {
+    "as_of": "2026-06-15",
+    "baseline_period_days": 30,
+    "confounders": [],
+    "experiments": [
+      {"metric": "deflection_rate_pct", "valid": true, "evidence_id": "EV-41", "result": "holdout design approved; results pending window close"}
+    ],
+    "instrumentation": ["bot_session_events"],
+    "assumptions": [],
+    "conflicting_objectives": [],
+    "open_questions": ["When does the 45-day measurement window close?"]
+  },
+  "weights": {},
+  "policies": {
+    "allow_conditional_acceptance": true,
+    "require_human_approval": false,
+    "require_human_above_value": 100000
+  }
+}

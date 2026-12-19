@@ -25,7 +25,7 @@ from . import auth, scenario as scenario_io
 from .extensions import capabilities
 from .orchestrator import Orchestrator
 from .report import to_dict, to_markdown
-from .store import NullStore, StoreError, build_record, get_store, store_info
+from .store import NullStore, StoreError, _load_dotenv, build_record, get_store, store_info
 
 UI_HTML = Path(__file__).with_name("ui.html").read_text(encoding="utf-8")
 STATIC_DIR = Path(__file__).with_name("static")
@@ -543,6 +543,9 @@ def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
     """Launch a threaded local WSGI server using only the standard library."""
     import socketserver
     from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
+
+    # Auth gates run before any store access, so .env must be loaded at startup.
+    _load_dotenv()
 
     class Server(socketserver.ThreadingMixIn, WSGIServer):
         daemon_threads = True
