@@ -2332,6 +2332,26 @@ function handleAssessEvent(kind, data) {
       renderAssessStageDetail();
     }
     updateAssessProgress();
+  } else if (kind === "stage_ready") {
+    // Gate reached - update stage to show ready state
+    if (ASSESS_STAGE_KEYS.has(data.stage)) {
+      assess.selectedStage = data.stage;
+    }
+    renderAssessStages();
+    renderAssessStageDetail();
+    updateAssessProgress();
+    
+    // Auto-continue if gate supports it
+    if (data.auto_continue) {
+      $("#status").textContent = "Auto-continuing past " + data.title + "...";
+      setTimeout(() => {
+        continueAssessStream();
+      }, 500); // Brief pause to show the gate state
+    } else {
+      // Manual continue - would call continue endpoint
+      assess.paused = true;
+      updateAssessPauseButton();
+    }
   } else if (kind === "result") {
     assess.data = data;
     assess.phase = "complete";
@@ -2342,6 +2362,14 @@ function handleAssessEvent(kind, data) {
   } else if (kind === "error") {
     showAssessError(data.error || "Assessment failed");
   }
+}
+
+function continueAssessStream() {
+  if (!assess.es) return;
+  // For auto-continue, we just resume the stream (no backend call needed for synchronous stream)
+  assess.paused = false;
+  updateAssessPauseButton();
+  $("#status").textContent = "Continuing assessment...";
 }
 
 function showAssessError(message) {

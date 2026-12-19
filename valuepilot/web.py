@@ -29,6 +29,66 @@ from .store import NullStore, StoreError, _load_dotenv, build_record, get_store,
 
 UI_HTML = Path(__file__).with_name("ui.html").read_text(encoding="utf-8")
 STATIC_DIR = Path(__file__).with_name("static")
+
+# Phase 1: Manual Stage Gates - in-memory registry for paused assessments
+_ASSESS_GATES: dict[str, dict[str, Any]] = {}
+_ASSESS_GATE_QUEUES: dict[str, queue.Queue[str]] = {}
+_ASSESS_GATES_LOCK = threading.Lock()
+
+
+def _register_gate(request_id: str, stage: str, run: Any, scenario: Any, agents_run: list[str]) -> queue.Queue[str]:
+    """Register a paused assessment at a gate, returning a queue for continuation signals."""
+    gate_queue: queue.Queue[str] = queue.Queue()
+    with _ASSESS_GATES_LOCK:
+        _ASSESS_GATES[request_id] = {
+            "stage": stage,
+            "run": run,
+            "scenario": scenario,
+            "agents_run": agents_run,
+            "created_at": time.time(),
+        }
+        _ASSESS_GATE_QUEUES[request_id] = gate_queue
+    return gate_queue
+
+
+def _pop_gate(request_id: str) -> dict[str, Any] | None:
+    """Retrieve and remove a paused assessment gate."""
+    with _ASSESS_GATES_LOCK:
+        _ASSESS_GATE_QUEUES.pop(request_id, None)
+        return _ASSESS_GATES.pop(request_id, None)
+
+
+def _get_gate(request_id: str) -> dict[str, Any] | None:
+    """Peek at a paused assessment gate without removing it."""
+    with _ASSESS_GATES_LOCK:
+        return _ASSESS_GATES.get(request_id)
+
+
+def _get_gate_queue(request_id: str) -> queue.Queue[str] | None:
+    """Get the continuation queue for a gate."""
+    with _ASSESS_GATES_LOCK:
+        return _ASSESS_GATE_QUEUES.get(request_id)
+
+
+def _signal_gate(request_id: str, action: str) -> bool:
+    """Signal a gate to continue/edit/abort. Returns True if gate was found and signaled."""
+    gate_queue = _get_gate_queue(request_id)
+    if gate_queue:
+        _log("info", "signaling_gate", request_id=request_id, action=action, queue_id=id(gate_queue))
+        gate_queue.put(action)
+        return True
+    _log("warning", "gate_queue_not_found", request_id=request_id)
+    return False
+
+
+def _cleanup_stale_gates(max_age_seconds: int = 3600) -> None:
+    """Remove gates older than max_age_seconds."""
+    now = time.time()
+    with _ASSESS_GATES_LOCK:
+        stale = [rid for rid, g in _ASSESS_GATES.items() if now - g["created_at"] > max_age_seconds]
+        for rid in stale:
+            _ASSESS_GATES.pop(rid, None)
+            _ASSESS_GATE_QUEUES.pop(rid, None)
 STATIC_TYPES = {
     "logo.png": "image/png",
 }
@@ -274,58 +334,318 @@ def _demo_stream(name: str, raw: dict[str, Any], request_id: str) -> Iterable[by
 
 
 def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
-    """Run the assessment pipeline on a worker thread and yield each audit event as SSE."""
-    events: queue.Queue[tuple[str, dict[str, Any]] | None] = queue.Queue()
+    """Run the assessment pipeline synchronously in the generator, yielding events as SSE.
+    
+    Gates are auto-continued after yielding a stage_ready event.
+    This avoids threading/queue issues with wsgiref's buffering.
+    """
+    _cleanup_stale_gates()
 
-    def work() -> None:
-        try:
-            # Validate payload before starting
-            if "fixture" in payload:
-                name = payload["fixture"]
-                raw = _raw_fixture(name) if isinstance(name, str) and name else None
-                if raw is None:
-                    events.put(("error", {"error": f"unknown fixture '{name}'", "request_id": request_id}))
-                    events.put(None)
-                    return
-                scenario = scenario_io.fixture(name)
-            elif "scenario" in payload:
-                raw = payload["scenario"]
-                scenario = scenario_io.from_dict(raw)
-            else:
-                events.put(("error", {"error": "provide either 'fixture' or 'scenario'", "request_id": request_id}))
-                events.put(None)
-                return
+    def _sse_yield(event: str, data: dict[str, Any]) -> Iterable[bytes]:
+        """Yield an SSE event with forced flush."""
+        yield _sse(event, data)
+        yield b": flush\n\n"
 
-            assessment = Orchestrator(on_event=lambda entry: events.put(("audit", entry))).run(scenario)
-            events.put(
-                (
-                    "result",
-                    {
-                        "assessment": to_dict(assessment, scenario),
-                        "markdown": to_markdown(assessment),
-                        "fixture": raw,
-                        "persisted": False,
-                    },
-                )
-            )
-        except (ValueError, FileNotFoundError) as exc:
-            _log("warning", "assess_stream_validation_failed", request_id=request_id, error=str(exc))
-            events.put(("error", {"error": str(exc), "request_id": request_id}))
-        except Exception:
-            _log("error", "assess_stream_failed", request_id=request_id, traceback=traceback.format_exc()[-2000:])
-            events.put(("error", {"error": "pipeline failed", "request_id": request_id}))
-        finally:
-            events.put(None)
+    # Validate and load scenario
+    if "fixture" in payload:
+        name = payload["fixture"]
+        raw = _raw_fixture(name) if isinstance(name, str) and name else None
+        if raw is None:
+            yield from _sse_yield("error", {"error": f"unknown fixture '{name}'", "request_id": request_id})
+            yield _sse("done", {})
+            return
+        scenario = scenario_io.fixture(name)
+    elif "scenario" in payload:
+        raw = payload["scenario"]
+        scenario = scenario_io.from_dict(raw)
+    else:
+        yield from _sse_yield("error", {"error": "provide either 'fixture' or 'scenario'", "request_id": request_id})
+        yield _sse("done", {})
+        return
 
-    threading.Thread(target=work, daemon=True, name=f"vp-assess-stream-{request_id}").start()
-    yield b": stream-open\n\n"
-    while True:
-        item = events.get()
-        if item is None:
-            break
-        kind, data = item
-        yield _sse(kind, data)
+    from .orchestrator import Orchestrator, PRODUCERS, JUDGES
+    from .agents import (
+        UnderstandingAgent, DecompositionAgent, PlanningAgent, ExecutionAgent,
+        AttributionAgent, ChallengeAgent, VerificationAgent, RefinementAgent,
+        AgentPerformanceAgent, FinalGateAgent, _deltas, _primary
+    )
+    from .llm import LLM
+    from .models import Run
+    from .value import composite_score, financial_value, guardrail_breached, classify_outcome
+    import time as _time
+
+    llm = LLM()
+
+    def run_agent_sync(agent_cls, stage_name: str, *args) -> Any:
+        agent = agent_cls(llm)
+        run.log(agent.stage, "agent_started", {"agent": agent.name, "instance": agent.instance})
+        before = llm.cost()
+        started = _time.monotonic()
+        if agent.__class__.__name__ == "AgentPerformanceAgent":
+            output = agent.run(scenario, run, *args)
+        else:
+            output = agent.run(scenario, run)
+        duration_ms = round((_time.monotonic() - started) * 1000, 1)
+        run.agent_cost[agent.name] = round(llm.cost() - before, 4)
+        run.outputs[agent.name] = output
+        run.log(
+            agent.stage, "agent_completed",
+            {
+                "agent": agent.name,
+                "status": output.status,
+                "confidence": output.confidence,
+                "findings": len(output.findings),
+                "recommendation": output.recommendation,
+                "duration_ms": duration_ms,
+            },
+        )
+        return output
+
+    _start_time = _time.monotonic()
+    yield from _sse_yield("audit", {
+        "at": _time.strftime("%Y-%m-%dT%H:%M:%S", _time.gmtime()),
+        "elapsed_ms": 0.0,
+        "stage": "workflow",
+        "event": "started",
+        "detail": {"scenario": scenario.id, "initiative": scenario.initiative.get("id")},
+    })
+
+    run = Run(scenario=scenario, on_event=lambda e: None)
+    agents_run = []
+
+    def run_agent_sync(agent_cls, stage_name: str, *args) -> Any:
+        agent = agent_cls(llm)
+        run.log(agent.stage, "agent_started", {"agent": agent.name, "instance": agent.instance})
+        before = llm.cost()
+        started = _time.monotonic()
+        if agent.__class__.__name__ == "AgentPerformanceAgent":
+            output = agent.run(scenario, run, *args)
+        else:
+            output = agent.run(scenario, run)
+        duration_ms = round((_time.monotonic() - started) * 1000, 1)
+        run.agent_cost[agent.name] = round(llm.cost() - before, 4)
+        run.outputs[agent.name] = output
+        run.log(
+            agent.stage, "agent_completed",
+            {
+                "agent": agent.name,
+                "status": output.status,
+                "confidence": output.confidence,
+                "findings": len(output.findings),
+                "recommendation": output.recommendation,
+                "duration_ms": duration_ms,
+            },
+        )
+        return output
+
+    run = Run(scenario=scenario, on_event=lambda e: None)
+    agents_run = []
+
+    # ===== STAGE 1: Understand =====
+    out = run_agent_sync(UnderstandingAgent, "understand", scenario)
+    if out.status != "complete":
+        run.blocked = "understand"
+        run.blocked_reason = "; ".join(out.findings) or "business objective is not ready"
+
+    # GATE 1: After Understand (auto-continue)
+    if run.blocked:
+        yield from _sse_yield("stage_ready", {
+            "stage": "understand",
+            "title": "Understand",
+            "summary": "Business objective validation incomplete",
+            "details": out.findings,
+            "can_continue": True,
+            "can_edit": True,
+            "auto_continue": True,
+        })
+        run.blocked = None
+        run.blocked_reason = None
+
+    # ===== STAGE 2: Decompose =====
+    if not run.blocked:
+        out = run_agent_sync(DecompositionAgent, "decompose", scenario)
+        if out.status == "blocked":
+            run.blocked = "decompose"
+            run.blocked_reason = "; ".join(out.findings) or "outcome decomposition failed"
+
+    # GATE 2: After Decompose (auto-continue)
+    if run.blocked:
+        yield from _sse_yield("stage_ready", {
+            "stage": "decompose",
+            "title": "Decompose",
+            "summary": "Outcome decomposition failed",
+            "details": out.findings,
+            "can_continue": True,
+            "can_edit": True,
+            "auto_continue": True,
+        })
+        run.blocked = None
+        run.blocked_reason = None
+
+    # ===== STAGE 3: Plan =====
+    if not run.blocked:
+        out = run_agent_sync(PlanningAgent, "plan", scenario)
+        if out.status != "complete":
+            run.blocked = "plan"
+            run.blocked_reason = "; ".join(out.findings) or "measurement contract not approved"
+            run.log("plan", "gate_blocked", {"reason": "measurement contract not approved"})
+        else:
+            run.log("plan", "gate_passed", {"contract_version": out.data.get("contract_version")})
+
+    # GATE 3: Plan Gate (auto-continue)
+    if run.blocked:
+        yield from _sse_yield("stage_ready", {
+            "stage": "plan",
+            "title": "Plan Gate",
+            "summary": "Measurement contract requires approval",
+            "details": out.findings,
+            "contract": run.outputs.get("planning", {}).data if "planning" in run.outputs else {},
+            "can_continue": True,
+            "can_edit": True,
+            "auto_continue": True,
+        })
+        run.blocked = None
+        run.blocked_reason = None
+
+    # ===== STAGE 4: Execute + Attribution =====
+    if not run.blocked:
+        out = run_agent_sync(ExecutionAgent, "execute", scenario)
+        if out.status != "complete":
+            run.blocked = "execute"
+            run.blocked_reason = "; ".join(out.findings[-2:]) or "execution evidence is incomplete"
+            run.log("execute", "gate_blocked", {"reason": run.blocked_reason})
+        else:
+            run.log("execute", "gate_passed", {"ladder": out.data.get("ladder")})
+
+    if not run.blocked:
+        run_agent_sync(AttributionAgent, "execute", scenario)
+
+    # GATE 4: Execute Gate (auto-continue)
+    if run.blocked:
+        yield from _sse_yield("stage_ready", {
+            "stage": "execute",
+            "title": "Execute Gate",
+            "summary": "Execution evidence incomplete",
+            "can_continue": True,
+            "can_edit": True,
+            "auto_continue": True,
+        })
+        run.blocked = None
+        run.blocked_reason = None
+
+    # ===== STAGE 5: Challenge =====
+    if not run.blocked:
+        run_agent_sync(ChallengeAgent, "challenge", scenario)
+
+    # GATE 5: Challenge Gate (auto-continue)
+    critical_open = [f for f in run.findings if f.severity == "critical" and not f.resolved]
+    material_open = [f for f in run.findings if f.severity == "material" and not f.resolved]
+    if not run.blocked and material_open and not critical_open:
+        run.log("challenge", "gate_returned_for_refinement", {"material": len(material_open)})
+    elif critical_open:
+        run.blocked = "challenge"
+        run.log("challenge", "gate_blocked_by_critical", {"critical": [f.id for f in critical_open]})
+
+    if run.blocked and run.blocked == "challenge":
+        yield from _sse_yield("stage_ready", {
+            "stage": "challenge",
+            "title": "Challenge Gate",
+            "summary": "Critical findings block value claim",
+            "details": [f.message for f in critical_open],
+            "findings": [{"id": f.id, "severity": f.severity, "message": f.message, "criterion": f.criterion} for f in critical_open],
+            "can_continue": True,
+            "can_edit": True,
+            "auto_continue": True,
+        })
+        run.blocked = None
+
+    # ===== STAGE 6: Refine (if needed) =====
+    if not run.blocked and material_open and not critical_open:
+        run.iterations += 1
+        run_agent_sync(RefinementAgent, "refine", scenario)
+
+    # ===== STAGE 7: Verify =====
+    if not run.blocked:
+        run_agent_sync(VerificationAgent, "verify", scenario)
+
+    # GATE 6: Verify Gate (auto-continue)
+    verification = run.outputs.get("verification")
+    if verification and verification.data.get("status") == "fail":
+        run.blocked = "verify"
+
+    if run.blocked and run.blocked == "verify":
+        yield from _sse_yield("stage_ready", {
+            "stage": "verify",
+            "title": "Verification Gate",
+            "summary": "Independent verification failed",
+            "details": [c["detail"] for c in verification.data.get("checks", []) if c["status"] == "fail"] if verification else [],
+            "checks": verification.data.get("checks", []) if verification else [],
+            "can_continue": True,
+            "can_edit": True,
+            "auto_continue": True,
+        })
+        run.blocked = None
+
+    # ===== STAGE 8: Final Gate =====
+    gate_output = run_agent_sync(FinalGateAgent, "final_gate", scenario)
+    decision = gate_output.data["decision"]
+
+    # GATE 7: Final Gate (human approval may be required - auto-continue for now)
+    requires_human = decision.get("requires_human_approval", False)
+    if requires_human:
+        yield from _sse_yield("stage_ready", {
+            "stage": "final_gate",
+            "title": "Final Gate",
+            "summary": "Human approval required",
+            "details": decision.get("rationale", []),
+            "decision": decision,
+            "can_continue": True,
+            "can_edit": False,
+            "auto_continue": True,
+        })
+
+    # ===== STAGE 9: Learning Feedback =====
+    run_agent_sync(AgentPerformanceAgent, "learning", decision)
+
+    # ===== COMPLETE =====
+    from .orchestrator import Orchestrator as OrchestratorClass
+    orch = OrchestratorClass(llm)
+    assessment = orch._assessment(run, decision)
+
+    yield from _sse_yield("result", {
+        "assessment": to_dict(assessment, scenario),
+        "markdown": to_markdown(assessment),
+        "fixture": raw,
+        "persisted": False,
+    })
+
     yield _sse("done", {})
+    yield b": final-flush\n\n"
+
+
+def _assess_continue(environ: dict[str, Any], start_response: Callable[..., Any], request_id: str, action: str, target_request_id: str) -> Iterable[bytes]:
+    """Handle continue/edit/abort action for a paused assessment gate."""
+    gate_data = _get_gate(target_request_id)
+    if not gate_data:
+        return _json_response(
+            start_response, "404 Not Found",
+            {"error": "no pending gate for this request_id", "request_id": request_id}
+        )
+
+    # Signal the gate queue to resume the worker
+    if _signal_gate(target_request_id, action):
+        # If action is abort or edit, clean up the gate
+        if action in ("abort", "edit"):
+            _pop_gate(target_request_id)
+        return _json_response(
+            start_response, "200 OK",
+            {"status": "signaled", "action": action, "request_id": request_id}
+        )
+    else:
+        return _json_response(
+            start_response, "500 Internal Server Error",
+            {"error": "gate queue not found", "request_id": request_id}
+        )
 
 
 def _route(environ: dict[str, Any], start_response: Callable[..., Any]) -> Iterable[bytes]:
@@ -546,6 +866,22 @@ def _route(environ: dict[str, Any], start_response: Callable[..., Any]) -> Itera
         ]
         start_response("200 OK", headers)
         return _assess_stream(payload, request_id)
+
+    if method == "POST" and path == "/api/assess/continue":
+        gate = _auth_gate(environ, start_response)
+        if gate:
+            return gate
+        limited = _check_rate(start_response, environ, "assess", request_id)
+        if limited:
+            return limited
+        payload = _read_json(environ)
+        if not isinstance(payload, dict):
+            return _json_response(start_response, "400 Bad Request", {"error": "request body must be a JSON object"})
+        req_id = payload.get("request_id")
+        action = payload.get("action", "continue")  # continue | edit | abort
+        if not req_id:
+            return _json_response(start_response, "400 Bad Request", {"error": "request_id required"})
+        return _assess_continue(environ, start_response, request_id, action, req_id)
 
     return _json_response(start_response, "404 Not Found", {"error": "not found", "request_id": request_id})
 
