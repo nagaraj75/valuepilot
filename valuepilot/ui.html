@@ -899,6 +899,101 @@
   @media (max-width: 560px) {
     .factory-lane { grid-template-columns: 1fr; }
   }
+
+  /* ===== Platform / Agent Dashboard (Agent Performance Dashboard style) ===== */
+  .dash-toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between;
+    padding: 11px 15px; margin-bottom: 14px;
+    background: #0b1220; border: 1px solid #243654; border-radius: 13px;
+  }
+  .dash-toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .dash-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .dash-live-tag {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 750;
+    padding: 2px 9px; border-radius: 999px; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok);
+  }
+  .dash-charts-2 {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px;
+  }
+  .dash-grid-4 {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
+  }
+  .dash-card {
+    background: linear-gradient(170deg, #0f192d 0%, #0a1222 100%);
+    border: 1px solid #243654; border-radius: 13px; padding: 14px 15px; min-width: 0;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .dash-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dash-card-head h4 { margin: 0; font-size: 13px; font-weight: 750; color: var(--ink); }
+  .dash-card-head span { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .dash-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); }
+  .dash-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 5px; font-style: normal; vertical-align: middle; }
+  .dash-donut-row { display: flex; align-items: center; gap: 12px; }
+  .dash-donut-svg { width: 92px; height: 92px; flex: none; }
+  .dash-stat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; flex: 1; min-width: 0; font-size: 11.5px; }
+  .dash-stat-list li { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #cbd5e1; }
+  .dash-stat-list .d-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; margin-right: 5px; }
+  .dash-bar-list { display: grid; gap: 7px; }
+  .dash-bar-item { display: grid; grid-template-columns: 74px 1fr 28px; gap: 7px; align-items: center; font-size: 11.5px; color: #cbd5e1; }
+  .dash-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dash-bar-track { height: 8px; border-radius: 999px; background: #1e2d47; overflow: hidden; }
+  .dash-bar-fill { display: block; height: 100%; border-radius: inherit; background: #3b82f6; }
+  .dash-bar-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+  .dash-leader { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .dash-leader li {
+    display: grid; grid-template-columns: 20px 1fr auto auto; gap: 7px; align-items: center;
+    font-size: 11.5px; color: var(--ink); padding: 3px 0;
+  }
+  .dash-leader .dl-ico { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: #172554; font-size: 11px; }
+  .dash-leader .dl-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+  .dash-leader .dl-sc { color: var(--ok); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 11px; }
+
+  /* ===== Hub-and-Spoke Factory Diagram (Agent Ecosystem.jpeg style) ===== */
+  .hub-canvas {
+    border: 1px solid #2b4570; border-radius: 14px; padding: 10px;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(37, 99, 235, .14) 0%, transparent 62%),
+      radial-gradient(circle at 1px 1px, rgba(148, 163, 184, .1) 1px, transparent 0) 0 0 / 26px 26px,
+      #070f1f;
+  }
+  #hub-svg { display: block; width: 100%; height: auto; }
+  .hub-node { cursor: pointer; }
+  .hub-node-box {
+    fill: #0d1d38; stroke: #3b6ea5; stroke-width: 1.8;
+    transition: stroke .2s ease, fill .2s ease, filter .2s ease;
+  }
+  .hub-node:hover .hub-node-box { stroke: #60a5fa; fill: #13294d; }
+  .hub-node[data-state="active"] .hub-node-box { stroke: #60a5fa; stroke-width: 2.6; fill: #173566; }
+  .hub-node[data-state="ok"] .hub-node-box { stroke: #10b981; }
+  .hub-node[data-state="warn"] .hub-node-box { stroke: #f59e0b; }
+  .hub-node[data-state="bad"] .hub-node-box { stroke: #ef4444; fill: #2c1015; }
+  .hub-center-box { fill: #0d254f; stroke: #60a5fa; stroke-width: 2.6; }
+  .hub-center-box.running { stroke: #34d399; }
+  .hub-edge { stroke: #2b4a78; stroke-width: 2; fill: none; }
+  .hub-edge.active { stroke: #60a5fa; stroke-width: 3; stroke-dasharray: 8 6; animation: hubFlow .75s linear infinite; }
+  .hub-edge.ok { stroke: #10b981; stroke-width: 2.2; }
+  .hub-edge.warn { stroke: #f59e0b; stroke-width: 2.2; }
+  .hub-edge.bad { stroke: #ef4444; stroke-width: 2.2; }
+  .hub-peer { stroke: #264168; stroke-width: 1.5; stroke-dasharray: 4 5; fill: none; }
+  @keyframes hubFlow { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+  .hub-grade-bg { fill: #0f172a; stroke: #3b4b63; stroke-width: 1; }
+  .hub-grade-bg.g-a { fill: #052e16; stroke: #059669; }
+  .hub-grade-bg.g-b { fill: #172554; stroke: #3b82f6; }
+  .hub-grade-bg.g-c { fill: #3b1d04; stroke: #d97706; }
+  .hub-grade-bg.g-f { fill: #450a0a; stroke: #dc2626; }
+  .hub-grade-tx { fill: #f1f5f9; font: 700 9.5px ui-sans-serif, system-ui, sans-serif; }
+  .hub-grade-tx.g-a { fill: #34d399; }
+  .hub-grade-tx.g-b { fill: #dbeafe; }
+  .hub-grade-tx.g-c { fill: #fbbf24; }
+  .hub-grade-tx.g-f { fill: #f87171; }
+
+  @media (max-width: 1120px) {
+    .dash-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-charts-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .dash-grid-4 { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -954,6 +1049,22 @@
     </header>
     <main class="shell-content">
   <section id="tab-demo" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-demo" style="margin-top:0">
+    <section class="dash-toolbar" aria-label="Agent Operations controls">
+      <div class="dash-toolbar-left">
+        <h1 class="dash-title">Agent Operations <span class="dash-live-tag"><span class="live-dot live" aria-hidden="true"></span>Live</span></h1>
+        <div class="seg" role="group" aria-label="Choose a demo scenario">
+          <button class="segbtn" type="button" data-demo-fixture="onboarding" aria-pressed="true">Onboarding<span>→ conditional accept</span></button>
+          <button class="segbtn" type="button" data-demo-fixture="vanity" aria-pressed="false">Vanity metrics<span>→ hard-gate reject</span></button>
+          <button class="segbtn" type="button" data-demo-fixture="tech-debt-payoff" aria-pressed="false">Tech-debt payoff<span>→ clean accept</span></button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="demo-play" class="btn small primary" type="button" disabled>Replay recorded events</button>
+        <button id="demo-skip" class="btn small" type="button" hidden>Skip to result</button>
+        <button id="demo-reset" class="btn small" type="button" disabled>Reset view</button>
+      </div>
+    </section>
+
     <section class="kpi-strip" id="kpi-strip" aria-label="Agent operations summary KPIs">
       <div class="kpi-spark">
         <div class="kpi-spark-head"><span class="kpi-spark-k">Agents Engaged</span><span class="kpi-spark-ico" aria-hidden="true">🤖</span></div>
@@ -981,32 +1092,53 @@
       </div>
     </section>
 
-    <section class="panel demo-hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Live deterministic pipeline</p>
-        <h1>From “we shipped it” to “here is the proven value.”</h1>
-        <p class="hero-sub">Every number and event below comes from the real 8-stage, 10-agent engine. The pipeline streams its audit trail live as it runs, and nothing on this page is saved to the portfolio.</p>
-        <div class="seg" role="group" aria-label="Choose a demo scenario">
-          <button class="segbtn" type="button" data-demo-fixture="onboarding" aria-pressed="true">Onboarding<span>→ conditional accept</span></button>
-          <button class="segbtn" type="button" data-demo-fixture="vanity" aria-pressed="false">Vanity metrics<span>→ hard-gate reject</span></button>
-          <button class="segbtn" type="button" data-demo-fixture="tech-debt-payoff" aria-pressed="false">Tech-debt payoff<span>→ clean accept</span></button>
+    <section class="dash-charts-2" aria-label="Agent operations trends">
+      <div class="dash-card">
+        <div class="dash-card-head"><h4>Agent Activity</h4><span id="dash-activity-meta">Live cumulative trace</span></div>
+        <div class="dash-legend">
+          <span><i style="background:#3b82f6"></i>Audit Events</span>
+          <span><i style="background:#10b981"></i>Agents Completed</span>
         </div>
-        <div class="row" style="margin-top:12px">
-          <button id="demo-play" class="btn primary" type="button" disabled>Replay recorded events</button>
-          <button id="demo-skip" class="btn" type="button" hidden>Skip to result</button>
-          <button id="demo-reset" class="btn" type="button" disabled>Reset view</button>
-          <p id="demo-status" class="status" role="status" aria-live="polite" style="margin:0; flex:1 1 220px"></p>
-        </div>
+        <div id="dash-chart-activity"></div>
       </div>
-      <aside class="hero-side" aria-label="Pipeline stream status">
+      <div class="dash-card">
+        <div class="dash-card-head"><h4>Cycle Time by Stage</h4><span id="dash-latency-meta">ms per stage</span></div>
+        <div id="dash-chart-latency"></div>
+      </div>
+    </section>
+
+    <section class="dash-grid-4" aria-label="Platform health and agent rankings">
+      <div class="dash-card">
+        <div class="dash-card-head"><h4>Gate Health</h4><span>Status</span></div>
+        <div id="dash-donut-health"></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-head"><h4>Events by Stage</h4><span>Trace</span></div>
+        <div id="dash-bars-stage" class="dash-bar-list"></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-head"><h4>Finding Rate</h4><span>Quality</span></div>
+        <div id="dash-donut-findings"></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-head"><h4>Top Agents</h4><button id="dash-open-grades" class="btn small" type="button" style="padding:2px 8px;font-size:11px">View all</button></div>
+        <ul id="dash-top-agents" class="dash-leader"></ul>
+      </div>
+    </section>
+
+    <section class="panel demo-hero" style="padding:14px 18px;margin-bottom:16px">
+      <div class="hero-copy">
+        <p id="demo-status" class="status" role="status" aria-live="polite" style="margin:0"></p>
+        <p class="sub" id="demo-stream-state" style="margin:4px 0 0">Ready.</p>
+      </div>
+      <aside class="hero-side" aria-label="Pipeline stream status" style="padding:10px 12px">
         <div class="live-head"><span id="live-dot" class="live-dot" aria-hidden="true"></span><strong id="live-mode-label">Idle</strong></div>
-        <dl class="live-numbers">
+        <dl class="live-numbers" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px">
           <div><dt>Events</dt><dd id="live-events">0</dd></div>
           <div><dt>Last stage</dt><dd id="live-last-stage">—</dd></div>
           <div><dt>Engine time</dt><dd id="live-elapsed">—</dd></div>
           <div><dt>Transport</dt><dd id="live-source">—</dd></div>
         </dl>
-        <p class="sub" id="demo-stream-state" style="margin:10px 0 0">Ready.</p>
       </aside>
     </section>
 
@@ -1040,7 +1172,10 @@
           <button id="fac-open-grades" class="btn small" type="button">View Graded Report →</button>
         </div>
 
-        <div id="factory-floor" class="factory-floor" aria-label="Agent factory assembly line">
+        <div id="factory-floor" class="factory-floor" aria-label="Multi-agent orchestrator hub-and-spoke factory">
+          <div class="hub-canvas" style="margin-bottom:14px">
+            <svg id="hub-svg" viewBox="0 0 920 500" role="img" aria-label="Multi-agent factory architecture: central orchestrator connected by bidirectional arrows to all ten ValuePilot specialist agents"></svg>
+          </div>
           <div id="factory-lane-1" class="factory-lane" role="list" aria-label="Stations 1 to 4"></div>
           <div class="factory-lane-connector" aria-hidden="true"><span>Transfer to independent review</span></div>
           <div id="factory-lane-2" class="factory-lane" role="list" aria-label="Stations 5 to 8"></div>
@@ -2561,6 +2696,8 @@ function updatePerformance() {
 function renderPipeline() {
   renderDemoStages();
   renderFactoryFloor();
+  renderHubSpokeDiagram();
+  renderPlatformDashboard();
   renderEventLog();
   renderStageDetail();
   renderProgress();
@@ -2574,6 +2711,300 @@ function renderPipeline() {
   updateStreamIndicators();
   updateControls();
 }
+
+/* ===== Platform / Agent Dashboard Live Charts ===== */
+function renderMiniDonutSvg(segments, centerLabel, centerSub) {
+  const R = 36, C = 2 * Math.PI * R;
+  const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+  let off = 0;
+  const arcs = segments.filter((s) => s.value > 0).map((s) => {
+    const len = (s.value / total) * C;
+    const html = '<circle r="' + R + '" cx="46" cy="46" fill="none" stroke="' + s.color + '" stroke-width="11"' +
+      ' stroke-dasharray="' + len.toFixed(2) + " " + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"/>';
+    off += len;
+    return html;
+  }).join("");
+  return '<svg class="dash-donut-svg" viewBox="0 0 92 92" role="img" aria-label="' + esc(centerLabel + " " + centerSub) + '">' +
+    '<circle r="' + R + '" cx="46" cy="46" fill="none" stroke="#1e2d47" stroke-width="11"/>' +
+    '<g transform="rotate(-90 46 46)">' + arcs + "</g>" +
+    '<text x="46" y="44" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="800">' + esc(centerLabel) + "</text>" +
+    '<text x="46" y="57" text-anchor="middle" fill="#a3b1c6" font-size="8.5" font-weight="600">' + esc(centerSub) + "</text></svg>";
+}
+
+function renderPlatformDashboard() {
+  const evs = visibleEvents();
+  const states = ecoStates();
+  const names = Object.keys(states);
+  const doneNames = names.filter((n) => states[n].status !== "active");
+
+  // 1. Agent Activity dual smooth line/area chart
+  const actEl = $("#dash-chart-activity");
+  if (actEl) {
+    const ptsEv = [0];
+    const ptsAg = [0];
+    const seen = new Set();
+    evs.forEach((e, i) => {
+      if (e.agent) seen.add(e.agent);
+      if (e.detail && e.detail.agent) seen.add(e.detail.agent);
+      ptsEv.push(i + 1);
+      ptsAg.push(seen.size);
+    });
+    const W = 500, H = 136, PL = 28, PB = 20, PT = 10, PR = 12;
+    const maxY = Math.max(ptsEv[ptsEv.length - 1], 10);
+    const toXY = (arr) => arr.map((v, i) => {
+      const x = PL + (i / Math.max(1, arr.length - 1)) * (W - PL - PR);
+      const y = PT + (1 - v / maxY) * (H - PT - PB);
+      return [x, y];
+    });
+    const pathStr = (xy) => xy.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const evXY = toXY(ptsEv);
+    const agXY = toXY(ptsAg);
+    const evArea = pathStr(evXY) + " L" + evXY[evXY.length - 1][0].toFixed(1) + " " + (H - PB) + " L" + PL + " " + (H - PB) + " Z";
+    const agArea = pathStr(agXY) + " L" + agXY[agXY.length - 1][0].toFixed(1) + " " + (H - PB) + " L" + PL + " " + (H - PB) + " Z";
+    const gridLines = [0, 0.25, 0.5, 0.75, 1].map((f) => {
+      const y = PT + (1 - f) * (H - PT - PB);
+      return '<line x1="' + PL + '" y1="' + y.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + y.toFixed(1) + '" stroke="#1e2d47" stroke-width="1"/>' +
+        '<text x="' + (PL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="#8296b8" font-size="9">' + Math.round(f * maxY) + "</text>";
+    }).join("");
+    actEl.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Agent Activity cumulative events and agents">' +
+      '<defs><linearGradient id="gEv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6" stop-opacity=".35"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="gAg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity=".28"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>' +
+      gridLines +
+      '<path d="' + evArea + '" fill="url(#gEv)"/>' +
+      '<path d="' + agArea + '" fill="url(#gAg)"/>' +
+      '<path d="' + pathStr(evXY) + '" fill="none" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + pathStr(agXY) + '" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<text x="' + PL + '" y="' + (H - 4) + '" fill="#8296b8" font-size="9">Start</text>' +
+      '<text x="' + (W - PR) + '" y="' + (H - 4) + '" text-anchor="end" fill="#8296b8" font-size="9">' + (evs.length ? "Event " + evs.length : "Idle") + "</text></svg>";
+    const am = $("#dash-activity-meta");
+    if (am) am.textContent = evs.length + " events · " + doneNames.length + "/" + ECO_AGENTS.length + " agents done";
+  }
+
+  // 2. Cycle Time / Latency by Stage amber curve
+  const latEl = $("#dash-chart-latency");
+  if (latEl) {
+    const stages = DEMO_STAGES.slice(0, 8);
+    const vals = stages.map((s) => {
+      const se = evs.filter((e) => e.stage === s.key);
+      if (!se.length) return 0;
+      return Math.max(0, Number(se[se.length - 1].elapsed_ms) - Number(se[0].elapsed_ms));
+    });
+    const W = 400, H = 136, PL = 32, PB = 22, PT = 18, PR = 16;
+    const maxV = Math.max(...vals, 10);
+    const xy = vals.map((v, i) => [
+      PL + (i / (stages.length - 1)) * (W - PL - PR),
+      PT + (1 - v / maxV) * (H - PT - PB),
+    ]);
+    const path = xy.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const peakIdx = vals.indexOf(Math.max(...vals));
+    const peakPt = xy[peakIdx] || [W / 2, H / 2];
+    const peakVal = vals[peakIdx] || 0;
+    const grid = [0, 0.5, 1].map((f) => {
+      const y = PT + (1 - f) * (H - PT - PB);
+      return '<line x1="' + PL + '" y1="' + y.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + y.toFixed(1) + '" stroke="#1e2d47" stroke-width="1"/>' +
+        '<text x="' + (PL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="#8296b8" font-size="9">' + Math.round(f * maxV) + "</text>";
+    }).join("");
+    const dots = xy.map((p, i) => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (vals[i] > 0 ? 3.5 : 2) + '" fill="#fb923c"/>').join("");
+    const xlabels = stages.map((s, i) => '<text x="' + xy[i][0].toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" fill="#8296b8" font-size="9">S' + s.number + "</text>").join("");
+    latEl.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Cycle time by stage">' +
+      grid + '<path d="' + path + '" fill="none" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      dots + xlabels +
+      (peakVal > 0 ? '<rect x="' + Math.min(W - 62, Math.max(PL, peakPt[0] - 24)).toFixed(1) + '" y="' + Math.max(2, peakPt[1] - 21).toFixed(1) + '" width="48" height="15" rx="4" fill="#ea580c"/><text x="' + Math.min(W - 38, Math.max(PL + 24, peakPt[0])).toFixed(1) + '" y="' + Math.max(12, peakPt[1] - 11).toFixed(1) + '" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">' + Math.round(peakVal) + " ms</text>" : "") +
+      "</svg>";
+    const lm = $("#dash-latency-meta");
+    if (lm) {
+      const last = evs[evs.length - 1];
+      lm.textContent = last && last.elapsed_ms !== undefined ? ("Total " + fmt(last.elapsed_ms) + " ms") : "ms per stage";
+    }
+  }
+
+  // 3. Gate Health Donut
+  const hEl = $("#dash-donut-health");
+  if (hEl) {
+    const counts = { ok: 0, warn: 0, bad: 0, idle: 0 };
+    ECO_AGENTS.forEach((a) => {
+      const st = states[a];
+      if (!st || st.status === "active") counts.idle++;
+      else if (st.status === "ok") counts.ok++;
+      else if (st.status === "warn") counts.warn++;
+      else counts.bad++;
+    });
+    const ran = counts.ok + counts.warn + counts.bad;
+    const pct = ran ? Math.round(((counts.ok + counts.warn) / ran) * 100) : 100;
+    hEl.innerHTML = '<div class="dash-donut-row">' +
+      renderMiniDonutSvg([
+        { value: counts.ok, color: "#10b981" },
+        { value: counts.warn, color: "#f59e0b" },
+        { value: counts.bad, color: "#ef4444" },
+        { value: counts.idle, color: "#334155" },
+      ], pct + "%", "Healthy") +
+      '<ul class="dash-stat-list">' +
+      '<li><span><i class="d-dot" style="background:#10b981"></i>Passed</span><strong>' + counts.ok + "</strong></li>" +
+      '<li><span><i class="d-dot" style="background:#f59e0b"></i>Review</span><strong>' + counts.warn + "</strong></li>" +
+      '<li><span><i class="d-dot" style="background:#ef4444"></i>Blocked</span><strong>' + counts.bad + "</strong></li>" +
+      '<li><span><i class="d-dot" style="background:#64748b"></i>Idle</span><strong>' + counts.idle + "</strong></li>" +
+      "</ul></div>";
+  }
+
+  // 4. Events by Stage horizontal bars
+  const bEl = $("#dash-bars-stage");
+  if (bEl) {
+    const stages = DEMO_STAGES.slice(0, 6);
+    const counts = stages.map((s) => evs.filter((e) => e.stage === s.key).length);
+    const maxC = Math.max(...counts, 1);
+    const colors = ["#3b82f6", "#06b6d4", "#10b981", "#8b5cf6", "#f59e0b", "#60a5fa"];
+    bEl.innerHTML = stages.map((s, i) =>
+      '<div class="dash-bar-item"><span class="dash-bar-label">' + esc(s.label) + "</span>" +
+      '<span class="dash-bar-track"><span class="dash-bar-fill" style="width:' + Math.round((counts[i] / maxC) * 100) + '%;background:' + colors[i % colors.length] + '"></span></span>' +
+      '<span class="dash-bar-val">' + counts[i] + "</span></div>"
+    ).join("");
+  }
+
+  // 5. Finding Rate Donut
+  const fEl = $("#dash-donut-findings");
+  if (fEl) {
+    const totalFindings = doneNames.reduce((s, n) => s + (Number(states[n].ev.detail.findings) || 0), 0);
+    const clean = doneNames.filter((n) => !(Number(states[n].ev.detail.findings) || 0)).length;
+    const flagged = doneNames.length - clean;
+    const rate = doneNames.length ? Math.round((flagged / doneNames.length) * 100) : 0;
+    fEl.innerHTML = '<div class="dash-donut-row">' +
+      renderMiniDonutSvg([
+        { value: clean, color: "#10b981" },
+        { value: flagged, color: "#f59e0b" },
+        { value: Math.max(0, ECO_AGENTS.length - doneNames.length), color: "#334155" },
+      ], rate + "%", "Flagged") +
+      '<ul class="dash-stat-list">' +
+      '<li><span><i class="d-dot" style="background:#10b981"></i>Clean</span><strong>' + clean + "</strong></li>" +
+      '<li><span><i class="d-dot" style="background:#f59e0b"></i>With Findings</span><strong>' + flagged + "</strong></li>" +
+      '<li><span><i class="d-dot" style="background:#f87171"></i>Total Flags</span><strong>' + totalFindings + "</strong></li>" +
+      "</ul></div>";
+  }
+
+  // 6. Top Agents Leaderboard
+  const tEl = $("#dash-top-agents");
+  if (tEl) {
+    const { rows } = computeRunGrades();
+    const top = rows.slice().sort((a, b) => b.score - a.score).slice(0, 5);
+    if (!top.length) {
+      tEl.innerHTML = '<li style="display:block;color:var(--muted);font-size:12px">Waiting for agent grades…</li>';
+    } else {
+      tEl.innerHTML = top.map((r) =>
+        '<li><span class="dl-ico" aria-hidden="true">' + agentIconFor(r.agentKey) + "</span>" +
+        '<span class="dl-nm">' + esc(r.name) + "</span>" +
+        '<span class="dl-sc">' + r.score + "%</span>" +
+        '<span class="grade-pill ' + r.tier + '" style="min-width:26px;font-size:10px;padding:1px 5px">' + esc(r.letter) + "</span></li>"
+      ).join("");
+    }
+  }
+}
+
+/* ===== Hub-and-Spoke Factory Architecture Diagram (Agent Ecosystem.jpeg style) ===== */
+const HUB_LAYOUT = [
+  { key: "understanding",    x: 40,  y: 36,  role: "PROBLEM VALIDATOR" },
+  { key: "decomposition",    x: 40,  y: 128, role: "OUTCOME TREE BUILDER" },
+  { key: "planning",         x: 40,  y: 220, role: "CONTRACT LOCK AGENT" },
+  { key: "refinement",       x: 40,  y: 312, role: "REMEDIATION PLANNER" },
+  { key: "agent_performance",x: 40,  y: 404, role: "LEARNING CALIBRATOR" },
+  { key: "execution",        x: 686, y: 36,  role: "LADDER EXECUTOR" },
+  { key: "attribution",      x: 686, y: 128, role: "CAUSAL ATTRIBUTOR" },
+  { key: "challenge",        x: 686, y: 220, role: "ADVERSARIAL AUDITOR" },
+  { key: "verification",     x: 686, y: 312, role: "OUTPUT VERIFIER" },
+  { key: "final_gate",       x: 686, y: 404, role: "GOVERNANCE JUDGE" },
+];
+
+function renderHubSpokeDiagram() {
+  const svg = $("#hub-svg");
+  if (!svg) return;
+  const states = ecoStates();
+  const outputs = (demo.data && demo.data.assessment && demo.data.assessment.agent_outputs) || {};
+  const NW = 194, NH = 64;
+  const HX = 352, HY = 188, HW = 216, HH = 124;
+  const HCX = HX + HW / 2, HCY = HY + HH / 2;
+  const isRunning = demo.phase === "live" || demo.playing;
+
+  const defs = '<defs>' +
+    '<marker id="hubArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#4f83cc"/></marker>' +
+    '<marker id="hubArrAct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#60a5fa"/></marker>' +
+    '<marker id="hubArrOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#10b981"/></marker>' +
+    "</defs>";
+
+  // Bidirectional edges from Central Orchestrator to every specialist agent
+  const edges = HUB_LAYOUT.map((n) => {
+    const st = states[n.key];
+    const status = st ? st.status : "idle";
+    const isLeft = n.x < HX;
+    const x1 = isLeft ? HX : HX + HW;
+    const y1 = HCY + ((n.y + NH / 2 - HCY) * 0.28);
+    const x2 = isLeft ? n.x + NW : n.x;
+    const y2 = n.y + NH / 2;
+    const mx = (x1 + x2) / 2;
+    const marker = status === "active" ? "url(#hubArrAct)" : (status === "ok" ? "url(#hubArrOk)" : "url(#hubArr)");
+    return '<path class="hub-edge ' + status + '" d="M' + x1.toFixed(0) + " " + y1.toFixed(0) +
+      " C" + mx.toFixed(0) + " " + y1.toFixed(0) + " " + mx.toFixed(0) + " " + y2.toFixed(0) + " " + x2.toFixed(0) + " " + y2.toFixed(0) +
+      '" marker-start="' + marker + '" marker-end="' + marker + '"/>';
+  }).join("");
+
+  // Subtle peer review links matching multi-agent architecture
+  const peerLinks =
+    '<path class="hub-peer" d="M783 100 L783 128 M783 284 L783 312 M234 344 C310 344 330 436 352 436"/>';
+
+  // Central Orchestrator Hub
+  const hubBox =
+    '<g aria-label="Central Orchestrator">' +
+    '<rect class="hub-center-box' + (isRunning ? " running" : "") + '" x="' + HX + '" y="' + HY + '" width="' + HW + '" height="' + HH + '" rx="16"/>' +
+    '<text x="' + HCX + '" y="' + (HY + 34) + '" text-anchor="middle" font-size="24">🤖</text>' +
+    '<text x="' + HCX + '" y="' + (HY + 62) + '" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing=".06em">CENTRAL</text>' +
+    '<text x="' + HCX + '" y="' + (HY + 79) + '" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing=".06em">ORCHESTRATOR</text>' +
+    '<text x="' + HCX + '" y="' + (HY + 100) + '" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="700" letter-spacing=".08em">TASK ROUTER · 8 STAGES</text>' +
+    "</g>";
+
+  const callout =
+    '<rect x="366" y="42" width="188" height="52" rx="9" fill="#0d192e" stroke="#264168" stroke-width="1"/>' +
+    '<text x="460" y="62" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Manages Workflow,</text>' +
+    '<text x="460" y="75" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Distributes Tasks &amp;</text>' +
+    '<text x="460" y="88" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Synthesizes Verified Results.</text>';
+
+  // Surrounding Agent Pods with live status LED & stamped Letter Grade
+  const nodes = HUB_LAYOUT.map((n) => {
+    const st = states[n.key];
+    const out = outputs[n.key];
+    const status = st ? st.status : "idle";
+    const g = (st && st.status !== "active") ? gradeAgentEntry(n.key, st.ev, out) : (out ? gradeAgentEntry(n.key, null, out) : null);
+    const shortName = (AGENT_SHORT[n.key] || label(n.key)).toUpperCase();
+    return '<g class="hub-node" data-hub-agent="' + n.key + '" data-state="' + status + '" tabindex="0" role="button" aria-label="' + esc(shortName + " Agent — " + status) + '">' +
+      '<rect class="hub-node-box" x="' + n.x + '" y="' + n.y + '" width="' + NW + '" height="' + NH + '" rx="12"/>' +
+      '<text x="' + (n.x + 24) + '" y="' + (n.y + 39) + '" text-anchor="middle" font-size="18">' + agentIconFor(n.key) + "</text>" +
+      '<text x="' + (n.x + 44) + '" y="' + (n.y + 28) + '" fill="#f1f5f9" font-size="11.5" font-weight="800">' + esc(shortName) + "</text>" +
+      '<text x="' + (n.x + 44) + '" y="' + (n.y + 42) + '" fill="#93c5fd" font-size="8.5" font-weight="600" letter-spacing=".04em">' + esc(n.role) + "</text>" +
+      '<text x="' + (n.x + 44) + '" y="' + (n.y + 54) + '" fill="#8296b8" font-size="8.2">' + (status === "active" ? "● RUNNING…" : (status === "ok" ? "● COMPLETE" : (status === "warn" ? "● REVIEW" : (status === "bad" ? "● BLOCKED" : "● STANDBY")))) + "</text>" +
+      (g ? '<rect class="hub-grade-bg ' + g.tier + '" x="' + (n.x + NW - 34) + '" y="' + (n.y + 10) + '" width="26" height="20" rx="5"/>' +
+           '<text class="hub-grade-tx ' + g.tier + '" x="' + (n.x + NW - 21) + '" y="' + (n.y + 24) + '" text-anchor="middle">' + esc(g.letter) + "</text>" : "") +
+      "</g>";
+  }).join("");
+
+  svg.innerHTML = defs + edges + peerLinks + callout + hubBox + nodes;
+
+  svg.querySelectorAll("[data-hub-agent]").forEach((el) => {
+    const activate = () => {
+      const aKey = el.getAttribute("data-hub-agent");
+      const stage = DEMO_STAGES.find((s) => (s.agents || []).includes(aKey));
+      if (stage) {
+        demo.selectedStage = stage.key;
+        demo.manualStage = true;
+        renderPipeline();
+        setDemoStatus("Inspecting " + (AGENT_SHORT[aKey] || label(aKey)) + " Agent (S" + (stage.number || "9") + ").");
+      }
+    };
+    el.addEventListener("click", activate);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+  });
+}
+
+$("#dash-open-grades")?.addEventListener("click", () => {
+  $("#tabbtn-grades")?.click();
+  renderGradesScreen();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 /* ===== Deterministic Agent Grading Engine ===== */
 function scoreToLetter(score) {
