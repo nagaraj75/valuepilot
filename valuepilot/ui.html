@@ -453,28 +453,334 @@
     .stage-btn { min-width: 100%; }
     .stage-btn .meta { display: none; }
   }
+
+  /* ===== Agentic Platform Dashboard Redesign ===== */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    min-height: 100vh;
+    background:
+      radial-gradient(960px 460px at 88% -8%, rgba(37, 99, 235, .14) 0%, transparent 55%),
+      radial-gradient(720px 380px at -5% 15%, rgba(16, 185, 129, .08) 0%, transparent 50%),
+      #070c16;
+  }
+  .sidebar {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 18px;
+    padding: 18px 14px;
+    background: #0b1220;
+    border-right: 1px solid #1e2d47;
+  }
+  .sb-brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 2px 6px 12px;
+    border-bottom: 1px solid #1e2d47;
+  }
+  .sb-brand-text { display: flex; flex-direction: column; min-width: 0; }
+  .sb-brand-text strong { font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); line-height: 1.15; }
+  .sb-brand-text span { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .sb-group { display: flex; flex-direction: column; gap: 3px; }
+  .sb-label {
+    font-size: 10.5px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase;
+    color: #8296b8; padding: 0 10px 4px; margin: 0;
+  }
+  .sb-nav { display: flex; flex-direction: column; gap: 3px; }
+  .sb-link {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    font: inherit; font-size: 13.5px; font-weight: 600; text-align: left;
+    color: #b7c4d8; background: transparent; border: 1px solid transparent;
+    border-radius: 9px; padding: 8px 10px; cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .sb-link:hover { color: var(--ink); background: rgba(148, 163, 184, .1); }
+  .sb-link[aria-selected="true"], .sb-link[aria-pressed="true"] {
+    color: var(--accent-ink); background: var(--accent-soft);
+    border-color: rgba(59, 130, 246, .45);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .sb-link:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+  .sb-ico { width: 18px; text-align: center; font-size: 14px; flex: none; opacity: .9; }
+  .sb-foot {
+    margin-top: auto; padding: 11px 12px;
+    border: 1px solid #1e2d47; border-radius: 11px;
+    background: #0f172a; font-size: 12px; color: var(--muted);
+  }
+  .sb-foot strong { display: flex; align-items: center; gap: 7px; color: var(--ink); font-size: 12.5px; margin-bottom: 2px; }
+  .sb-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, .7); flex: none; }
+
+  .shell-main { display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between;
+    padding: 12px 24px;
+    background: rgba(11, 18, 32, .88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #1e2d47;
+  }
+  .topbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0; }
+  .topbar-crumb { font-size: 13.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .topbar-crumb span { color: var(--muted); font-weight: 600; }
+  .topbar-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .03em;
+    padding: 3px 10px; border-radius: 999px;
+    background: #14243f; border: 1px solid #2b3f63; color: var(--accent-ink);
+  }
+  .topbar-pill.live { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .topbar-pill.replay { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .topbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .popup-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    font: inherit; font-size: 12px; font-weight: 650;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+  }
+  .popup-toggle[aria-pressed="true"] {
+    background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok);
+  }
+  .popup-toggle:hover { border-color: var(--accent-border); }
+  .shell-content { width: min(1240px, 100%); margin: 0 auto; padding: 20px 24px 36px; flex: 1; }
+  .shell-foot { padding: 12px 24px 26px; color: var(--muted); font-size: 12.5px; border-top: 1px solid #1e2d47; width: 100%; }
+
+  /* Executive KPI Sparkline Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi-spark {
+    position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #111c33 0%, #0d1629 100%);
+    border: 1px solid #243654; border-radius: 13px;
+    padding: 13px 15px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+    min-width: 0;
+  }
+  .kpi-spark-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi-spark-k { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .kpi-spark-ico {
+    width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    background: var(--accent-soft); border: 1px solid rgba(59, 130, 246, .35); font-size: 13px; flex: none;
+  }
+  .kpi-spark-v { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .kpi-spark-sub { font-size: 11.5px; font-weight: 600; color: var(--ok); }
+  .kpi-spark-sub.warn { color: var(--warn); }
+  .kpi-spark-sub.bad { color: var(--bad); }
+  .kpi-spark-sub.muted { color: var(--muted); }
+  .kpi-spark svg { display: block; width: 100%; height: 28px; margin-top: 2px; }
+
+  /* Autonomous Pipeline Vertical Cockpit */
+  .cockpit-grid {
+    display: grid;
+    grid-template-columns: minmax(270px, .82fr) minmax(0, 1.38fr);
+    gap: 14px;
+    align-items: start;
+  }
+  #demo-stages.stages {
+    position: relative;
+    display: flex; flex-direction: column; gap: 8px;
+    padding-left: 16px;
+  }
+  #demo-stages.stages::before {
+    content: ""; position: absolute; left: 26px; top: 18px; bottom: 18px;
+    width: 2px; background: #243654; z-index: 0;
+  }
+  #demo-stages .stage-btn { position: relative; z-index: 1; background: #0f172a; }
+  #demo-stages .stage-btn[data-state="active"] {
+    border-color: var(--accent-border);
+    background: linear-gradient(90deg, rgba(37, 99, 235, .24) 0%, #0f172a 100%);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, .45), 0 0 18px rgba(59, 130, 246, .18);
+  }
+  .cockpit-right { display: grid; gap: 12px; min-width: 0; }
+  .console-drawer {
+    margin-top: 14px;
+    border: 1px solid #243654; border-radius: 12px;
+    background: #060b14; overflow: hidden;
+  }
+  .console-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 13px;
+    background: #0d1629; border-bottom: 1px solid #1e2d47;
+    font-size: 12px; font-weight: 700; color: var(--ink);
+  }
+  .console-head span { color: var(--muted); font-weight: 600; }
+  .console-log {
+    list-style: none; margin: 0; padding: 10px 13px;
+    max-height: 185px; overflow-y: auto;
+    font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .console-log li { color: #cbd5e1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .console-log li .c-ts { color: #8296b8; margin-right: 6px; }
+  .console-log li .c-stage { color: #93c5fd; font-weight: 700; margin-right: 6px; }
+  .console-log li.ok .c-ev { color: var(--ok); }
+  .console-log li.warn .c-ev { color: var(--warn); }
+  .console-log li.bad .c-ev { color: var(--bad); }
+  .console-log li.muted { color: var(--muted); font-style: italic; }
+
+  /* Dynamic Agent Action Pop-up Stack */
+  #agent-popup-stack {
+    position: fixed; right: 20px; bottom: 20px; z-index: 900;
+    display: flex; flex-direction: column; gap: 10px;
+    width: min(370px, calc(100vw - 28px));
+    pointer-events: none;
+  }
+  .agent-popup {
+    pointer-events: auto;
+    position: relative; overflow: hidden;
+    background: rgba(13, 22, 41, .97);
+    border: 1px solid #334b70;
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 11px 13px 13px;
+    box-shadow: 0 18px 42px rgba(2, 6, 23, .65), 0 0 0 1px rgba(96, 165, 250, .14);
+    color: var(--ink);
+    cursor: pointer;
+    animation: popupIn .24s cubic-bezier(.16, 1, .3, 1) forwards;
+  }
+  .agent-popup.ok { border-left-color: var(--ok); }
+  .agent-popup.warn { border-left-color: var(--warn); }
+  .agent-popup.bad { border-left-color: var(--bad); }
+  .agent-popup.leaving { animation: popupOut .22s ease forwards; }
+  .agent-popup-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .agent-popup-ico {
+    width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+    background: #172554; font-size: 14px; flex: none;
+  }
+  .agent-popup-title { font-size: 13px; font-weight: 750; color: var(--ink); flex: 1; min-width: 0; }
+  .agent-popup-stage {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px; background: var(--surface-3); color: var(--accent-ink); white-space: nowrap;
+  }
+  .agent-popup-close {
+    background: transparent; border: 0; color: var(--muted); cursor: pointer;
+    font-size: 16px; line-height: 1; padding: 2px 4px; border-radius: 5px;
+  }
+  .agent-popup-close:hover { color: var(--ink); background: rgba(148, 163, 184, .18); }
+  .agent-popup-body { font-size: 12.5px; color: #dbeafe; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+  .agent-popup-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 6px; font-size: 11px; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .agent-popup-badge { font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
+  .agent-popup.ok .agent-popup-badge { color: var(--ok); }
+  .agent-popup.warn .agent-popup-badge { color: var(--warn); }
+  .agent-popup.bad .agent-popup-badge { color: var(--bad); }
+  .agent-popup.info .agent-popup-badge { color: var(--accent); }
+  .agent-popup-bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: rgba(148, 163, 184, .16);
+  }
+  .agent-popup-bar > span {
+    display: block; height: 100%; width: 100%; transform-origin: left center;
+    background: var(--accent);
+    animation: popupTimer 3.5s linear forwards;
+  }
+  .agent-popup.ok .agent-popup-bar > span { background: var(--ok); }
+  .agent-popup.warn .agent-popup-bar > span { background: var(--warn); }
+  .agent-popup.bad .agent-popup-bar > span { background: var(--bad); }
+  @keyframes popupIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes popupOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(18px); } }
+  @keyframes popupTimer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+  @media (max-width: 980px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid #1e2d47; padding: 12px 14px; gap: 10px; }
+    .sb-nav { flex-direction: row; flex-wrap: wrap; }
+    .sb-link { width: auto; padding: 6px 10px; font-size: 12.5px; }
+    .sb-foot, .sb-label { display: none; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cockpit-grid { grid-template-columns: 1fr; }
+    .shell-content { padding: 16px; }
+    .topbar { padding: 10px 16px; }
+  }
+  @media (max-width: 560px) {
+    .kpi-strip { grid-template-columns: 1fr; }
+    #agent-popup-stack { right: 12px; bottom: 12px; }
+  }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="brandrow">
-      <div class="brand"><img class="logo" src="/static/logo.png" width="42" height="42" alt="" aria-hidden="true"> ValuePilot</div>
-      <div class="header-side">
-      <nav class="tabs" role="tablist" aria-label="ValuePilot views">
-        <button class="tab" id="tabbtn-demo" role="tab" aria-selected="true" aria-controls="tab-demo" data-tab="demo" type="button">Demo</button>
-        <button class="tab" id="tabbtn-assess" role="tab" aria-selected="false" aria-controls="tab-assess" data-tab="assess" type="button">Assess</button>
-        <button class="tab" id="tabbtn-portfolio" role="tab" aria-selected="false" aria-controls="tab-portfolio" data-tab="portfolio" type="button">Portfolio</button>
-        <button class="tab" id="tabbtn-extensions" role="tab" aria-selected="false" aria-controls="tab-extensions" data-tab="extensions" type="button">Extensions</button>
-      </nav>
-        <button id="auth-btn" class="btn small" type="button" hidden>Sign in</button>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="ValuePilot navigation">
+    <div class="sb-brand">
+      <img class="logo" src="/static/logo.png" width="42" height="42" alt="" aria-hidden="true">
+      <div class="sb-brand-text">
+        <strong>ValuePilot</strong>
+        <span>Agentic Platform</span>
       </div>
     </div>
-    <p class="tag">Measure the real business value of shipped work — 8 stages, 10 agents, independent verification, and a governed final decision.</p>
-  </div>
-</header>
-<main class="wrap">
+    <div class="sb-group">
+      <p class="sb-label">Operations</p>
+      <nav class="sb-nav" role="tablist" aria-label="ValuePilot views">
+        <button class="tab sb-link" id="tabbtn-demo" role="tab" aria-selected="true" aria-controls="tab-demo" data-tab="demo" type="button"><span class="sb-ico" aria-hidden="true">📊</span>Overview</button>
+        <button class="sb-link" id="sb-jump-pipeline" data-jump-view="workflow" type="button"><span class="sb-ico" aria-hidden="true">⚡</span>Pipeline</button>
+        <button class="tab sb-link" id="tabbtn-assess" role="tab" aria-selected="false" aria-controls="tab-assess" data-tab="assess" type="button"><span class="sb-ico" aria-hidden="true">🚀</span>Assess</button>
+        <button class="tab sb-link" id="tabbtn-portfolio" role="tab" aria-selected="false" aria-controls="tab-portfolio" data-tab="portfolio" type="button"><span class="sb-ico" aria-hidden="true">📁</span>Portfolio</button>
+      </nav>
+    </div>
+    <div class="sb-group">
+      <p class="sb-label">Architecture</p>
+      <div class="sb-nav">
+        <button class="sb-link" id="sb-jump-ecosystem" data-jump-view="ecosystem" type="button"><span class="sb-ico" aria-hidden="true">🕸</span>Agent Network</button>
+        <button class="sb-link" id="sb-jump-datamodel" data-jump-view="datamodel" type="button"><span class="sb-ico" aria-hidden="true">🧩</span>Data Model</button>
+        <button class="sb-link" id="sb-jump-performance" data-jump-view="performance" type="button"><span class="sb-ico" aria-hidden="true">📈</span>Performance</button>
+      </div>
+    </div>
+    <div class="sb-group">
+      <p class="sb-label">Governance</p>
+      <div class="sb-nav">
+        <button class="tab sb-link" id="tabbtn-extensions" role="tab" aria-selected="false" aria-controls="tab-extensions" data-tab="extensions" type="button"><span class="sb-ico" aria-hidden="true">🔌</span>Extensions</button>
+      </div>
+    </div>
+    <div class="sb-foot">
+      <strong><span class="sb-dot" aria-hidden="true"></span>10 Agents Ready</strong>
+      8 deterministic stages · governed gates
+    </div>
+  </aside>
+
+  <div class="shell-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-crumb"><span>ValuePilot</span> / <strong id="topbar-view-name">Overview</strong></div>
+        <span id="topbar-live-pill" class="topbar-pill"><span class="live-dot" id="topbar-live-dot" aria-hidden="true"></span><span id="topbar-live-text">Idle</span></span>
+      </div>
+      <div class="topbar-right">
+        <button id="popup-toggle" class="popup-toggle" type="button" aria-pressed="true" title="Toggle floating agent action pop-ups">Pop-ups: ON</button>
+        <button id="auth-btn" class="btn small" type="button" hidden>Sign in</button>
+      </div>
+    </header>
+    <main class="shell-content">
   <section id="tab-demo" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-demo" style="margin-top:0">
+    <section class="kpi-strip" id="kpi-strip" aria-label="Agent operations summary KPIs">
+      <div class="kpi-spark">
+        <div class="kpi-spark-head"><span class="kpi-spark-k">Agents Engaged</span><span class="kpi-spark-ico" aria-hidden="true">🤖</span></div>
+        <div class="kpi-spark-v" id="kpi-agents">0 / 10</div>
+        <div class="kpi-spark-sub muted" id="kpi-agents-sub">Ready to stream</div>
+        <svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path id="kpi-spark-agents" d="M0 24 L120 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="kpi-spark">
+        <div class="kpi-spark-head"><span class="kpi-spark-k">Audit Events</span><span class="kpi-spark-ico" aria-hidden="true">📡</span></div>
+        <div class="kpi-spark-v" id="kpi-events">0</div>
+        <div class="kpi-spark-sub muted" id="kpi-events-sub">Waiting for run</div>
+        <svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path id="kpi-spark-events" d="M0 24 L120 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="kpi-spark">
+        <div class="kpi-spark-head"><span class="kpi-spark-k">Avg Confidence</span><span class="kpi-spark-ico" aria-hidden="true">🛡</span></div>
+        <div class="kpi-spark-v" id="kpi-conf">—</div>
+        <div class="kpi-spark-sub muted" id="kpi-conf-sub">Independent judges</div>
+        <svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path id="kpi-spark-conf" d="M0 24 L120 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="kpi-spark">
+        <div class="kpi-spark-head"><span class="kpi-spark-k">Governance Decision</span><span class="kpi-spark-ico" aria-hidden="true">⚖</span></div>
+        <div class="kpi-spark-v" id="kpi-decision">Pending</div>
+        <div class="kpi-spark-sub muted" id="kpi-decision-sub">8-stage verification</div>
+        <svg viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path id="kpi-spark-decision" d="M0 24 L120 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </section>
+
     <section class="panel demo-hero">
       <div class="hero-copy">
         <p class="eyebrow">Live deterministic pipeline</p>
@@ -487,6 +793,7 @@
         </div>
         <div class="row" style="margin-top:12px">
           <button id="demo-play" class="btn primary" type="button" disabled>Replay recorded events</button>
+          <button id="demo-skip" class="btn" type="button" hidden>Skip to result</button>
           <button id="demo-reset" class="btn" type="button" disabled>Reset view</button>
           <p id="demo-status" class="status" role="status" aria-live="polite" style="margin:0; flex:1 1 220px"></p>
         </div>
@@ -522,13 +829,22 @@
       </div>
       <div class="demo-progress" aria-hidden="true"><span id="demo-progress-fill"></span></div>
       <div id="demo-view-workflow">
-        <ol id="demo-stages" class="stages" aria-label="Pipeline stages"></ol>
-        <div class="pipeline-grid">
-          <div class="event-log-wrap">
-            <div class="toolbar"><h4>Event stream</h4><span id="demo-event-count" class="muted" style="font-size:12px"></span></div>
-            <ol id="demo-event-log" class="event-log" aria-label="Pipeline audit events"></ol>
+        <div class="cockpit-grid">
+          <ol id="demo-stages" class="stages" aria-label="Pipeline stages"></ol>
+          <div class="cockpit-right">
+            <div id="demo-stage-detail" class="stage-detail" aria-live="polite"></div>
+            <div class="event-log-wrap">
+              <div class="toolbar"><h4>Event stream</h4><span id="demo-event-count" class="muted" style="font-size:12px"></span></div>
+              <ol id="demo-event-log" class="event-log" aria-label="Pipeline audit events"></ol>
+            </div>
           </div>
-          <div id="demo-stage-detail" class="stage-detail" aria-live="polite"></div>
+        </div>
+        <div class="console-drawer" aria-label="Live pipeline trace output">
+          <div class="console-head">
+            <strong>Output</strong>
+            <span id="console-status">Waiting for agent run…</span>
+          </div>
+          <ol id="demo-console" class="console-log"></ol>
         </div>
       </div>
       <div id="demo-view-ecosystem" hidden>
@@ -779,7 +1095,10 @@
     <button id="auth-submit" class="btn primary" type="submit">Sign in</button>
   </form>
 </dialog>
-<footer class="wrap foot">Numbers are deterministic · judges are independent agents · optional LLM narration never changes a number or a decision.</footer>
+<footer class="shell-foot">Numbers are deterministic · judges are independent agents · optional LLM narration never changes a number or a decision.</footer>
+  </div>
+</div>
+<div id="agent-popup-stack" role="status" aria-live="polite" aria-label="Live agent actions"></div>
 <script>
 const $ = (sel) => document.querySelector(sel);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -2018,12 +2337,298 @@ function renderPipeline() {
   renderEventLog();
   renderStageDetail();
   renderProgress();
+  renderDemoConsole();
+  updateExecutiveKpis();
+  updateTopbarStatus();
   if (demo.view === "ecosystem") updateEcosystem();
   if (demo.view === "datamodel") updateDataModel();
   if (demo.view === "performance") updatePerformance();
   updateStreamIndicators();
   updateControls();
 }
+
+/* ===== Agentic Dashboard: Pop-ups, KPI Sparklines, Console & Nav ===== */
+const AGENT_POPUP_TTL_MS = 3500;
+const DEMO_STEP_INTERVAL_MS = 650;
+let agentPopupsEnabled = true;
+
+function agentIconFor(stageOrAgent) {
+  const k = String(stageOrAgent || "").toLowerCase();
+  if (k.includes("understand")) return "🧭";
+  if (k.includes("decompos")) return "🧩";
+  if (k.includes("plan")) return "📐";
+  if (k.includes("execut")) return "⚙️";
+  if (k.includes("attribut")) return "🔗";
+  if (k.includes("challeng")) return "🛡";
+  if (k.includes("refin")) return "🔄";
+  if (k.includes("verif")) return "✅";
+  if (k.includes("final")) return "⚖";
+  if (k.includes("learn") || k.includes("perf")) return "📈";
+  return "🤖";
+}
+
+function agentTitleFor(entry) {
+  const d = (entry && entry.detail) || {};
+  const name = entry && (entry.agent || d.agent);
+  if (name) return label(name) + " Agent";
+  const st = DEMO_STAGES.find((x) => x.key === (entry && entry.stage));
+  return (st ? st.label : label((entry && entry.stage) || "Agent")) + " Agent";
+}
+
+function agentActionSummary(entry) {
+  const evName = label((entry && entry.event) || "action");
+  const det = detailText(entry && entry.detail);
+  return det ? (evName + " — " + det) : ("Performed " + evName.toLowerCase());
+}
+
+function popupToneFor(entry) {
+  const ev = String((entry && entry.event) || "").toLowerCase();
+  const status = String(((entry && entry.detail) || {}).status || "").toLowerCase();
+  if (ev.includes("block") || ev.includes("reject") || ev.includes("fail") || status === "blocked" || status === "rejected") return "bad";
+  if (ev.includes("warn") || ev.includes("conditional") || ev.includes("await") || ev.includes("finding") || status === "awaiting_review") return "warn";
+  if (ev.includes("pass") || ev.includes("complete") || ev.includes("accept") || ev.includes("done") || ev.includes("lock") || ev.includes("approv") || status === "complete" || status === "passed") return "ok";
+  return "info";
+}
+
+function clearAgentPopups() {
+  const stack = $("#agent-popup-stack");
+  if (stack) stack.innerHTML = "";
+}
+
+function showAgentPopup(entry, opts) {
+  if (!agentPopupsEnabled || !entry) return;
+  const stack = $("#agent-popup-stack");
+  if (!stack) return;
+  const maxVisible = 3;
+  while (stack.children.length >= maxVisible) {
+    stack.firstElementChild.remove();
+  }
+  const tone = (opts && opts.tone) || popupToneFor(entry);
+  const badgeText = tone === "ok" ? "DONE" : (tone === "warn" ? "REVIEW" : (tone === "bad" ? "BLOCKED" : "RUNNING"));
+  const st = DEMO_STAGES.find((x) => x.key === entry.stage);
+  const stageBadge = st ? ((st.number ? "Stage " + st.number + " · " : "") + st.label) : label(entry.stage || "pipeline");
+  const card = document.createElement("div");
+  card.className = "agent-popup " + tone;
+  card.setAttribute("role", "status");
+  const top = document.createElement("div");
+  top.className = "agent-popup-top";
+  const ico = document.createElement("span");
+  ico.className = "agent-popup-ico";
+  ico.setAttribute("aria-hidden", "true");
+  ico.textContent = agentIconFor(entry.agent || entry.stage);
+  const title = document.createElement("div");
+  title.className = "agent-popup-title";
+  title.textContent = (opts && opts.title) || agentTitleFor(entry);
+  const stageEl = document.createElement("span");
+  stageEl.className = "agent-popup-stage";
+  stageEl.textContent = stageBadge;
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "agent-popup-close";
+  closeBtn.setAttribute("aria-label", "Dismiss agent notification");
+  closeBtn.textContent = "×";
+  top.append(ico, title, stageEl, closeBtn);
+
+  const body = document.createElement("p");
+  body.className = "agent-popup-body";
+  body.textContent = (opts && opts.body) || agentActionSummary(entry);
+
+  const meta = document.createElement("div");
+  meta.className = "agent-popup-meta";
+  const badge = document.createElement("span");
+  badge.className = "agent-popup-badge";
+  badge.textContent = badgeText;
+  const ts = document.createElement("span");
+  ts.textContent = entry.elapsed_ms !== undefined ? ("+" + fmt(entry.elapsed_ms) + " ms") : "live";
+  meta.append(badge, ts);
+
+  const bar = document.createElement("div");
+  bar.className = "agent-popup-bar";
+  bar.setAttribute("aria-hidden", "true");
+  const barFill = document.createElement("span");
+  bar.appendChild(barFill);
+
+  card.append(top, body, meta, bar);
+  stack.appendChild(card);
+
+  let removed = false;
+  const dismiss = () => {
+    if (removed) return;
+    removed = true;
+    card.classList.add("leaving");
+    setTimeout(() => card.remove(), 220);
+  };
+  const timer = setTimeout(dismiss, AGENT_POPUP_TTL_MS);
+  closeBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    clearTimeout(timer);
+    dismiss();
+  });
+  card.addEventListener("click", () => {
+    clearTimeout(timer);
+    dismiss();
+    if (opts && typeof opts.onClick === "function") opts.onClick();
+    else if (entry.stage && DEMO_STAGE_KEYS.has(entry.stage)) {
+      demo.selectedStage = entry.stage;
+      demo.manualStage = true;
+      renderPipeline();
+    }
+  });
+}
+
+function buildSparkPath(values) {
+  if (!values || !values.length) return "M0 24 L120 24";
+  const pts = values.length === 1 ? [0, values[0]] : values;
+  const max = Math.max(...pts, 0.0001);
+  return pts.map((v, i) => {
+    const x = (i / (pts.length - 1)) * 120;
+    const y = 24 - (Math.max(0, v) / max) * 20;
+    return (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1);
+  }).join(" ");
+}
+
+function updateExecutiveKpis() {
+  const states = ecoStates();
+  const names = Object.keys(states);
+  const doneNames = names.filter((n) => states[n].status !== "active");
+  const evs = visibleEvents();
+  const confSeries = [];
+  const evSeries = [];
+  const agSeries = [];
+  const seenAg = new Set();
+  for (let i = 0; i < evs.length; i++) {
+    const e = evs[i];
+    if (e.agent) seenAg.add(e.agent);
+    if (e.detail && e.detail.agent) seenAg.add(e.detail.agent);
+    agSeries.push(seenAg.size);
+    evSeries.push(i + 1);
+    const c = e.detail && e.detail.confidence;
+    if (c !== undefined && c !== null) confSeries.push(Number(c) || 0);
+  }
+  const agentsEl = $("#kpi-agents");
+  if (agentsEl) agentsEl.textContent = names.length + " / " + ECO_AGENTS.length;
+  const agentsSub = $("#kpi-agents-sub");
+  if (agentsSub) {
+    agentsSub.textContent = doneNames.length === ECO_AGENTS.length ? "All agents completed" : (names.length ? doneNames.length + " completed · " + (names.length - doneNames.length) + " active" : "Ready to stream");
+    agentsSub.className = "kpi-spark-sub " + (names.length ? "ok" : "muted");
+  }
+  const spAg = $("#kpi-spark-agents");
+  if (spAg) spAg.setAttribute("d", buildSparkPath(agSeries));
+
+  const evEl = $("#kpi-events");
+  if (evEl) evEl.textContent = String(evs.length);
+  const evSub = $("#kpi-events-sub");
+  if (evSub) {
+    const last = evs[evs.length - 1];
+    evSub.textContent = last && last.elapsed_ms !== undefined ? ("Elapsed " + fmt(last.elapsed_ms) + " ms") : "Waiting for run";
+    evSub.className = "kpi-spark-sub " + (evs.length ? "ok" : "muted");
+  }
+  const spEv = $("#kpi-spark-events");
+  if (spEv) spEv.setAttribute("d", buildSparkPath(evSeries));
+
+  const confs = doneNames.map((n) => Number(states[n].ev.detail.confidence) || 0);
+  const avg = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : null;
+  const confEl = $("#kpi-conf");
+  if (confEl) confEl.textContent = avg === null ? "—" : Math.round(avg * 100) + "%";
+  const confSub = $("#kpi-conf-sub");
+  if (confSub) {
+    confSub.textContent = avg === null ? "Independent judges" : ("Avg score " + avg.toFixed(2) + " across " + confs.length + " agents");
+    confSub.className = "kpi-spark-sub " + (avg === null ? "muted" : (avg >= 0.75 ? "ok" : "warn"));
+  }
+  const spConf = $("#kpi-spark-conf");
+  if (spConf) spConf.setAttribute("d", buildSparkPath(confSeries));
+
+  const decEl = $("#kpi-decision");
+  const decSub = $("#kpi-decision-sub");
+  const disp = demo.data && demo.data.assessment && demo.data.assessment.decision && demo.data.assessment.decision.disposition;
+  if (decEl) decEl.textContent = disp ? label(disp) : (demo.phase === "live" ? "Evaluating…" : "Pending");
+  if (decSub) {
+    if (disp === "accept") { decSub.textContent = "Audit ready · passed gates"; decSub.className = "kpi-spark-sub ok"; }
+    else if (disp === "conditional_accept") { decSub.textContent = "Accepted with conditions"; decSub.className = "kpi-spark-sub warn"; }
+    else if (disp === "reject") { decSub.textContent = "Blocked by hard gate"; decSub.className = "kpi-spark-sub bad"; }
+    else { decSub.textContent = "8-stage verification"; decSub.className = "kpi-spark-sub muted"; }
+  }
+  const spDec = $("#kpi-spark-decision");
+  if (spDec) spDec.setAttribute("d", buildSparkPath(disp ? [0.2, 0.45, 0.6, 0.72, 0.85, disp === "reject" ? 0.3 : 1] : [0, 0]));
+}
+
+function renderDemoConsole() {
+  const ul = $("#demo-console");
+  const st = $("#console-status");
+  if (!ul) return;
+  const evs = visibleEvents();
+  if (st) {
+    if (demo.phase === "live") st.textContent = "● Streaming step-by-step…";
+    else if (demo.playing) st.textContent = "● Replaying recorded events…";
+    else if (evs.length) st.textContent = evs.length + " trace lines";
+    else st.textContent = "Waiting for agent run…";
+  }
+  if (!evs.length) {
+    ul.innerHTML = '<li class="muted">> Waiting for deterministic pipeline output…</li>';
+    return;
+  }
+  ul.innerHTML = evs.map((ev) => {
+    const tone = popupToneFor(ev);
+    const ts = String(Math.round(Number(ev.elapsed_ms) || 0)).padStart(4, "0");
+    const det = detailText(ev.detail);
+    return '<li class="' + tone + '"><span class="c-ts">[' + ts + 'ms]</span>' +
+      '<span class="c-stage">[' + esc(ev.stage || "run") + ']</span>' +
+      '<span class="c-ev">' + esc(label(ev.event || "step")) + '</span>' +
+      (det ? ' — ' + esc(det) : "") + "</li>";
+  }).join("");
+  ul.scrollTop = ul.scrollHeight;
+}
+
+function updateTopbarStatus() {
+  const pill = $("#topbar-live-pill");
+  const dot = $("#topbar-live-dot");
+  const txt = $("#topbar-live-text");
+  if (!pill || !dot || !txt) return;
+  const activeTab = document.querySelector('.tab[aria-selected="true"]')?.getAttribute("data-tab") || "demo";
+  const crumb = $("#topbar-view-name");
+  const names = { demo: "Overview", assess: "Assess", portfolio: "Portfolio", extensions: "Extensions" };
+  if (crumb) {
+    if (activeTab === "demo") {
+      const viewNames = { workflow: "Overview · Pipeline", ecosystem: "Agent Network", datamodel: "Data Model", performance: "Performance" };
+      crumb.textContent = viewNames[demo.view] || "Overview";
+    } else {
+      crumb.textContent = names[activeTab] || label(activeTab);
+    }
+  }
+  if (demo.phase === "live") {
+    pill.className = "topbar-pill live"; dot.className = "live-dot live"; txt.textContent = "Live";
+  } else if (demo.playing || demo.phase === "replay") {
+    pill.className = "topbar-pill replay"; dot.className = "live-dot replay"; txt.textContent = "Replay";
+  } else if (demo.phase === "complete") {
+    pill.className = "topbar-pill live"; dot.className = "live-dot done"; txt.textContent = "Complete";
+  } else if (demo.phase === "error") {
+    pill.className = "topbar-pill"; dot.className = "live-dot error"; txt.textContent = "Error";
+  } else {
+    pill.className = "topbar-pill"; dot.className = "live-dot"; txt.textContent = "Idle";
+  }
+}
+
+$("#popup-toggle")?.addEventListener("click", () => {
+  agentPopupsEnabled = !agentPopupsEnabled;
+  const btn = $("#popup-toggle");
+  btn.setAttribute("aria-pressed", String(agentPopupsEnabled));
+  btn.textContent = agentPopupsEnabled ? "Pop-ups: ON" : "Pop-ups: OFF";
+  if (!agentPopupsEnabled) clearAgentPopups();
+});
+
+document.querySelectorAll("[data-jump-view]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const view = btn.getAttribute("data-jump-view");
+    const tabBtn = $("#tabbtn-demo");
+    if (tabBtn && tabBtn.getAttribute("aria-selected") !== "true") tabBtn.click();
+    const viewBtn = document.querySelector('[data-demo-view="' + view + '"]');
+    if (viewBtn) viewBtn.click();
+    document.querySelectorAll("[data-jump-view]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    const target = $("#demo-pipeline-title");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    updateTopbarStatus();
+  });
+});
 
 function stopReplayTimer() {
   if (demo.timer) { clearTimeout(demo.timer); demo.timer = null; }
@@ -2269,7 +2874,83 @@ async function fallbackDemo(fixture, seq) {
   }
 }
 
+let demoLiveDrainTimer = null;
+let demoLiveQueue = [];
+let demoPendingResult = null;
+let demoPendingFixture = null;
+
+function stopLiveDrain() {
+  if (demoLiveDrainTimer) { clearTimeout(demoLiveDrainTimer); demoLiveDrainTimer = null; }
+  demoLiveQueue = [];
+  demoPendingResult = null;
+  demoPendingFixture = null;
+  const skip = $("#demo-skip");
+  if (skip) skip.hidden = true;
+}
+
+function flushLiveQueueNow() {
+  if (demoLiveDrainTimer) { clearTimeout(demoLiveDrainTimer); demoLiveDrainTimer = null; }
+  while (demoLiveQueue.length) {
+    const entry = demoLiveQueue.shift();
+    demo.events.push(entry);
+    demo.cursor = demo.events.length - 1;
+    if (!demo.manualStage && DEMO_STAGE_KEYS.has(entry.stage)) demo.selectedStage = entry.stage;
+  }
+  const skip = $("#demo-skip");
+  if (skip) skip.hidden = true;
+  if (demoPendingResult) {
+    const data = demoPendingResult;
+    const fx = demoPendingFixture;
+    demoPendingResult = null;
+    demoPendingFixture = null;
+    if (demo.events.length && !demo.manualStage) demo.selectedStage = "final_gate";
+    applyDemoSnapshot(data, fx, "complete", "");
+    setDemoStatus("Live run complete - " + demo.events.length + " events, decision " + label(((data.assessment || {}).decision || {}).disposition || "n/a") + ".");
+  } else {
+    renderPipeline();
+  }
+}
+
+function drainNextLiveEvent(seq) {
+  demoLiveDrainTimer = null;
+  if (demo.streamSeq !== seq) return;
+  if (demoLiveQueue.length) {
+    const entry = demoLiveQueue.shift();
+    demo.events.push(entry);
+    demo.cursor = demo.events.length - 1;
+    if (!demo.manualStage && DEMO_STAGE_KEYS.has(entry.stage)) demo.selectedStage = entry.stage;
+    renderPipeline();
+    showAgentPopup(entry);
+    setDemoStatus("Running step " + demo.events.length + " — " + agentTitleFor(entry) + ": " + label(entry.event) + "…");
+    const skip = $("#demo-skip");
+    if (skip) skip.hidden = false;
+    demoLiveDrainTimer = setTimeout(() => drainNextLiveEvent(seq), DEMO_STEP_INTERVAL_MS);
+    return;
+  }
+  if (demoPendingResult) {
+    const data = demoPendingResult;
+    const fx = demoPendingFixture;
+    demoPendingResult = null;
+    demoPendingFixture = null;
+    const skip = $("#demo-skip");
+    if (skip) skip.hidden = true;
+    if (demo.events.length && !demo.manualStage) demo.selectedStage = "final_gate";
+    applyDemoSnapshot(data, fx, "complete", "");
+    const disp = ((data.assessment || {}).decision || {}).disposition || "n/a";
+    setDemoStatus("Live run complete - " + demo.events.length + " events, decision " + label(disp) + ".");
+    showAgentPopup({ stage: "final_gate", event: "decision_" + disp, elapsed_ms: (demo.events[demo.events.length - 1] || {}).elapsed_ms }, {
+      title: "Final Gate Decision",
+      body: "Assessment complete — " + label(disp) + " across " + demo.events.length + " audit events.",
+      tone: disp === "reject" ? "bad" : (disp === "accept" ? "ok" : "warn"),
+    });
+  }
+}
+
+$("#demo-skip")?.addEventListener("click", flushLiveQueueNow);
+
 function loadStream(fixture) {
+  stopLiveDrain();
+  clearAgentPopups();
   const seq = resetDemoForStream(fixture);
   if (typeof EventSource !== "function") { fallbackDemo(fixture, seq); return; }
   let es;
@@ -2286,27 +2967,25 @@ function loadStream(fixture) {
     if (!current()) return;
     let entry;
     try { entry = JSON.parse(ev.data); } catch (err) { return; }
-    demo.events.push(entry);
-    demo.cursor = demo.events.length - 1;
-    if (!demo.manualStage && DEMO_STAGE_KEYS.has(entry.stage)) demo.selectedStage = entry.stage;
-    renderPipeline();
+    demoLiveQueue.push(entry);
+    if (!demoLiveDrainTimer) drainNextLiveEvent(seq);
   });
   es.addEventListener("result", (ev) => {
     if (!current()) return;
     let data;
     try { data = JSON.parse(ev.data); } catch (err) {
-      finished = true; es.close(); showDemoError("Malformed result from stream."); return;
+      finished = true; es.close(); stopLiveDrain(); showDemoError("Malformed result from stream."); return;
     }
-    if (demo.events.length && !demo.manualStage) demo.selectedStage = "final_gate";
-    applyDemoSnapshot(data, fixture, "complete", "");
-    setDemoStatus("Live run complete - " + demo.events.length + " events, decision " + label(((data.assessment || {}).decision || {}).disposition || "n/a") + ".");
+    demoPendingResult = data;
+    demoPendingFixture = fixture;
+    if (!demoLiveDrainTimer) drainNextLiveEvent(seq);
   });
   es.addEventListener("done", () => {
     if (demo.streamSeq !== seq) return;
     finished = true;
     es.close();
     if (demo.es === es) demo.es = null;
-    if (demo.phase === "live" && demo.data) {
+    if (!demoLiveQueue.length && !demoPendingResult && demo.phase === "live" && demo.data) {
       demo.phase = "complete";
       renderPipeline();
     }
@@ -2317,6 +2996,7 @@ function loadStream(fixture) {
     if (ev && typeof ev.data === "string" && ev.data) {
       finished = true;
       es.close();
+      stopLiveDrain();
       if (demo.es === es) demo.es = null;
       let msg = "pipeline failed";
       try { msg = JSON.parse(ev.data).error || msg; } catch (err) { /* keep default */ }
@@ -2327,7 +3007,9 @@ function loadStream(fixture) {
     finished = true;
     es.close();
     if (demo.es === es) demo.es = null;
-    if (demo.data) {
+    if (demoPendingResult || demoLiveQueue.length) {
+      if (!demoLiveDrainTimer) drainNextLiveEvent(seq);
+    } else if (demo.data) {
       demo.phase = "complete";
       renderPipeline();
       updateControls();
@@ -2362,12 +3044,9 @@ function replayStep() {
   const ev = demo.events[demo.cursor];
   if (ev && DEMO_STAGE_KEYS.has(ev.stage)) demo.selectedStage = ev.stage;
   renderPipeline();
+  showAgentPopup(ev);
   setDemoStatus("Replaying recorded event " + (demo.cursor + 1) + " of " + demo.events.length + " (not live)…");
-  if (demo.cursor >= demo.events.length - 1) {
-    demo.timer = setTimeout(replayStep, 260);
-  } else {
-    demo.timer = setTimeout(replayStep, 260);
-  }
+  demo.timer = setTimeout(replayStep, DEMO_STEP_INTERVAL_MS);
 }
 
 function toggleReplay() {
@@ -2867,8 +3546,10 @@ $("#demo-next").addEventListener("click", () => {
   setDemoCursor(demo.cursor + 1);
 });
 $("#demo-reset").addEventListener("click", () => {
-  if (!demo.events.length) return;
+  if (!demo.events.length && !demoLiveQueue.length) return;
   stopReplayTimer();
+  stopLiveDrain();
+  clearAgentPopups();
   demo.cursor = demo.events.length - 1;
   demo.phase = demo.data ? "complete" : "step";
   demo.selectedStage = "final_gate";
@@ -3072,6 +3753,15 @@ function handleAssessEvent(kind, data) {
     assess.events.push(data);
     assess.cursor = assess.events.length - 1;
     renderAssessEventLog();
+    showAgentPopup(data, {
+      onClick: () => {
+        if (ASSESS_STAGE_KEYS.has(data.stage)) {
+          assess.selectedStage = data.stage;
+          assess.manualStage = true;
+          renderAssessPipeline();
+        }
+      },
+    });
     if (!assess.paused && !assess.manualStage) {
       if (ASSESS_STAGE_KEYS.has(data.stage)) {
         assess.selectedStage = data.stage;
