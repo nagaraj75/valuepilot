@@ -11,6 +11,7 @@ import base64
 import json
 import os
 import queue
+import secrets
 import sys
 import threading
 import time
@@ -145,19 +146,48 @@ RATE_LIMITS = {
     "assess": (20, 60),
     "login": (10, 300),
 }
-SECURITY_HEADERS = [
+DEFAULT_PUBLIC_URL = "https://valuepilot-nine.vercel.app"
+BASE_SECURITY_HEADERS = [
     ("X-Content-Type-Options", "nosniff"),
     ("X-Frame-Options", "DENY"),
     ("Referrer-Policy", "no-referrer"),
     ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"),
     ("Cross-Origin-Opener-Policy", "same-origin"),
+]
+SECURITY_HEADERS = [
+    *BASE_SECURITY_HEADERS,
     (
         "Content-Security-Policy",
-        "default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; "
-        "script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; "
+        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
         "base-uri 'self'; form-action 'self'",
     ),
 ]
+
+
+def _html_security_headers(nonce: str) -> list[tuple[str, str]]:
+    csp = (
+        f"default-src 'self'; img-src 'self' data:; "
+        f"style-src 'self' 'unsafe-inline'; "
+        f"style-src-elem 'self' 'nonce-{nonce}'; "
+        f"style-src-attr 'unsafe-inline'; "
+        f"script-src 'self' 'nonce-{nonce}'; "
+        f"connect-src 'self'; frame-ancestors 'none'; "
+        f"base-uri 'self'; form-action 'self'"
+    )
+    return [*BASE_SECURITY_HEADERS, ("Content-Security-Policy", csp)]
+
+
+def _public_origin(environ: dict[str, Any]) -> str:
+    configured = (os.environ.get("VALUEPILOT_PUBLIC_URL") or "").strip().rstrip("/")
+    if configured:
+        return configured
+    host = (environ.get("HTTP_X_FORWARDED_HOST") or environ.get("HTTP_HOST") or "").strip()
+    if host:
+        proto = (environ.get("HTTP_X_FORWARDED_PROTO") or environ.get("wsgi.url_scheme") or "https").split(",")[0].strip()
+        if proto in ("http", "https"):
+            return f"{proto}://{host}"
+    return DEFAULT_PUBLIC_URL
 
 
 class RequestError(Exception):
@@ -802,11 +832,47 @@ def _route(environ: dict[str, Any], start_response: Callable[..., Any]) -> Itera
         return _json_response(start_response, "200 OK", {"status": "ok"})
 
     if method in ("GET", "HEAD") and path in ("/", "/index.html"):
-        body = UI_HTML.encode("utf-8")
+        nonce = secrets.token_urlsafe(16)
+        rendered = (
+            UI_HTML.replace("<style>", f'<style nonce="{nonce}">', 1)
+            .replace("<script>", f'<script nonce="{nonce}">', 1)
+        )
+        body = rendered.encode("utf-8")
         headers = [
             ("Content-Type", "text/html; charset=utf-8"),
             ("Content-Length", str(len(body))),
             ("Cache-Control", "no-store"),
+            *_html_security_headers(nonce),
+        ]
+        start_response("200 OK", headers)
+        return [b""] if method == "HEAD" else [body]
+
+    if method in ("GET", "HEAD") and path == "/robots.txt":
+        origin = _public_origin(environ)
+        robots = f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {origin}/sitemap.xml\n"
+        body = robots.encode("utf-8")
+        headers = [
+            ("Content-Type", "text/plain; charset=utf-8"),
+            ("Content-Length", str(len(body))),
+            ("Cache-Control", "public, max-age=3600"),
+            *SECURITY_HEADERS,
+        ]
+        start_response("200 OK", headers)
+        return [b""] if method == "HEAD" else [body]
+
+    if method in ("GET", "HEAD") and path == "/sitemap.xml":
+        origin = _public_origin(environ)
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"  <url><loc>{origin}/</loc></url>\n"
+            "</urlset>\n"
+        )
+        body = xml.encode("utf-8")
+        headers = [
+            ("Content-Type", "application/xml; charset=utf-8"),
+            ("Content-Length", str(len(body))),
+            ("Cache-Control", "public, max-age=3600"),
             *SECURITY_HEADERS,
         ]
         start_response("200 OK", headers)

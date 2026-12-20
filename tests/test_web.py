@@ -258,6 +258,60 @@ class WebAppTest(unittest.TestCase):
         images = sorted(set(re.findall(r"/static/([A-Za-z0-9_.-]+)", html)))
         self.assertEqual(images, ["logo.png"])
 
+    def test_assess_auth_gate_state_f01(self) -> None:
+        status, _, body, _ = self.request("GET", "/")
+        self.assertEqual(status, "200 OK")
+        html = body.decode("utf-8")
+        self.assertIn('phase: "idle", // idle | auth_required |', html)
+        self.assertIn("function resetAssessToAuthRequired()", html)
+        self.assertIn("Sign in to start an assessment.", html)
+        self.assertIn("Sign in required to run and save assessments.", html)
+        self.assertIn('if (assess.phase === "auth_required")', html)
+
+    def test_logo_accessibility_and_seo_meta_f02_f03(self) -> None:
+        status, _, body, _ = self.request("GET", "/")
+        self.assertEqual(status, "200 OK")
+        html = body.decode("utf-8")
+        self.assertIn('class="logo" src="/static/logo.png" width="42" height="42" alt="" aria-hidden="true"', html)
+        self.assertIn('<meta name="description"', html)
+        self.assertIn('<link rel="canonical" href="/">', html)
+
+    def test_robots_and_sitemap_f03(self) -> None:
+        status, headers, body, _ = self.request("GET", "/robots.txt")
+        self.assertEqual(status, "200 OK")
+        self.assertIn("text/plain", headers["Content-Type"])
+        robots = body.decode("utf-8")
+        self.assertIn("Disallow: /api/", robots)
+        self.assertIn("Sitemap:", robots)
+
+        status, headers, body, _ = self.request("GET", "/sitemap.xml")
+        self.assertEqual(status, "200 OK")
+        self.assertIn("application/xml", headers["Content-Type"])
+        sitemap = body.decode("utf-8")
+        self.assertIn("<urlset", sitemap)
+        self.assertIn("<loc>", sitemap)
+        self.assertNotIn("/api/", sitemap)
+        self.assertNotIn("/portfolio", sitemap)
+
+    def test_csp_nonce_hardening_f04(self) -> None:
+        status1, headers1, body1, _ = self.request("GET", "/")
+        status2, headers2, _, _ = self.request("GET", "/")
+        self.assertEqual(status1, "200 OK")
+        self.assertEqual(status2, "200 OK")
+        csp1 = headers1["Content-Security-Policy"]
+        csp2 = headers2["Content-Security-Policy"]
+        m1 = re.search(r"script-src 'self' 'nonce-([^']+)'", csp1)
+        m2 = re.search(r"script-src 'self' 'nonce-([^']+)'", csp2)
+        self.assertIsNotNone(m1)
+        self.assertIsNotNone(m2)
+        self.assertNotEqual(m1.group(1), m2.group(1))
+        self.assertNotIn("script-src 'unsafe-inline'", csp1)
+        self.assertIn(f"style-src-elem 'self' 'nonce-{m1.group(1)}'", csp1)
+        html = body1.decode("utf-8")
+        self.assertIn(f'<style nonce="{m1.group(1)}">', html)
+        self.assertIn(f'<script nonce="{m1.group(1)}">', html)
+        self.assertIsNone(re.search(r"\bon(click|change|input|submit|load|error|keydown|keyup)=", html, re.I))
+
     def test_demo_returns_assessment_without_persisting(self) -> None:
         status, _, _, data = self.request("GET", "/api/demo", query="fixture=onboarding")
         self.assertEqual(status, "200 OK")

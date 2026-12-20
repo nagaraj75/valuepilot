@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Measure the real business value of shipped work — 8 stages, 10 agents, independent verification, and a governed final decision.">
+<link rel="canonical" href="/">
 <title>ValuePilot — Value Intelligence</title>
 <link rel="icon" type="image/png" href="/static/logo.png">
 <style>
@@ -457,7 +459,7 @@
 <header class="top">
   <div class="wrap">
     <div class="brandrow">
-      <div class="brand"><img class="logo" src="/static/logo.png" width="42" height="42" alt=""> ValuePilot</div>
+      <div class="brand"><img class="logo" src="/static/logo.png" width="42" height="42" alt="" aria-hidden="true"> ValuePilot</div>
       <div class="header-side">
       <nav class="tabs" role="tablist" aria-label="ValuePilot views">
         <button class="tab" id="tabbtn-demo" role="tab" aria-selected="true" aria-controls="tab-demo" data-tab="demo" type="button">Demo</button>
@@ -2700,6 +2702,13 @@ function closeAuth() {
   if (!dlg) return;
   if (typeof dlg.close === "function" && dlg.open) dlg.close();
   else dlg.removeAttribute("open");
+  if (assess.phase === "auth_required") {
+    const pipeline = $("#assess-pipeline");
+    if (pipeline) pipeline.hidden = true;
+    updateAssessPauseButton();
+    updateAssessProgress();
+    $("#status").textContent = "Sign in required to run and save assessments.";
+  }
 }
 
 async function refreshAuthView() {
@@ -2926,14 +2935,36 @@ const assess = {
   data: null,
   events: [],
   cursor: -1,
-  phase: "idle", // idle | live | complete | error | snapshot
+  phase: "idle", // idle | auth_required | live | complete | error | snapshot
   selectedStage: null,
   paused: false,
   currentRequestId: "",
 };
 
+function resetAssessToAuthRequired() {
+  assess.streamSeq += 1;
+  assess.es?.close?.();
+  assess.es = null;
+  assess.data = null;
+  assess.events = [];
+  assess.cursor = -1;
+  assess.phase = "auth_required";
+  assess.selectedStage = null;
+  assess.paused = false;
+  setBusy(false);
+  const pipeline = $("#assess-pipeline");
+  if (pipeline) pipeline.hidden = true;
+  renderAssessPipeline();
+  $("#status").textContent = "Sign in required to run and save assessments.";
+  openAuth("Sign in to run and save assessments.");
+}
+
 function runAssessStream(payload) {
   if (busy) return;
+  if (authState.info && authState.info.configured !== false && !authState.info.authenticated) {
+    resetAssessToAuthRequired();
+    return;
+  }
   const seq = ++assess.streamSeq;
   assess.es?.close?.();
   assess.es = null;
@@ -2971,8 +3002,7 @@ async function useFetchStream(url, payload, seq) {
     if (requestId) assess.currentRequestId = requestId;
 
     if (res.status === 401) {
-      openAuth("Sign in to run and save assessments.");
-      $("#status").textContent = "Sign in required to run and save assessments.";
+      resetAssessToAuthRequired();
       return;
     }
     if (!res.ok) {
@@ -3268,7 +3298,7 @@ function showFinalGatePanel(panel, data, stageData) {
     html += '<h5>Follow-ups</h5><ul class="clean">' + followUps.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>';
   }
   
-  html += '<div style="margin-top:16px"><label class="check" style="margin-bottom:8px;display:block"><input type="checkbox" id="fg-override" onchange="toggleOverride()"> Override decision</label>';
+  html += '<div style="margin-top:16px"><label class="check" style="margin-bottom:8px;display:block"><input type="checkbox" id="fg-override"> Override decision</label>';
   html += '<div id="fg-override-fields" style="display:none;margin-top:8px">';
   html += '<div class="field"><label>Disposition</label><select id="fg-disp"><option value="accept"' + (disp==="accept"?" selected":"") + '>Accept</option><option value="conditional_accept"' + (disp==="conditional_accept"?" selected":"") + '>Conditional Accept</option><option value="reject"' + (disp==="reject"?" selected":"") + '>Reject</option><option value="defer"' + (disp==="defer"?" selected":"") + '>Defer</option></select></div>';
   html += '<div class="field"><label>Justification (required for override)</label><textarea id="fg-just" rows="3" placeholder="Explain the reason for overriding the automated decision..."></textarea></div>';
@@ -3289,6 +3319,7 @@ function showFinalGatePanel(panel, data, stageData) {
   // Load existing comments
   loadFinalGateComments();
   
+  $("#fg-override").addEventListener("change", toggleOverride);
   $("#fg-approve").addEventListener("click", () => {
     const override = $("#fg-override").checked;
     if (override) {
@@ -3766,7 +3797,7 @@ function renderWhatIfPanel() {
         <div style="font-weight:600;margin-bottom:8px">${esc(metricName)}</div>
         <div class="field-grid" style="gap:8px">
           <div class="field"><label>Pre (fixed)</label><input type="number" step="any" value="${fmt(currentPre)}" disabled></div>
-          <div class="field"><label>Post (editable)</label><input type="number" step="any" id="whatif-${metricName}" value="${fmt(currentPost)}" onchange="updateWhatIf('${metricName}', this.value)"></div>
+          <div class="field"><label>Post (editable)</label><input type="number" step="any" id="whatif-${metricName}" value="${fmt(currentPost)}"></div>
           <div class="field"><label>Target</label><input type="number" value="${fmt(target)}" disabled></div>
           <div class="field"><label>Direction</label><input type="text" value="${esc(direction)}" disabled></div>
         </div>
@@ -4064,7 +4095,8 @@ function updateAssessProgress() {
     if (assess.phase === "live") text.textContent = "Stage " + (done + 1) + " of " + total;
     else if (assess.phase === "complete") text.textContent = "Complete";
     else if (assess.phase === "error") text.textContent = "Error";
-    else text.textContent = "Initializing…";
+    else if (assess.phase === "auth_required") text.textContent = "Sign in required";
+    else text.textContent = "Idle";
   }
 }
 
@@ -4146,7 +4178,12 @@ function renderAssessEventLog() {
       : "";
   }
   if (!assess.events.length) {
-    log.innerHTML = '<li class="event-empty muted">' + (assess.phase === "live" ? "Waiting for the first audit event…" : "No events yet. Click Run assessment to start.") + "</li>";
+    const emptyMsg = assess.phase === "live"
+      ? "Waiting for the first audit event…"
+      : (assess.phase === "auth_required"
+        ? "Sign in to start an assessment."
+        : "No events yet. Click Run assessment to start.");
+    log.innerHTML = '<li class="event-empty muted">' + emptyMsg + "</li>";
     return;
   }
   log.innerHTML = assess.events.map((ev, i) => {
