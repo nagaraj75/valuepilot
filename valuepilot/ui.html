@@ -298,7 +298,45 @@
   .stage-btn[data-state="skipped"] .stage-num { background: var(--muted); }
   .stage-btn .nm { font-size: 13px; font-weight: 600; color: var(--ink); }
   .stage-btn .meta { font-size: 11px; color: var(--muted); line-height: 1.3; }
-  
+  .stage-check { margin-left: auto; color: var(--ok); font-weight: 800; font-size: 12px; }
+
+  /* Agent ecosystem view (Demo) */
+  .eco-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .eco-diagram { background: #0b1220; border: 1px solid #1e2f4f; border-radius: 12px; padding: 6px; }
+  #eco-svg { display: block; width: 100%; height: auto; }
+  .eco-node { cursor: pointer; }
+  .eco-card { fill: #14243f; stroke: #334763; stroke-width: 1.5; transition: stroke .25s ease; }
+  .eco-ndot { fill: #475569; transition: fill .25s ease; }
+  .eco-node:hover .eco-card { stroke: #60a5fa; }
+  .eco-node[data-status="active"] .eco-card { stroke: #3b82f6; }
+  .eco-node[data-status="active"] .eco-ndot { fill: #3b82f6; animation: eco-blink 1s ease-in-out infinite; }
+  .eco-node[data-status="ok"] .eco-card { stroke: #22c55e; }
+  .eco-node[data-status="ok"] .eco-ndot { fill: #22c55e; }
+  .eco-node[data-status="warn"] .eco-card { stroke: #f59e0b; }
+  .eco-node[data-status="warn"] .eco-ndot { fill: #f59e0b; }
+  .eco-node[data-status="bad"] .eco-card { stroke: #ef4444; }
+  .eco-node[data-status="bad"] .eco-ndot { fill: #ef4444; }
+  .eco-name { fill: #e2e8f0; font-size: 11.5px; font-weight: 700; }
+  .eco-role { fill: #8296b8; font-size: 8.5px; }
+  .eco-hub-card { fill: #0f2b57; stroke: #60a5fa; stroke-width: 2; }
+  .eco-hub-name { fill: #ffffff; font-size: 11px; font-weight: 800; letter-spacing: .05em; }
+  .eco-hub-role { fill: #93c5fd; font-size: 8.5px; }
+  .eco-edge { stroke: #2b3f63; stroke-width: 1.5; }
+  .eco-flow { stroke: #60a5fa; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+  @keyframes eco-blink { 50% { opacity: .3; } }
+  .eco-activity { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 432px; overflow: auto; }
+  .eco-card-btn { display: flex; gap: 10px; align-items: center; width: 100%; font: inherit; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 10px; cursor: pointer; transition: border-color .18s ease, background .18s ease; }
+  .eco-card-btn:hover { border-color: var(--accent); }
+  .eco-card-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .eco-card-btn .eco-meta { display: block; color: var(--muted); font-size: 12px; }
+  .eco-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #14243f; font-size: 15px; flex: none; }
+  .eco-dot { width: 9px; height: 9px; border-radius: 999px; background: #cbd5e1; margin-left: auto; flex: none; }
+  .eco-dot[data-status="active"] { background: #2563eb; animation: eco-blink 1s ease-in-out infinite; }
+  .eco-dot[data-status="ok"] { background: #16a34a; }
+  .eco-dot[data-status="warn"] { background: #d97706; }
+  .eco-dot[data-status="bad"] { background: #dc2626; }
+  @media (max-width: 900px) { .eco-grid { grid-template-columns: 1fr; } }
+
   .pipeline-content { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
   .event-stream-panel, .stage-detail-panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; display: flex; flex-direction: column; min-height: 380px; }
   .panel-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); background: #fbfcff; border-radius: 12px 12px 0 0; }
@@ -406,18 +444,36 @@
           <p class="sub" style="margin:0">Stages light up as audit events stream in. Prev and Next step through the recorded event trail; Replay walks those recorded events explicitly.</p>
         </div>
         <div class="row">
+          <div class="seg" role="group" aria-label="Pipeline view">
+            <button class="segbtn" type="button" data-demo-view="workflow" aria-pressed="true">Workflow</button>
+            <button class="segbtn" type="button" data-demo-view="ecosystem" aria-pressed="false">Ecosystem</button>
+          </div>
           <button id="demo-prev" class="btn small" type="button" disabled>← Prev event</button>
           <button id="demo-next" class="btn small" type="button" disabled>Next event →</button>
         </div>
       </div>
       <div class="demo-progress" aria-hidden="true"><span id="demo-progress-fill"></span></div>
-      <ol id="demo-stages" class="stages" aria-label="Pipeline stages"></ol>
-      <div class="pipeline-grid">
-        <div class="event-log-wrap">
-          <div class="toolbar"><h4>Event stream</h4><span id="demo-event-count" class="muted" style="font-size:12px"></span></div>
-          <ol id="demo-event-log" class="event-log" aria-label="Pipeline audit events"></ol>
+      <div id="demo-view-workflow">
+        <ol id="demo-stages" class="stages" aria-label="Pipeline stages"></ol>
+        <div class="pipeline-grid">
+          <div class="event-log-wrap">
+            <div class="toolbar"><h4>Event stream</h4><span id="demo-event-count" class="muted" style="font-size:12px"></span></div>
+            <ol id="demo-event-log" class="event-log" aria-label="Pipeline audit events"></ol>
+          </div>
+          <div id="demo-stage-detail" class="stage-detail" aria-live="polite"></div>
         </div>
-        <div id="demo-stage-detail" class="stage-detail" aria-live="polite"></div>
+      </div>
+      <div id="demo-view-ecosystem" hidden>
+        <div class="eco-grid">
+          <div class="eco-diagram">
+            <svg id="eco-svg" viewBox="0 0 660 470" role="img" aria-label="Agent ecosystem: a central orchestrator connected to ten specialist agents"></svg>
+          </div>
+          <div class="eco-side">
+            <div class="toolbar" style="margin-bottom:8px"><h4 style="margin:0">Agent activity</h4><span id="eco-count" class="muted" style="font-size:12px"></span></div>
+            <ol id="eco-activity" class="eco-activity" aria-label="Agent activity feed"></ol>
+          </div>
+        </div>
+        <div id="eco-detail" class="stage-detail" aria-live="polite" style="margin-top:12px"></div>
       </div>
     </section>
 
@@ -894,6 +950,30 @@ const AGENT_TITLES = {
   final_gate: "Final gate agent",
   agent_performance: "Agent performance (learning)",
 };
+const AGENT_ROLES = {
+  understanding: "Problem validator",
+  decomposition: "Outcome architect",
+  planning: "Contract builder",
+  execution: "Evidence climber",
+  attribution: "Delta analyst",
+  challenge: "Adversarial judge",
+  refinement: "Remediation planner",
+  verification: "Independent recomputer",
+  final_gate: "Governed decision",
+  agent_performance: "Learning loop",
+};
+const AGENT_SHORT = {
+  understanding: "Understanding", decomposition: "Decomposition", planning: "Planning",
+  execution: "Execution", attribution: "Attribution", challenge: "Challenge",
+  refinement: "Refinement", verification: "Verification", final_gate: "Final gate",
+  agent_performance: "Learning loop",
+};
+const AGENT_EMOJI = {
+  understanding: "🔍", decomposition: "🧩", planning: "📋", execution: "⚙️",
+  attribution: "📈", challenge: "⚖️", refinement: "🔧", verification: "✅",
+  final_gate: "🛡️", agent_performance: "🔄",
+};
+const ECO_AGENTS = Object.keys(AGENT_ROLES);
 const DEMO_STAGE_KEYS = new Set(DEMO_STAGES.map((s) => s.key));
 const demo = {
   fixture: "onboarding",
@@ -904,6 +984,8 @@ const demo = {
   phase: "idle",
   selectedStage: null,
   manualStage: false,
+  view: "workflow",
+  selectedAgent: null,
   playing: false,
   timer: null,
   es: null,
@@ -1142,7 +1224,8 @@ function renderDemoStages() {
     if (state === "skipped" && info.state === "skipped") meta = "Not needed in this run";
     return '<li><button type="button" class="stage-btn" data-stage-index="' + i + '" data-state="' + state + '"' +
       (demo.selectedStage === stage.key ? ' aria-pressed="true"' : "") + ">" +
-      '<span class="row1"><span class="stage-num">' + (stage.number || "↻") + '</span><span class="nm">' + esc(stage.label) + "</span></span>" +
+      '<span class="row1"><span class="stage-num">' + (stage.number || "↻") + '</span><span class="nm">' + esc(stage.label) + "</span>" +
+        (state === "done" ? '<span class="stage-check" aria-hidden="true">✓</span>' : "") + "</span>" +
       '<span class="meta">' + esc(meta) + "</span></button></li>";
   }).join("");
   ol.querySelectorAll(".stage-btn").forEach((btn) => {
@@ -1240,6 +1323,169 @@ function renderProgress() {
   fill.style.width = (count / DEMO_STAGES.length * 100) + "%";
 }
 
+/* Agent ecosystem view: hub-and-spoke diagram + activity feed driven by the same audit trail */
+const eco = { built: false, seen: 0, flows: {}, coords: {}, nodes: {} };
+
+function buildEcosystem() {
+  const svg = $("#eco-svg");
+  if (!svg || eco.built) return;
+  const CX = 330, CY = 230, RX = 255, RY = 170, NW = 132, NH = 46;
+  const pos = {};
+  ECO_AGENTS.forEach((k, i) => {
+    const t = (-90 + i * 36) * Math.PI / 180;
+    pos[k] = [CX + RX * Math.cos(t), CY + RY * Math.sin(t)];
+  });
+  let html = "";
+  for (const k of ECO_AGENTS) {
+    const p = pos[k];
+    html += '<line class="eco-edge" x1="' + CX + '" y1="' + CY + '" x2="' + p[0] + '" y2="' + p[1] + '"/>' +
+      '<line class="eco-flow" data-flow="' + k + '" x1="' + CX + '" y1="' + CY + '" x2="' + p[0] + '" y2="' + p[1] + '"/>';
+  }
+  html += '<g class="eco-hub" transform="translate(' + CX + ' ' + CY + ')">' +
+    '<rect class="eco-hub-card" x="-84" y="-33" width="168" height="66" rx="10"/>' +
+    '<text x="0" y="-9" text-anchor="middle" font-size="17">🤖</text>' +
+    '<text class="eco-hub-name" x="0" y="10" text-anchor="middle">CENTRAL ORCHESTRATOR</text>' +
+    '<text class="eco-hub-role" x="0" y="24" text-anchor="middle">task router · 10 agents</text>' +
+    "</g>";
+  ECO_AGENTS.forEach((k) => {
+    const p = pos[k];
+    html += '<g class="eco-node" data-agent="' + k + '" data-status="idle" transform="translate(' + p[0] + ' ' + p[1] + ')">' +
+      '<rect class="eco-card" x="' + (-NW / 2) + '" y="' + (-NH / 2) + '" width="' + NW + '" height="' + NH + '" rx="8"/>' +
+      '<circle class="eco-ndot" cx="' + (NW / 2 - 9) + '" cy="' + (-NH / 2 + 9) + '" r="4.5"/>' +
+      '<text x="-54" y="5" font-size="14" text-anchor="middle">' + AGENT_EMOJI[k] + "</text>" +
+      '<text class="eco-name" x="6" y="-2" text-anchor="middle">' + AGENT_SHORT[k] + "</text>" +
+      '<text class="eco-role" x="6" y="11" text-anchor="middle">' + AGENT_ROLES[k] + "</text>" +
+      "</g>";
+  });
+  svg.innerHTML = html;
+  for (const k of ECO_AGENTS) {
+    eco.flows[k] = svg.querySelector('[data-flow="' + k + '"]');
+    eco.coords[k] = [CX, CY, pos[k][0], pos[k][1]];
+    eco.nodes[k] = svg.querySelector('[data-agent="' + k + '"]');
+  }
+  eco.built = true;
+}
+
+function ecoStates() {
+  const states = {};
+  for (const ev of visibleEvents()) {
+    if (ev.event !== "agent_started" && ev.event !== "agent_completed") continue;
+    const d = ev.detail || {};
+    if (!AGENT_ROLES[d.agent]) continue;
+    states[d.agent] = ev.event === "agent_started"
+      ? { status: "active", ev: ev }
+      : { status: d.status === "complete" ? "ok" : d.status === "awaiting_review" ? "warn" : "bad", ev: ev };
+  }
+  return states;
+}
+
+function pulseFlow(key, dir) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const line = eco.flows[key], c = eco.coords[key];
+  if (!line || !line.animate || !c) return;
+  const L = Math.hypot(c[2] - c[0], c[3] - c[1]);
+  const pad = 16;
+  line.style.strokeDasharray = "16 " + (L + 32);
+  const from = dir > 0 ? pad : -(L + pad);
+  const to = dir > 0 ? -(L + pad) : pad;
+  line.animate(
+    [{ strokeDashoffset: from, opacity: 1 }, { strokeDashoffset: to, opacity: 1 }],
+    { duration: 600, easing: "linear" }
+  );
+}
+
+function renderEcoActivity(states) {
+  const ol = $("#eco-activity");
+  if (!ol) return;
+  const keys = Object.keys(states).sort((a, b) => (states[b].ev.elapsed_ms || 0) - (states[a].ev.elapsed_ms || 0));
+  const count = $("#eco-count");
+  if (count) count.textContent = keys.length ? keys.length + " / 10 agents engaged" : "";
+  if (!keys.length) {
+    ol.innerHTML = '<li class="sub" style="margin:0">Activity appears here as the orchestrator dispatches agents…</li>';
+    return;
+  }
+  ol.innerHTML = keys.slice(0, 10).map((k) => {
+    const st = states[k], d = st.ev.detail || {};
+    const stage = DEMO_STAGES.find((s) => s.key === st.ev.stage);
+    const action = st.ev.event === "agent_started"
+      ? "Running " + (stage ? stage.label : st.ev.stage)
+      : label(d.status) + " · conf " + fmt(d.confidence) + " · " + fmt(d.duration_ms) + " ms";
+    return '<li><button type="button" class="eco-card-btn" data-agent="' + k + '" aria-pressed="' + (demo.selectedAgent === k) + '">' +
+      '<span class="eco-ico" aria-hidden="true">' + AGENT_EMOJI[k] + "</span>" +
+      '<span style="min-width:0"><strong style="font-size:13px">' + esc(AGENT_TITLES[k]) + "</strong>" +
+      '<span class="eco-meta">' + action + " · +" + fmt(st.ev.elapsed_ms) + " ms</span></span>" +
+      '<span class="eco-dot" data-status="' + st.status + '" aria-hidden="true"></span>' +
+      "</button></li>";
+  }).join("");
+}
+
+function renderEcoDetail(states) {
+  const box = $("#eco-detail");
+  if (!box) return;
+  const k = demo.selectedAgent;
+  if (!k) {
+    box.innerHTML = '<p class="sub" style="margin:0">Select an agent node or an activity card to inspect its live status, confidence, duration, and findings.</p>';
+    return;
+  }
+  const st = states[k];
+  const d = (st && st.ev.detail) || {};
+  const a = (demo.data && demo.data.assessment) || {};
+  const out = (a.agent_outputs || {})[k];
+  const stage = DEMO_STAGES.find((s) => (s.agents || []).indexOf(k) >= 0);
+  const status = st ? st.status : "idle";
+  const chipCls = status === "ok" ? "ok" : status === "bad" ? "bad" : status === "active" ? "info" : "";
+  const statusText = status === "active" ? "Running…"
+    : status === "ok" ? "Complete"
+    : status === "idle" ? "Not started"
+    : label(d.status || status);
+  let html = '<div class="stage-detail-head"><div><div class="stage-kicker">' +
+    (stage ? (stage.number ? "Stage " + stage.number + " · " + esc(stage.label) : esc(stage.label)) : "Agent") +
+    '</div><h4>' + esc(AGENT_TITLES[k]) + '</h4><p class="sub">' + esc(AGENT_ROLES[k]) + "</p></div>" +
+    '<span class="chip ' + chipCls + '">' + statusText + "</span></div>";
+  const chips = [];
+  if (d.confidence !== undefined) chips.push('<span class="chip info">confidence ' + fmt(d.confidence) + "</span>");
+  if (d.duration_ms !== undefined) chips.push('<span class="chip">' + fmt(d.duration_ms) + " ms</span>");
+  if (d.recommendation) chips.push('<span class="chip">' + label(d.recommendation) + "</span>");
+  if (d.instance) chips.push('<span class="chip">' + esc(d.instance) + "</span>");
+  if (chips.length) html += '<div class="row" style="margin-top:10px;gap:8px">' + chips.join("") + "</div>";
+  if (out) {
+    html += agentFacts(k, out.data || {});
+    const fs = out.findings || [];
+    if (fs.length) {
+      html += '<ul class="clean" style="margin-top:8px">' + fs.slice(0, 5).map((f) => "<li>" + esc(f) + "</li>").join("") +
+        (fs.length > 5 ? '<li class="muted">+' + (fs.length - 5) + " more findings in the audit trail</li>" : "") + "</ul>";
+    }
+  } else if (st) {
+    html += '<p class="sub" style="margin-top:10px">Started at +' + fmt(st.ev.elapsed_ms) + " ms — output lands when the agent completes.</p>";
+  } else {
+    html += '<p class="sub" style="margin-top:10px">This agent has not run yet in the current view.</p>';
+  }
+  box.innerHTML = html;
+}
+
+function updateEcosystem() {
+  if (!eco.built) buildEcosystem();
+  const vis = visibleEvents();
+  const grew = vis.length > eco.seen;
+  const from = eco.seen;
+  eco.seen = vis.length;
+  const states = ecoStates();
+  for (const k of ECO_AGENTS) {
+    const g = eco.nodes[k];
+    if (g) g.setAttribute("data-status", (states[k] && states[k].status) || "idle");
+  }
+  if (grew) {
+    for (let i = from; i < vis.length; i++) {
+      const ev = vis[i];
+      if (ev.event !== "agent_started" && ev.event !== "agent_completed") continue;
+      const k = (ev.detail || {}).agent;
+      if (eco.flows[k]) pulseFlow(k, ev.event === "agent_started" ? 1 : -1);
+    }
+  }
+  renderEcoActivity(states);
+  renderEcoDetail(states);
+}
+
 function updateStreamIndicators() {
   const dot = $("#live-dot");
   const mode = $("#live-mode-label");
@@ -1310,6 +1556,7 @@ function renderPipeline() {
   renderEventLog();
   renderStageDetail();
   renderProgress();
+  if (demo.view === "ecosystem") updateEcosystem();
   updateStreamIndicators();
   updateControls();
 }
@@ -1500,6 +1747,7 @@ function resetDemoForStream(fixture) {
   demo.phase = "live";
   demo.selectedStage = null;
   demo.manualStage = false;
+  demo.selectedAgent = null;
   demo.errorMessage = "";
   document.querySelectorAll("[data-demo-fixture]").forEach((b) => {
     b.setAttribute("aria-pressed", b.getAttribute("data-demo-fixture") === fixture ? "true" : "false");
@@ -2081,6 +2329,34 @@ document.querySelectorAll(".tab").forEach((btn, i, all) => {
 
 document.querySelectorAll("[data-demo-fixture]").forEach((btn) => {
   btn.addEventListener("click", () => selectDemoFixture(btn.getAttribute("data-demo-fixture")));
+});
+document.querySelectorAll("[data-demo-view]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    demo.view = btn.getAttribute("data-demo-view");
+    document.querySelectorAll("[data-demo-view]").forEach((b) =>
+      b.setAttribute("aria-pressed", b.getAttribute("data-demo-view") === demo.view ? "true" : "false"));
+    const wf = $("#demo-view-workflow");
+    const ecoPanel = $("#demo-view-ecosystem");
+    if (wf) wf.hidden = demo.view !== "workflow";
+    if (ecoPanel) ecoPanel.hidden = demo.view !== "ecosystem";
+    if (demo.view === "ecosystem") {
+      eco.seen = visibleEvents().length; // catch up states without replaying old pulses
+      updateEcosystem();
+    }
+    renderPipeline();
+  });
+});
+$("#eco-activity").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-agent]");
+  if (!btn) return;
+  demo.selectedAgent = btn.getAttribute("data-agent");
+  updateEcosystem();
+});
+$("#eco-svg").addEventListener("click", (e) => {
+  const node = e.target.closest("[data-agent]");
+  if (!node) return;
+  demo.selectedAgent = node.getAttribute("data-agent");
+  updateEcosystem();
 });
 $("#demo-play").addEventListener("click", toggleReplay);
 $("#demo-prev").addEventListener("click", () => {
@@ -3355,7 +3631,8 @@ function renderAssessStages() {
     if (state === "skipped" && info.state === "skipped") meta = "Not needed in this run";
     return '<li><button type="button" class="stage-btn" data-stage-index="' + i + '" data-state="' + state + '"' +
       (assess.selectedStage === stage.key ? ' aria-pressed="true"' : "") + ">" +
-      '<span class="row1"><span class="stage-num">' + (stage.number || "↻") + '</span><span class="nm">' + esc(stage.label) + "</span></span>" +
+      '<span class="row1"><span class="stage-num">' + (stage.number || "↻") + '</span><span class="nm">' + esc(stage.label) + "</span>" +
+        (state === "done" ? '<span class="stage-check" aria-hidden="true">✓</span>' : "") + "</span>" +
       '<span class="meta">' + esc(meta) + "</span></button></li>";
   }).join("");
   ol.querySelectorAll(".stage-btn").forEach((btn) => {
