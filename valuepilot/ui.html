@@ -7,18 +7,21 @@
 <link rel="icon" type="image/png" href="/static/logo.png">
 <style>
   :root {
-    --bg: #f3f5fb; --surface: #ffffff; --ink: #0f172a; --muted: #52607a;
-    --line: #e2e8f0; --accent: #4338ca; --accent-soft: #eef2ff;
-    --ok: #047857; --ok-bg: #ecfdf5; --warn: #b45309; --warn-bg: #fffbeb;
-    --bad: #b91c1c; --bad-bg: #fef2f2; --info: #1d4ed8; --info-bg: #eff6ff;
-    --radius: 14px; --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .05);
+    --bg: #0f172a; --surface: #1e293b; --ink: #f1f5f9; --muted: #94a3b8;
+    --line: #475569; --accent: #63b3e8; --accent-soft: #eff6ff;
+    --ok: #10b981; --ok-bg: #052e16; --warn: #f59e0b; --warn-bg: #321405;
+    --bad: #ef4444; --bad-bg: #450a03; --info: #3b82f6; --info-bg: #1e40af;
+    --radius: 14px; --shadow: 0 1px 2px rgba(15, 23, 42, .12), 0 8px 24px rgba(15, 23, 42, .2);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  /* ✅ a11y: keep tab + auth button contrast on dark navy */
+  #tabbtn-portfolio, #tabbtn-assess, #tabbtn-ecosystem, #tabbtn-datamodel, #tabbtn-performance { color: var(--ink) !important; }
+  #auth-btn { color: var(--ink) !important; }
   body {
     margin: 0; color: var(--ink); background:
-      radial-gradient(900px 420px at 85% -10%, #e0e7ff 0%, transparent 55%),
-      radial-gradient(700px 360px at -10% 10%, #ccfbf1 0%, transparent 50%), var(--bg);
+      radial-gradient(900px 420px at 85% -10%, #0f172a 0%, #0a0e17 55%),
+      radial-gradient(700px 360px at -10% 10%, #1e293b 0%, transparent 50%);
     font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   }
   .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
@@ -27,12 +30,12 @@
   .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
   .logo { display: block; width: 42px; height: 42px; border-radius: 10px; object-fit: contain; }
   .tag { margin: 6px 0 0; color: var(--muted); max-width: 720px; }
-  .tabs { display: flex; gap: 6px; background: #e8ecf7; padding: 4px; border-radius: 12px; }
+  .tabs { display: flex; gap: 6px; background: #0f172a; padding: 4px; border-radius: 12px; }
   .tab {
     font: inherit; font-weight: 650; font-size: 13.5px; color: var(--muted); cursor: pointer;
     background: transparent; border: 0; border-radius: 9px; padding: 7px 14px;
   }
-  .tab[aria-selected="true"] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+  .tab[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
   .tab:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible {
     outline: 3px solid #a5b4fc; outline-offset: 2px;
   }
@@ -123,10 +126,10 @@
   .eyebrow { margin: 0 0 6px; font-size: 11.5px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
   .demo-hero h1 { margin: 0 0 8px; font-size: clamp(23px, 3.2vw, 33px); line-height: 1.12; letter-spacing: -.03em; }
   .hero-sub { margin: 0 0 14px; color: var(--muted); max-width: 600px; }
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: #e8ecf7; }
-  .segbtn { font: inherit; font-size: 13px; font-weight: 650; color: var(--muted); background: transparent; border: 0; border-radius: 9px; padding: 7px 13px; cursor: pointer; text-align: left; }
-  .segbtn span { display: block; font-size: 11px; font-weight: 600; color: #46536b; }
-  .segbtn[aria-pressed="true"] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: #0f172a; }
+  .segbtn { font: inherit; font-size: 13px; font-weight: 650; color: #cbd5e1; background: transparent; border: 0; border-radius: 9px; padding: 7px 13px; cursor: pointer; text-align: left; }
+  .segbtn span { display: block; font-size: 11px; font-weight: 600; color: #94a3b8; }
+  .segbtn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
   .hero-side { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #f8fafc; align-self: start; width: 100%; }
   .live-head { display: flex; align-items: center; gap: 6px; font-size: 14px; }
   .live-dot { width: 10px; height: 10px; border-radius: 999px; background: #94a3b8; display: inline-block; flex: none; }
@@ -370,6 +373,8 @@
   .perf-fill.warn { background: var(--warn); }
   .perf-fill.bad { background: var(--bad); }
   .perf-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  #perf-cost .perf-row { grid-template-columns: 108px 1fr 74px; }
+  #perf-cost-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
   .perf-donut-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
   .perf-donut { width: 112px; height: 112px; flex: none; }
   .donut-seg.ok { stroke: var(--ok); } .donut-seg.warn { stroke: var(--warn); }
@@ -559,12 +564,19 @@
           </div>
           <div class="perf-charts">
             <div class="perf-chart">
+              <h4>Cost by agent (USD)</h4>
+              <div id="perf-cost" class="perf-bars"></div>
+              <p id="perf-cost-note" class="sub"></p>
+            </div>
+            <div class="perf-chart">
               <h4>Agent status</h4>
               <div id="perf-donut" class="perf-donut-wrap"></div>
             </div>
+          </div>
+          <div class="perf-charts">
             <div class="perf-chart">
               <h4>Read</h4>
-              <p class="sub" style="margin:0">Confidence comes from each agent's own <code>agent_completed</code> audit event; duration is wall-clock per agent; status is the same signal the ecosystem view lights up. Bars stay honest while you step through events with Prev / Next or Replay.</p>
+              <p class="sub" style="margin:0">Confidence and cost come from each agent's own <code>agent_completed</code> audit event; duration is wall-clock per agent; status is the same signal the ecosystem view lights up. Bars stay honest while you step through events with Prev / Next or Replay.</p>
             </div>
           </div>
         </div>
@@ -1961,6 +1973,23 @@ function updatePerformance() {
     const ms = Number(st.ev.detail.duration_ms) || 0;
     return { value: ms, cls: st.status, text: ms >= 1000 ? (ms / 1000).toFixed(1) + "s" : Math.round(ms) + "ms" };
   });
+  perfBarRows($("#perf-cost"), (a) => {
+    const st = states[a];
+    if (!st) return { value: 0, cls: "", text: "—" };
+    if (st.status === "active") return { value: 0, cls: "", text: "running" };
+    const raw = st.ev.detail.cost_usd;
+    if (raw === undefined || raw === null) return { value: 0, cls: "", text: "—" };
+    const c = Number(raw) || 0;
+    return { value: c, cls: "", text: "$" + c.toFixed(c > 0 && c < 0.01 ? 4 : 2) };
+  });
+  const note = $("#perf-cost-note");
+  if (note) {
+    const doneCost = names.filter((n) => states[n].status !== "active");
+    const total = doneCost.reduce((s, n) => s + (Number(states[n].ev.detail.cost_usd) || 0), 0);
+    note.textContent = doneCost.length === ECO_AGENTS.length && total === 0
+      ? "No LLM API key configured — recorded agent cost is $0.00 for every agent."
+      : "Agent spend: $" + total.toFixed(2) + " across " + doneCost.length + "/" + ECO_AGENTS.length + " agents.";
+  }
   const counts = { ok: 0, warn: 0, bad: 0, active: 0, idle: 0 };
   for (const a of ECO_AGENTS) {
     const st = states[a];

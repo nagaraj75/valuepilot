@@ -537,6 +537,7 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
                 "findings": len(output.findings),
                 "recommendation": output.recommendation,
                 "duration_ms": duration_ms,
+                "cost_usd": run.agent_cost[agent.name],
             },
         )
         return output

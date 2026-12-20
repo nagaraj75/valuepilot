@@ -58,6 +58,7 @@ class Orchestrator:
                 "findings": len(output.findings),
                 "recommendation": output.recommendation,
                 "duration_ms": duration_ms,
+                "cost_usd": run.agent_cost[agent.name],  # type: ignore[attr-defined]
             },
         )
         return output
