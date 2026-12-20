@@ -505,8 +505,16 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
         "detail": {"scenario": scenario.id, "initiative": scenario.initiative.get("id")},
     })
 
-    run = Run(scenario=scenario, on_event=lambda e: None)
+    # Buffer run.log entries; flushed to the client between stages by _beat().
+    pending_events: list[dict[str, Any]] = []
+    run = Run(scenario=scenario, on_event=pending_events.append)
     agents_run = []
+
+    def _beat() -> Iterable[bytes]:
+        """Flush pending audit events, then pause so each stage is visible."""
+        while pending_events:
+            yield from _sse_yield("audit", pending_events.pop(0))
+        _time.sleep(0.35)
 
     def run_agent_sync(agent_cls, stage_name: str, *args) -> Any:
         agent = agent_cls(llm)
@@ -533,14 +541,12 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
         )
         return output
 
-    run = Run(scenario=scenario, on_event=lambda e: None)
-    agents_run = []
-
     # ===== STAGE 1: Understand =====
     out = run_agent_sync(UnderstandingAgent, "understand", scenario)
     if out.status != "complete":
         run.blocked = "understand"
         run.blocked_reason = "; ".join(out.findings) or "business objective is not ready"
+    yield from _beat()
 
     # ===== STAGE 2: Decompose =====
     if not run.blocked:
@@ -548,6 +554,7 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
         if out.status == "blocked":
             run.blocked = "decompose"
             run.blocked_reason = "; ".join(out.findings) or "outcome decomposition failed"
+    yield from _beat()
 
     # ===== STAGE 3: Plan =====
     if not run.blocked:
@@ -558,6 +565,7 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
             run.log("plan", "gate_blocked", {"reason": "measurement contract not approved"})
         else:
             run.log("plan", "gate_passed", {"contract_version": out.data.get("contract_version")})
+    yield from _beat()
 
     # GATE 3: Plan Gate (MANUAL - contract editor)
     if run.blocked:
@@ -588,10 +596,12 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
 
     if not run.blocked:
         run_agent_sync(AttributionAgent, "execute", scenario)
+    yield from _beat()
 
     # ===== STAGE 5: Challenge =====
     if not run.blocked:
         run_agent_sync(ChallengeAgent, "challenge", scenario)
+    yield from _beat()
 
     # GATE 5: Challenge Gate (MANUAL - findings resolution)
     critical_open = [f for f in run.findings if f.severity == "critical" and not f.resolved]
@@ -625,10 +635,12 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
     if not run.blocked and material_open and not critical_open:
         run.iterations += 1
         run_agent_sync(RefinementAgent, "refine", scenario)
+    yield from _beat()
 
     # ===== STAGE 7: Verify =====
     if not run.blocked:
         run_agent_sync(VerificationAgent, "verify", scenario)
+    yield from _beat()
 
     # GATE 6: Verify Gate (MANUAL)
     verification = run.outputs.get("verification")
@@ -648,6 +660,7 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
     # ===== STAGE 8: Final Gate =====
     gate_output = run_agent_sync(FinalGateAgent, "final_gate", scenario)
     decision = gate_output.data["decision"]
+    yield from _beat()
 
     # GATE 7: Final Gate (MANUAL - approval dialog)
     requires_human = decision.get("requires_human_approval", False)
@@ -665,6 +678,7 @@ def _assess_stream(payload: dict[str, Any], request_id: str) -> Iterable[bytes]:
 
     # ===== STAGE 9: Learning Feedback =====
     run_agent_sync(AgentPerformanceAgent, "learning", decision)
+    yield from _beat()
 
     # ===== COMPLETE =====
     from .orchestrator import Orchestrator as OrchestratorClass

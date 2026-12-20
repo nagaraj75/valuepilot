@@ -597,40 +597,6 @@ function storeText(store) {
   return "Persistence disabled" + (store.reason ? " - " + store.reason : "");
 }
 
-async function run(payload) {
-  if (busy) return;
-  setBusy(true);
-  $("#status").textContent = "Running the 8-stage pipeline…";
-  try {
-    const res = await fetch("/api/assess", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 401) {
-      openAuth("Sign in to run and save assessments.");
-      $("#status").textContent = "Sign in required to run and save assessments.";
-      return;
-    }
-    if (res.status === 503 && data.auth_required) {
-      throw new Error("Access control is not configured on the server. Set VALUEPILOT_ACCESS_TOKEN.");
-    }
-    if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
-    render(data.assessment, data.markdown, data);
-    let note = data.assessment.decision.disposition;
-    if (data.persisted) note += " - saved to portfolio (" + storeText(data.store) + ").";
-    else if (data.persistence_error) note += " - not saved: " + data.persistence_error;
-    else if (data.store && !data.store.enabled) note += " - not persisted. " + (data.store.reason || "");
-    $("#status").textContent = "Assessment complete - " + note;
-  } catch (err) {
-    $("#status").textContent = "";
-    renderError(err && err.message ? err.message : String(err));
-  } finally {
-    setBusy(false);
-  }
-}
-
 function renderError(message) {
   const box = $("#results");
   box.hidden = false;
@@ -2144,7 +2110,7 @@ $("#demo-run-real").addEventListener("click", () => {
   const fixture = demo.fixture || "onboarding";
   $("#fixture").value = fixture;
   switchTab("assess");
-  run({ fixture: fixture });
+  runAssessStream({ fixture: fixture });
 });
 $("#demo-goto-portfolio").addEventListener("click", () => switchTab("portfolio"));
 $("#demo-goto-extensions").addEventListener("click", () => switchTab("extensions"));
@@ -2163,17 +2129,6 @@ $("#auth-form").addEventListener("submit", submitAuth);
 $("#auth-cancel").addEventListener("click", closeAuth);
 $("#auth-dialog").addEventListener("click", (e) => { if (e.target === $("#auth-dialog")) closeAuth(); });
 
-$("#run-demo").addEventListener("click", () => run({ fixture: $("#fixture").value }));
-$("#run-custom").addEventListener("click", () => {
-  let parsed;
-  try {
-    parsed = JSON.parse($("#scenario-json").value);
-  } catch (err) {
-    renderError("Scenario JSON is not valid JSON: " + err.message);
-    return;
-  }
-  run({ scenario: parsed });
-});
 $("#load-example").addEventListener("click", async () => {
   try {
     const res = await fetch("/api/fixtures/onboarding");
@@ -2234,20 +2189,7 @@ function runAssessStream(payload) {
   $("#status").textContent = "Connecting to assessment pipeline…";
 
   const url = "/api/assess/stream";
-  try {
-    assess.es = new EventSource(url);
-  } catch (err) {
-    showAssessError("EventSource not supported: " + (err.message || String(err)));
-    return;
-  }
-
-  const headers = { "Content-Type": "application/json" };
-  // Send payload via fetch first, then connect to SSE
-  // Since we can't POST to EventSource, we'll use a different approach:
-  // Store the payload in a temp variable and the server will need to accept it via query param
-  // Actually, let us use a fetch+readable stream approach instead for POST+SSE
-  
-  // Fallback: use fetch with stream
+  // EventSource cannot POST, so the stream is read via fetch below.
   useFetchStream(url, payload, seq);
 }
 
@@ -2261,7 +2203,12 @@ async function useFetchStream(url, payload, seq) {
     // Capture request_id from response headers
     const requestId = res.headers.get("X-Request-Id");
     if (requestId) assess.currentRequestId = requestId;
-    
+
+    if (res.status === 401) {
+      openAuth("Sign in to run and save assessments.");
+      $("#status").textContent = "Sign in required to run and save assessments.";
+      return;
+    }
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
       if (seq !== assess.streamSeq) return;
@@ -2382,7 +2329,10 @@ function showGatePanel(data) {
   } else if (stage === "final_gate") {
     showFinalGatePanel(panel, data, stageData);
   } else {
-    panel.innerHTML = '<div class="stage-detail-head"><h4>' + esc(data.title) + '</h4><p class="sub">' + esc(data.summary) + '</p></div>';
+    panel.innerHTML = '<div class="stage-detail-head"><h4>' + esc(data.title) + '</h4><p class="sub">' + esc(data.summary) + '</p></div>' +
+      '<div class="row" style="margin-top:16px"><button class="btn primary" id="gate-continue">Continue</button><button class="btn" id="gate-abort">Abort Assessment</button></div>';
+    $("#gate-continue").addEventListener("click", () => sendContinueAction("continue", {}));
+    $("#gate-abort").addEventListener("click", () => sendContinueAction("abort", {}));
   }
 }
 
@@ -2601,9 +2551,7 @@ function toggleOverride() {
 }
 
 function sendContinueAction(action, payload) {
-  if (!assess.es) return;
-  const reqId = assess.es.url?.split("=")[1] || "";
-  // Extract request_id from the stream URL or stored state
+  if (!assess.currentRequestId) { alert("No active assessment"); return; }
   fetch("/api/assess/continue", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -3355,6 +3303,7 @@ function updateAssessProgress() {
 }
 
 function stageInfoAssess(stage) {
+  const seenStages = new Set(assess.events.map((e) => e.stage).filter((s) => ASSESS_STAGE_KEYS.has(s)));
   const stageEvents = assess.events.filter((e) => e.stage === stage.key);
   const agentOutputs = stage.agents?.map((k) => (assess.data?.assessment?.agent_outputs || {})[k]).filter(Boolean) || [];
   const latest = stageEvents[stageEvents.length - 1];
@@ -3396,7 +3345,6 @@ function stageInfoAssess(stage) {
 
 function renderAssessStages() {
   const ol = $("#assess-stages");
-  const seenStages = new Set(assess.events.map((e) => e.stage).filter((s) => ASSESS_STAGE_KEYS.has(s)));
   const activeKey = assess.selectedStage;
   ol.innerHTML = ASSESS_STAGES.map((stage, i) => {
     const info = stageInfoAssess(stage);
@@ -3475,7 +3423,7 @@ function renderAssessStageDetail() {
   if (outputs.length) {
     html += '<div style="margin-top:12px"><h5 style="margin:0 0 8px">Agent Outputs</h5>' +
       outputs.map((o) => {
-        const out = o.out;
+        const out = o;
         return '<div style="margin-bottom:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fafafa">' +
           '<div style="font-weight:600;margin-bottom:4px">' + esc(out.agent || o.key) + ' <span class="chip ' + (D_CLASSES.has(out.status) ? out.status : "") + '">' + esc(out.status) + '</span>' +
           (out.confidence !== undefined ? ' <span style="color:var(--muted);font-weight:400;font-size:12px">confidence: ' + fmt(out.confidence) + "</span>" : "") + "</div>" +
