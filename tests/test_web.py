@@ -272,7 +272,7 @@ class WebAppTest(unittest.TestCase):
         status, _, body, _ = self.request("GET", "/")
         self.assertEqual(status, "200 OK")
         html = body.decode("utf-8")
-        self.assertIn('class="logo" src="/static/logo.png" width="42" height="42" alt="" aria-hidden="true"', html)
+        self.assertIn('class="logo" src="/static/logo.png" width="42" height="42" alt="" role="presentation" aria-hidden="true"', html)
         self.assertIn('<meta name="description"', html)
         self.assertIn('<link rel="canonical" href="/">', html)
 

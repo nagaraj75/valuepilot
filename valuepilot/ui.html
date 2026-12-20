@@ -950,12 +950,13 @@
 
   /* ===== Hub-and-Spoke Factory Diagram (Agent Ecosystem.jpeg style) ===== */
   .hub-canvas {
-    border: 1px solid #2b4570; border-radius: 14px; padding: 10px;
+    border: 1px solid #2b4570; border-radius: 14px; padding: 10px; overflow-x: auto;
     background:
       radial-gradient(circle at 50% 50%, rgba(37, 99, 235, .14) 0%, transparent 62%),
       radial-gradient(circle at 1px 1px, rgba(148, 163, 184, .1) 1px, transparent 0) 0 0 / 26px 26px,
       #070f1f;
   }
+  .live-numbers-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 8px; }
   #hub-svg { display: block; width: 100%; height: auto; }
   .hub-node { cursor: pointer; }
   .hub-node-box {
@@ -993,6 +994,8 @@
   }
   @media (max-width: 560px) {
     .dash-grid-4 { grid-template-columns: 1fr; }
+    .live-numbers-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hub-canvas svg { min-width: 640px; }
   }
 </style>
 </head>
@@ -1000,7 +1003,7 @@
 <div class="app-shell">
   <aside class="sidebar" aria-label="ValuePilot navigation">
     <div class="sb-brand">
-      <img class="logo" src="/static/logo.png" width="42" height="42" alt="" aria-hidden="true">
+      <img class="logo" src="/static/logo.png" width="42" height="42" alt="" role="presentation" aria-hidden="true">
       <div class="sb-brand-text">
         <strong>ValuePilot</strong>
         <span>Agentic Platform</span>
@@ -1133,7 +1136,7 @@
       </div>
       <aside class="hero-side" aria-label="Pipeline stream status" style="padding:10px 12px">
         <div class="live-head"><span id="live-dot" class="live-dot" aria-hidden="true"></span><strong id="live-mode-label">Idle</strong></div>
-        <dl class="live-numbers" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px">
+        <dl class="live-numbers live-numbers-4">
           <div><dt>Events</dt><dd id="live-events">0</dd></div>
           <div><dt>Last stage</dt><dd id="live-last-stage">—</dd></div>
           <div><dt>Engine time</dt><dd id="live-elapsed">—</dd></div>
