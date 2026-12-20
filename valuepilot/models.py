@@ -150,18 +150,20 @@ class Run:
     blocked_reason: str | None = None
     on_event: Callable[[dict[str, Any]], None] | None = None
     started_monotonic: float = field(default_factory=time.monotonic)
+    started_iso: str = field(default_factory=now_iso)
 
     def log(self, stage: str, event: str, detail: dict[str, Any] | None = None) -> None:
+        on_event = self.on_event
         entry = {
-            "at": now_iso(),
+            "at": now_iso() if on_event is not None else self.started_iso,
             "elapsed_ms": round((time.monotonic() - self.started_monotonic) * 1000, 1),
             "stage": stage,
             "event": event,
-            "detail": detail or {},
+            "detail": detail if detail is not None else {},
         }
         self.audit.append(entry)
-        if self.on_event is not None:
-            self.on_event(entry)
+        if on_event is not None:
+            on_event(entry)
 
     def open_findings(self, severity: str | None = None) -> list[Finding]:
         return [

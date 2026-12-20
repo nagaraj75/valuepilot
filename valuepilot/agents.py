@@ -55,7 +55,10 @@ def _add_finding(
 
 
 def _deltas(s: Scenario) -> dict[str, dict[str, Any]]:
-    return {m.name: compute_delta(m, s.observations_for(m.name)) for m in s.metrics}
+    grouped: dict[str, list[Any]] = {}
+    for o in s.observations:
+        grouped.setdefault(o.metric, []).append(o)
+    return {m.name: compute_delta(m, grouped.get(m.name, ())) for m in s.metrics}
 
 
 def _primary(s: Scenario) -> Metric | None:
@@ -678,10 +681,18 @@ class VerificationAgent(BaseAgent):
 
         # Recomputed independently from raw observations without calling the
         # shared measurement helpers, so a bug there cannot hide itself.
+        pre_by_metric: dict[str, list[float]] = {}
+        post_by_metric: dict[str, list[float]] = {}
+        for o in s.observations:
+            if o.period == "pre":
+                pre_by_metric.setdefault(o.metric, []).append(o.value)
+            elif o.period == "post":
+                post_by_metric.setdefault(o.metric, []).append(o.value)
+
         recomputed: dict[str, dict[str, Any]] = {}
         for m in s.metrics:
-            pre_vals = [o.value for o in s.observations_for(m.name) if o.period == "pre"]
-            post_vals = [o.value for o in s.observations_for(m.name) if o.period == "post"]
+            pre_vals = pre_by_metric.get(m.name, [])
+            post_vals = post_by_metric.get(m.name, [])
             pre = sum(pre_vals) / len(pre_vals) if pre_vals else m.baseline
             post = sum(post_vals) / len(post_vals) if post_vals else None
             row: dict[str, Any] = {
@@ -1011,8 +1022,7 @@ class FinalGateAgent(BaseAgent):
             failures = [c["detail"] for c in verification.data.get("checks", []) if c["status"] == "fail"]  # type: ignore[union-attr]
             rationale = ["Independent verification failed: " + " | ".join(failures)]
             follow_ups.append("Resolve failed verification checks and re-submit.")
-        elif [m.name for m in s.metrics if m.guardrail and guardrail_breached(_deltas(s)[m.name])]:
-            breached_guardrails = [m.name for m in s.metrics if m.guardrail and guardrail_breached(_deltas(s)[m.name])]
+        elif (breached_guardrails := [m.name for m in s.metrics if m.guardrail and guardrail_breached(deltas_once[m.name])]) if (deltas_once := _deltas(s)) is not None else False:
             disposition = "reject"
             rationale = ["Hard gate failed: mandatory guardrail breached: " + ", ".join(breached_guardrails) + "."]
             follow_ups.append("Remediate the guardrail breach before any value claim can be accepted.")
