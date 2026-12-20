@@ -1,0 +1,110 @@
+{
+  "id": "tech-debt-payoff-2026",
+  "objective": {
+    "id": "OBJ-27",
+    "statement": "Raise checkout success rate by paying down the tech debt that causes failed checkouts and unplanned downtime",
+    "owner": "VP Engineering",
+    "approved": true,
+    "strategic_priority": "Operational excellence",
+    "outcome_intent": "More customers complete checkout without errors, with fewer regressions stalling the roadmap"
+  },
+  "problem": {
+    "id": "CP-19",
+    "statement": "Checkout service carries years of accumulated debt; escaped defects and downtime fail real customer checkouts every month",
+    "segment": "checkout platform",
+    "severity": "high",
+    "frequency_per_month": 34,
+    "validated": true,
+    "sources": ["incident postmortems", "sprint retro data"]
+  },
+  "initiative": {
+    "id": "INIT-311",
+    "deliverable": "Checkout refactor program: split monolith modules, kill flaky paths, add contract tests",
+    "outcome_intent": "Cut escaped defects and downtime without regressing conversion",
+    "work": [
+      {"id": "PR-701", "title": "Split pricing module", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-702", "title": "Replace flaky payment retry path", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-703", "title": "Contract test suite", "accepted": true, "released": true, "exposed": true, "used": true},
+      {"id": "PR-704", "title": "Error-budget observability", "accepted": true, "released": true, "exposed": true, "used": true}
+    ],
+    "releases": [
+      {"version": "v5.2.0", "date": "2026-10-01", "rollout": "100%"}
+    ],
+    "exposure": {"exposed_share": 1.0, "first_exposed": "2026-10-02"},
+    "dependencies": ["payments gateway", "pricing service"],
+    "scope_added": [],
+    "time_to_value_days": 90,
+    "risk_class": "medium",
+    "verified_benefit": 148000
+  },
+  "contract": {
+    "version": 1,
+    "primary_metric": "checkout_success_rate_pct",
+    "secondary_metrics": ["escaped_defects_per_month", "downtime_minutes_per_month"],
+    "baseline": 96.2,
+    "target": 98.0,
+    "window_days": 90,
+    "attribution_method": "experiment",
+    "guardrails": ["p95_checkout_latency_ms", "security_incidents"],
+    "failure_criteria": "checkout success below 96.5% or any guardrail regression",
+    "owner": "Eng Lead",
+    "approved": true,
+    "amended_after_release": false
+  },
+  "metrics": [
+    {"name": "checkout_success_rate_pct", "category": "customer_outcome", "direction": "up", "baseline": 96.2, "target": 98.0, "unit": "%", "source": "product_analytics", "owner": "Product Lead", "freshness_days": 90},
+    {"name": "escaped_defects_per_month", "category": "quality", "direction": "down", "baseline": 34.0, "target": 18.0, "unit": "defects", "source": "issue_tracker", "owner": "Eng Lead", "freshness_days": 90},
+    {"name": "downtime_minutes_per_month", "category": "quality", "direction": "down", "baseline": 210.0, "target": 100.0, "unit": "minutes", "source": "apm", "owner": "SRE Lead", "freshness_days": 90},
+    {"name": "deployment_lead_time_days", "category": "output", "direction": "down", "baseline": 4.5, "target": 2.5, "unit": "days", "source": "ci_metrics", "owner": "Eng Lead", "freshness_days": 90},
+    {"name": "refactor_share_of_sprint_pct", "category": "output", "direction": "up", "baseline": 8.0, "target": 20.0, "unit": "%", "source": "issue_tracker", "owner": "Eng Lead", "freshness_days": 90},
+    {"name": "p95_checkout_latency_ms", "category": "quality", "direction": "down", "baseline": 820.0, "target": 820.0, "unit": "ms", "source": "apm", "owner": "SRE Lead", "guardrail": true, "freshness_days": 90},
+    {"name": "security_incidents", "category": "quality", "direction": "down", "baseline": 0.0, "target": 0.0, "unit": "incidents", "source": "secops", "owner": "CISO", "guardrail": true, "freshness_days": 90}
+  ],
+  "observations": [
+    {"metric": "checkout_success_rate_pct", "value": 96.2, "period": "pre", "observed_at": "2026-09-20", "source": "product_analytics", "segment": "checkout platform"},
+    {"metric": "checkout_success_rate_pct", "value": 98.4, "period": "post", "observed_at": "2026-11-20", "source": "product_analytics", "segment": "checkout platform"},
+    {"metric": "escaped_defects_per_month", "value": 34.0, "period": "pre", "observed_at": "2026-09-20", "source": "issue_tracker", "segment": "checkout platform"},
+    {"metric": "escaped_defects_per_month", "value": 15.0, "period": "post", "observed_at": "2026-11-20", "source": "issue_tracker", "segment": "checkout platform"},
+    {"metric": "downtime_minutes_per_month", "value": 210.0, "period": "pre", "observed_at": "2026-09-20", "source": "apm", "segment": "checkout platform"},
+    {"metric": "downtime_minutes_per_month", "value": 74.0, "period": "post", "observed_at": "2026-11-20", "source": "apm", "segment": "checkout platform"},
+    {"metric": "deployment_lead_time_days", "value": 4.5, "period": "pre", "observed_at": "2026-09-20", "source": "ci_metrics", "segment": "checkout platform"},
+    {"metric": "deployment_lead_time_days", "value": 1.8, "period": "post", "observed_at": "2026-11-20", "source": "ci_metrics", "segment": "checkout platform"},
+    {"metric": "refactor_share_of_sprint_pct", "value": 8.0, "period": "pre", "observed_at": "2026-09-20", "source": "issue_tracker", "segment": "checkout platform"},
+    {"metric": "refactor_share_of_sprint_pct", "value": 22.0, "period": "post", "observed_at": "2026-11-20", "source": "issue_tracker", "segment": "checkout platform"},
+    {"metric": "p95_checkout_latency_ms", "value": 820.0, "period": "pre", "observed_at": "2026-09-20", "source": "apm", "segment": "checkout platform"},
+    {"metric": "p95_checkout_latency_ms", "value": 800.0, "period": "post", "observed_at": "2026-11-20", "source": "apm", "segment": "checkout platform"},
+    {"metric": "security_incidents", "value": 0.0, "period": "pre", "observed_at": "2026-09-20", "source": "secops", "segment": "checkout platform"},
+    {"metric": "security_incidents", "value": 0.0, "period": "post", "observed_at": "2026-11-20", "source": "secops", "segment": "checkout platform"}
+  ],
+  "evidence": [
+    {"id": "EV-1", "kind": "analytics", "source": "product_analytics checkout funnel 2026-09-01..2026-11-20", "captured_at": "2026-11-21", "quality": "high", "detail": "pre/post checkout success, defect counts, downtime minutes"},
+    {"id": "EV-2", "kind": "experiment", "source": "canary holdout exp-checkout-refactor 2026-10-01..2026-10-14", "captured_at": "2026-10-16", "quality": "high", "detail": "+2.2pp checkout success vs holdout, p<0.01"},
+    {"id": "EV-3", "kind": "release", "source": "release log v5.2.0", "captured_at": "2026-10-01", "quality": "high", "detail": "100% rollout of checkout refactor program"},
+    {"id": "EV-4", "kind": "finance", "source": "finance avoided-incident cost allocation Q4", "captured_at": "2026-11-25", "quality": "medium", "detail": "engineer-hours and incident cost avoided"}
+  ],
+  "costs": {
+    "engineering": 68000,
+    "agent_inference": 1200,
+    "cloud": 600,
+    "analytics": 250,
+    "maintenance": 400
+  },
+  "context": {
+    "as_of": "2026-11-30",
+    "baseline_period_days": 30,
+    "confounders": [],
+    "experiments": [
+      {"metric": "checkout_success_rate_pct", "valid": true, "evidence_id": "EV-2", "result": "+2.2pp vs holdout, p<0.01"}
+    ],
+    "instrumentation": ["ci_metrics", "incident_postmortems", "error_budget_alerts", "checkout_funnel_events"],
+    "assumptions": [],
+    "conflicting_objectives": [],
+    "open_questions": []
+  },
+  "weights": {},
+  "policies": {
+    "allow_conditional_acceptance": true,
+    "require_human_approval": false,
+    "require_human_above_value": 100000
+  }
+}
