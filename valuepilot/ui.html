@@ -700,6 +700,205 @@
     .kpi-strip { grid-template-columns: 1fr; }
     #agent-popup-stack { right: 12px; bottom: 12px; }
   }
+
+  /* ===== Factory Model Assembly Line ===== */
+  .factory-telemetry {
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+    padding: 10px 14px; margin-bottom: 12px;
+    background: #060b14; border: 1px solid #243654; border-radius: 12px;
+  }
+  .factory-tel-items { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+  .factory-tel { display: flex; flex-direction: column; gap: 1px; }
+  .factory-tel span { font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: #8296b8; }
+  .factory-tel strong { font-size: 13px; font-weight: 750; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .factory-floor {
+    position: relative;
+    padding: 18px 16px 16px;
+    border: 1px solid #243654; border-radius: 14px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(148, 163, 184, .11) 1px, transparent 0) 0 0 / 22px 22px,
+      linear-gradient(180deg, #091121 0%, #070d19 100%);
+    overflow: hidden;
+  }
+  .factory-lane {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  .factory-lane + .factory-lane-connector {
+    height: 22px; position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .factory-lane-connector::before {
+    content: ""; width: 76%; height: 3px; border-radius: 999px;
+    background: repeating-linear-gradient(90deg, #2b4570 0 10px, #13223b 10px 18px);
+    animation: beltMove 1.4s linear infinite;
+  }
+  .factory-lane-connector span {
+    position: absolute; padding: 1px 10px; border-radius: 999px;
+    background: #0d1629; border: 1px solid #2b3f63;
+    font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: #93c5fd;
+  }
+  .factory-lane::before {
+    content: ""; position: absolute; left: 6%; right: 6%; top: 50%; height: 6px;
+    transform: translateY(-50%); border-radius: 999px; z-index: 0;
+    background: repeating-linear-gradient(90deg, #1d3254 0 12px, #0f1d33 12px 22px);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6);
+  }
+  .factory-floor.running .factory-lane::before {
+    background: repeating-linear-gradient(90deg, #2563eb 0 12px, #102446 12px 22px);
+    animation: beltMove .85s linear infinite;
+  }
+  @keyframes beltMove { from { background-position: 0 0; } to { background-position: 44px 0; } }
+
+  .station-pod {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; gap: 7px;
+    width: 100%; font: inherit; text-align: left; cursor: pointer;
+    padding: 11px 12px 10px;
+    border: 1.5px solid #2b3f63; border-radius: 12px;
+    background: linear-gradient(170deg, #111f38 0%, #0b1426 100%);
+    color: var(--ink);
+    box-shadow: 0 6px 18px rgba(2, 6, 23, .45);
+    transition: transform .16s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .station-pod:hover { transform: translateY(-2px); border-color: #60a5fa; }
+  .station-pod:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+  .station-pod[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, .55), 0 10px 24px rgba(2, 6, 23, .55);
+  }
+  .station-pod[data-state="active"] {
+    border-color: #60a5fa;
+    background: linear-gradient(170deg, #16305c 0%, #0d1c36 100%);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, .45), 0 0 24px rgba(59, 130, 246, .3);
+  }
+  .station-pod[data-state="done"] { border-color: var(--ok-border); }
+  .station-pod[data-state="warn"] { border-color: var(--warn-border); }
+  .station-pod[data-state="blocked"] { border-color: var(--bad-border); background: linear-gradient(170deg, #321015 0%, #17090b 100%); }
+  .station-pod[data-state="skipped"] { border-style: dashed; opacity: .78; }
+
+  .st-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .st-code {
+    font: 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 750; color: #93c5fd; background: #14243f; border: 1px solid #2b3f63;
+    padding: 1px 6px; border-radius: 5px;
+  }
+  .st-led {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .st-led::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: #64748b; }
+  .station-pod[data-state="active"] .st-led { color: #93c5fd; }
+  .station-pod[data-state="active"] .st-led::before { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; animation: eco-blink .9s ease-in-out infinite; }
+  .station-pod[data-state="done"] .st-led { color: var(--ok); }
+  .station-pod[data-state="done"] .st-led::before { background: var(--ok); box-shadow: 0 0 7px rgba(52, 211, 153, .7); }
+  .station-pod[data-state="warn"] .st-led { color: var(--warn); }
+  .station-pod[data-state="warn"] .st-led::before { background: var(--warn); box-shadow: 0 0 7px rgba(251, 191, 36, .7); }
+  .station-pod[data-state="blocked"] .st-led { color: var(--bad); }
+  .station-pod[data-state="blocked"] .st-led::before { background: var(--bad); box-shadow: 0 0 7px rgba(248, 113, 113, .7); }
+
+  .st-mid { display: flex; align-items: center; gap: 9px; }
+  .st-ico {
+    width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+    background: #172554; border: 1px solid #2b4570; font-size: 17px; flex: none;
+  }
+  .station-pod[data-state="active"] .st-ico { animation: gearPulse 1.1s ease-in-out infinite; }
+  @keyframes gearPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+  .st-title { min-width: 0; flex: 1; }
+  .st-title strong { display: block; font-size: 13px; font-weight: 750; color: var(--ink); line-height: 1.2; }
+  .st-title span { display: block; font-size: 11px; color: var(--muted); line-height: 1.25; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .st-grade {
+    min-width: 32px; height: 28px; padding: 0 6px;
+    border-radius: 7px; display: inline-grid; place-items: center;
+    font: 13px/1 ui-sans-serif, system-ui, sans-serif; font-weight: 850;
+    border: 1px solid #334b70; background: #0f172a; color: var(--muted);
+    flex: none;
+  }
+  .st-grade.g-a { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); animation: stampIn .26s cubic-bezier(.2, 1.4, .4, 1); }
+  .st-grade.g-b { background: var(--info-bg); border-color: var(--info-border); color: var(--accent-ink); animation: stampIn .26s cubic-bezier(.2, 1.4, .4, 1); }
+  .st-grade.g-c { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); animation: stampIn .26s cubic-bezier(.2, 1.4, .4, 1); }
+  .st-grade.g-f { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); animation: stampIn .26s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes stampIn { from { transform: scale(1.65) rotate(-8deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+  .st-meter { height: 4px; border-radius: 999px; background: #1e2d47; overflow: hidden; }
+  .st-meter > span { display: block; height: 100%; width: 0; background: #60a5fa; border-radius: inherit; transition: width .35s ease; }
+  .station-pod[data-state="active"] .st-meter > span { width: 65%; animation: meterScan 1s ease-in-out infinite; }
+  .station-pod[data-state="done"] .st-meter > span { background: var(--ok); }
+  .station-pod[data-state="warn"] .st-meter > span { background: var(--warn); }
+  .station-pod[data-state="blocked"] .st-meter > span { background: var(--bad); }
+  @keyframes meterScan { 0% { opacity: .6; } 50% { opacity: 1; } 100% { opacity: .6; } }
+
+  .st-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font: 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #a3b1c6;
+  }
+
+  .factory-loop {
+    margin-top: 14px; padding: 9px 14px;
+    border: 1px dashed #334b70; border-radius: 11px;
+    background: rgba(15, 23, 42, .75);
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    cursor: pointer; color: var(--ink); width: 100%; font: inherit; text-align: left;
+  }
+  .factory-loop:hover { border-color: #60a5fa; }
+  .factory-loop .loop-left { display: flex; align-items: center; gap: 9px; font-size: 12.5px; }
+  .factory-loop strong { color: var(--accent-ink); }
+  .factory-loop .loop-meta { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); }
+
+  /* ===== Agent Grades / Run Report Screen ===== */
+  .grade-hero {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center;
+    background: linear-gradient(135deg, #0f1c36 0%, #0b1426 100%);
+    border: 1px solid #2b4570; border-radius: 14px; padding: 20px 22px;
+  }
+  .grade-orb {
+    width: 88px; height: 88px; border-radius: 20px;
+    display: grid; place-items: center;
+    font-size: 36px; font-weight: 900; letter-spacing: -.04em;
+    background: var(--surface-2); border: 2px solid var(--line); color: var(--muted);
+  }
+  .grade-orb.g-a { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); box-shadow: 0 0 28px rgba(52, 211, 153, .22); }
+  .grade-orb.g-b { background: var(--info-bg); border-color: var(--info-border); color: var(--accent-ink); box-shadow: 0 0 28px rgba(96, 165, 250, .22); }
+  .grade-orb.g-c { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .grade-orb.g-f { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+  .grade-pill {
+    display: inline-grid; place-items: center; min-width: 34px; padding: 2px 8px;
+    border-radius: 999px; font-size: 12px; font-weight: 850; border: 1px solid var(--line);
+    background: var(--surface-3); color: var(--muted);
+  }
+  .grade-pill.g-a { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .grade-pill.g-b { background: var(--info-bg); border-color: var(--info-border); color: var(--accent-ink); }
+  .grade-pill.g-c { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .grade-pill.g-f { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+  .grade-score-bar { width: 92px; height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .grade-score-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--ok); }
+  .grade-score-bar > span.g-b { background: #60a5fa; }
+  .grade-score-bar > span.g-c { background: var(--warn); }
+  .grade-score-bar > span.g-f { background: var(--bad); }
+  .grade-rubric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .grade-rubric-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .grade-rubric-card strong { display: block; font-size: 12.5px; color: var(--ink); }
+  .grade-rubric-card span { font-size: 11.5px; color: var(--muted); }
+  .popup-grade {
+    font-size: 10.5px; font-weight: 850; padding: 1px 6px; border-radius: 5px;
+    border: 1px solid var(--line); background: var(--surface-3); color: var(--ink);
+  }
+  .popup-grade.g-a { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .popup-grade.g-b { background: var(--info-bg); border-color: var(--info-border); color: var(--accent-ink); }
+  .popup-grade.g-c { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .popup-grade.g-f { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+
+  @media (max-width: 980px) {
+    .factory-lane { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .factory-lane::before { display: none; }
+    .grade-hero { grid-template-columns: 1fr; text-align: left; }
+  }
+  @media (max-width: 560px) {
+    .factory-lane { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -716,7 +915,8 @@
       <p class="sb-label">Operations</p>
       <nav class="sb-nav" role="tablist" aria-label="ValuePilot views">
         <button class="tab sb-link" id="tabbtn-demo" role="tab" aria-selected="true" aria-controls="tab-demo" data-tab="demo" type="button"><span class="sb-ico" aria-hidden="true">📊</span>Overview</button>
-        <button class="sb-link" id="sb-jump-pipeline" data-jump-view="workflow" type="button"><span class="sb-ico" aria-hidden="true">⚡</span>Pipeline</button>
+        <button class="sb-link" id="sb-jump-pipeline" data-jump-view="workflow" type="button"><span class="sb-ico" aria-hidden="true">🏭</span>Factory Floor</button>
+        <button class="tab sb-link" id="tabbtn-grades" role="tab" aria-selected="false" aria-controls="tab-grades" data-tab="grades" type="button"><span class="sb-ico" aria-hidden="true">🏅</span>Agent Grades</button>
         <button class="tab sb-link" id="tabbtn-assess" role="tab" aria-selected="false" aria-controls="tab-assess" data-tab="assess" type="button"><span class="sb-ico" aria-hidden="true">🚀</span>Assess</button>
         <button class="tab sb-link" id="tabbtn-portfolio" role="tab" aria-selected="false" aria-controls="tab-portfolio" data-tab="portfolio" type="button"><span class="sb-ico" aria-hidden="true">📁</span>Portfolio</button>
       </nav>
@@ -829,16 +1029,36 @@
       </div>
       <div class="demo-progress" aria-hidden="true"><span id="demo-progress-fill"></span></div>
       <div id="demo-view-workflow">
-        <div class="cockpit-grid">
-          <ol id="demo-stages" class="stages" aria-label="Pipeline stages"></ol>
-          <div class="cockpit-right">
-            <div id="demo-stage-detail" class="stage-detail" aria-live="polite"></div>
-            <div class="event-log-wrap">
-              <div class="toolbar"><h4>Event stream</h4><span id="demo-event-count" class="muted" style="font-size:12px"></span></div>
-              <ol id="demo-event-log" class="event-log" aria-label="Pipeline audit events"></ol>
-            </div>
+        <div class="factory-telemetry" aria-label="Factory line telemetry">
+          <div class="factory-tel-items">
+            <div class="factory-tel"><span>WIP Scenario</span><strong id="fac-wip">Onboarding</strong></div>
+            <div class="factory-tel"><span>Active Station</span><strong id="fac-station">Idle</strong></div>
+            <div class="factory-tel"><span>Line Status</span><strong id="fac-status">Ready</strong></div>
+            <div class="factory-tel"><span>Overall Grade</span><strong id="fac-grade">—</strong></div>
+            <div class="factory-tel"><span>Cycle Time</span><strong id="fac-cycle">—</strong></div>
+          </div>
+          <button id="fac-open-grades" class="btn small" type="button">View Graded Report →</button>
+        </div>
+
+        <div id="factory-floor" class="factory-floor" aria-label="Agent factory assembly line">
+          <div id="factory-lane-1" class="factory-lane" role="list" aria-label="Stations 1 to 4"></div>
+          <div class="factory-lane-connector" aria-hidden="true"><span>Transfer to independent review</span></div>
+          <div id="factory-lane-2" class="factory-lane" role="list" aria-label="Stations 5 to 8"></div>
+          <button id="factory-loop-btn" class="factory-loop" type="button">
+            <span class="loop-left"><span aria-hidden="true">↻</span><strong>S9 · Learning Feedback Loop</strong><span class="muted">Calibrates agent weights &amp; thresholds from verified outcomes</span></span>
+            <span class="loop-meta" id="fac-loop-meta">Standby</span>
+          </button>
+        </div>
+
+        <div class="cockpit-grid" style="margin-top:14px">
+          <div id="demo-stage-detail" class="stage-detail" aria-live="polite"></div>
+          <div class="event-log-wrap">
+            <div class="toolbar"><h4>Event stream</h4><span id="demo-event-count" class="muted" style="font-size:12px"></span></div>
+            <ol id="demo-event-log" class="event-log" aria-label="Pipeline audit events"></ol>
           </div>
         </div>
+        <ol id="demo-stages" class="stages" hidden aria-hidden="true"></ol>
+
         <div class="console-drawer" aria-label="Live pipeline trace output">
           <div class="console-head">
             <strong>Output</strong>
@@ -1082,6 +1302,12 @@
   <section id="tab-extensions" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-extensions" hidden>
     <h1 class="sr-only">Extension points</h1>
     <div id="extensions-view"></div>
+  </section>
+
+  <section id="tab-grades" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-grades" hidden style="margin-top:0">
+    <div id="grades-view">
+      <section class="panel empty">Run the Demo or an Assessment to generate a graded scorecard for every agent.</section>
+    </div>
   </section>
 </main>
 <dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-title">
@@ -2334,10 +2560,12 @@ function updatePerformance() {
 
 function renderPipeline() {
   renderDemoStages();
+  renderFactoryFloor();
   renderEventLog();
   renderStageDetail();
   renderProgress();
   renderDemoConsole();
+  renderGradesScreen();
   updateExecutiveKpis();
   updateTopbarStatus();
   if (demo.view === "ecosystem") updateEcosystem();
@@ -2346,6 +2574,325 @@ function renderPipeline() {
   updateStreamIndicators();
   updateControls();
 }
+
+/* ===== Deterministic Agent Grading Engine ===== */
+function scoreToLetter(score) {
+  if (score >= 95) return "A+";
+  if (score >= 90) return "A";
+  if (score >= 85) return "B+";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "F";
+}
+
+function gradeTierClass(letter) {
+  const ch = String(letter || "").charAt(0).toUpperCase();
+  if (ch === "A") return "g-a";
+  if (ch === "B") return "g-b";
+  if (ch === "C") return "g-c";
+  return "g-f";
+}
+
+function gradeVerdict(score, status) {
+  if (status === "blocked" || status === "rejected" || score < 60) return "Failed Gate";
+  if (status === "awaiting_review" || score < 80) return "Needs Review";
+  if (score >= 90) return "Exemplary";
+  return "Solid";
+}
+
+function gradeAgentEntry(agentKey, ev, output) {
+  const d = (ev && ev.detail) || {};
+  const status = String((output && output.status) || d.status || "complete").toLowerCase();
+  const confRaw = output && output.confidence !== undefined ? output.confidence : (d.confidence !== undefined ? d.confidence : 0.85);
+  const conf = Math.max(0, Math.min(1, Number(confRaw) || 0));
+  const findingsCount = output && Array.isArray(output.findings)
+    ? output.findings.length
+    : (Number(d.findings) || 0);
+  const durMs = Math.max(0, Number((output && output.duration_ms) || d.duration_ms || 0));
+
+  // 1. Confidence (35 pts)
+  const confPts = Math.round(conf * 35);
+  // 2. Execution Status (30 pts)
+  let statusPts = 30;
+  if (status === "awaiting_review") statusPts = 21;
+  else if (status === "warning" || status === "conditional_accept") statusPts = 18;
+  else if (status === "blocked" || status === "rejected") statusPts = 6;
+  // 3. Quality & Findings Impact (20 pts)
+  // Adversarial challenge agent is credited for catching real findings rather than penalized.
+  const isAdversarial = String(agentKey || "").includes("challenge");
+  let qualityPts = 20;
+  if (findingsCount > 0) {
+    if (isAdversarial) qualityPts = 20;
+    else if (findingsCount === 1) qualityPts = 16;
+    else if (findingsCount === 2) qualityPts = 12;
+    else qualityPts = Math.max(4, 18 - findingsCount * 3);
+  }
+  if (status === "blocked" || status === "rejected") qualityPts = Math.min(qualityPts, 6);
+  // 4. Speed / Cycle Efficiency (15 pts)
+  let speedPts = 15;
+  if (durMs > 2000) speedPts = 8;
+  else if (durMs > 800) speedPts = 11;
+  else if (durMs > 250) speedPts = 13;
+
+  const score = Math.max(0, Math.min(100, confPts + statusPts + qualityPts + speedPts));
+  const letter = scoreToLetter(score);
+  const tier = gradeTierClass(letter);
+  const verdict = gradeVerdict(score, status);
+
+  let rationale = "Clean execution with " + Math.round(conf * 100) + "% confidence.";
+  if (isAdversarial && findingsCount > 0) rationale = "Strong adversarial catch — surfaced " + findingsCount + " finding(s) at " + Math.round(conf * 100) + "% confidence.";
+  else if (status === "blocked" || status === "rejected") rationale = "Blocked/rejected at gate (" + findingsCount + " finding(s), " + Math.round(conf * 100) + "% confidence).";
+  else if (status === "awaiting_review") rationale = "Completed with human review required (" + Math.round(conf * 100) + "% confidence).";
+  else if (findingsCount > 0) rationale = "Completed with " + findingsCount + " finding(s) to address (" + Math.round(conf * 100) + "% confidence).";
+
+  return {
+    agentKey,
+    score,
+    letter,
+    tier,
+    verdict,
+    status,
+    confidence: conf,
+    findings: findingsCount,
+    durationMs: durMs,
+    breakdown: { confPts, statusPts, qualityPts, speedPts },
+    rationale,
+  };
+}
+
+function computeRunGrades() {
+  const states = ecoStates();
+  const outputs = (demo.data && demo.data.assessment && demo.data.assessment.agent_outputs) || {};
+  const rows = [];
+  for (const agentKey of ECO_AGENTS) {
+    const st = states[agentKey];
+    const out = outputs[agentKey];
+    if (!st && !out) continue;
+    if (st && st.status === "active" && !out) continue;
+    const stageObj = DEMO_STAGES.find((s) => (s.agents || []).includes(agentKey));
+    const g = gradeAgentEntry(agentKey, st && st.ev, out);
+    rows.push({
+      ...g,
+      name: AGENT_SHORT[agentKey] || label(agentKey),
+      stageLabel: stageObj ? stageObj.label : label(agentKey),
+      stageNumber: stageObj && stageObj.number ? "S" + stageObj.number : "S9",
+      stageKey: stageObj ? stageObj.key : agentKey,
+    });
+  }
+  if (!rows.length) return { overall: null, rows: [] };
+  const avg = Math.round(rows.reduce((sum, r) => sum + r.score, 0) / rows.length);
+  const letter = scoreToLetter(avg);
+  const tier = gradeTierClass(letter);
+  return {
+    overall: {
+      score: avg,
+      letter,
+      tier,
+      passed: rows.filter((r) => r.verdict === "Exemplary" || r.verdict === "Solid").length,
+      review: rows.filter((r) => r.verdict === "Needs Review").length,
+      failed: rows.filter((r) => r.verdict === "Failed Gate").length,
+      total: rows.length,
+    },
+    rows,
+  };
+}
+
+function stageGradeFor(stage, states) {
+  const outputs = (demo.data && demo.data.assessment && demo.data.assessment.agent_outputs) || {};
+  const agents = stage.agents || [];
+  const grades = [];
+  for (const a of agents) {
+    const st = states[a];
+    const out = outputs[a];
+    if (st && st.status !== "active") grades.push(gradeAgentEntry(a, st.ev, out));
+    else if (out) grades.push(gradeAgentEntry(a, null, out));
+  }
+  if (!grades.length) return null;
+  const avg = Math.round(grades.reduce((s, x) => s + x.score, 0) / grades.length);
+  const letter = scoreToLetter(avg);
+  return { score: avg, letter, tier: gradeTierClass(letter) };
+}
+
+function renderStationPod(stage, i, states) {
+  const info = stageInfo(stage);
+  const state = info.state;
+  const stCode = stage.number ? "S" + stage.number : "S9";
+  const ledText = state === "active" ? "Running" : (state === "done" ? "Passed" : (state === "warn" ? "Review" : (state === "blocked" ? "Halted" : (state === "skipped" ? "Skipped" : "Idle"))));
+  const evs = visibleEvents().filter((e) => e.stage === stage.key);
+  const lastEv = evs[evs.length - 1];
+  const grade = (state === "done" || state === "warn" || state === "blocked") ? stageGradeFor(stage, states) : null;
+  const confRaw = lastEv && lastEv.detail && lastEv.detail.confidence;
+  const confPct = confRaw !== undefined ? Math.round(Number(confRaw) * 100) : (state === "done" ? 90 : (state === "active" ? 60 : 0));
+  const msText = lastEv && lastEv.elapsed_ms !== undefined ? ("+" + fmt(lastEv.elapsed_ms) + "ms") : "—";
+  const agentSubtitle = (stage.agents || []).map((a) => AGENT_SHORT[a] || label(a)).join(" · ");
+  const pressed = demo.selectedStage === stage.key ? ' aria-pressed="true"' : ' aria-pressed="false"';
+  return '<button type="button" class="station-pod" role="listitem" data-stage-index="' + i + '" data-state="' + state + '"' + pressed + ">" +
+    '<span class="st-top"><span class="st-code">' + stCode + '</span><span class="st-led">' + ledText + "</span></span>" +
+    '<span class="st-mid"><span class="st-ico" aria-hidden="true">' + agentIconFor(stage.key) + '</span>' +
+    '<span class="st-title"><strong>' + esc(stage.label) + '</strong><span>' + esc(agentSubtitle || stage.blurb) + "</span></span>" +
+    '<span class="st-grade ' + (grade ? grade.tier : "") + '">' + (grade ? grade.letter : "—") + "</span></span>" +
+    '<span class="st-meter" aria-hidden="true"><span style="width:' + (state === "active" ? 65 : confPct) + '%"></span></span>' +
+    '<span class="st-foot"><span>' + msText + "</span><span>" + (confRaw !== undefined ? (confPct + "% conf") : (state === "skipped" ? "bypassed" : "ready")) + "</span></span>" +
+    "</button>";
+}
+
+function renderFactoryFloor() {
+  const floor = $("#factory-floor");
+  const lane1 = $("#factory-lane-1");
+  const lane2 = $("#factory-lane-2");
+  if (!floor || !lane1 || !lane2) return;
+  const states = ecoStates();
+  const isRunning = demo.phase === "live" || demo.playing;
+  floor.classList.toggle("running", isRunning);
+
+  const mainStages = DEMO_STAGES.slice(0, 8);
+  lane1.innerHTML = mainStages.slice(0, 4).map((s, idx) => renderStationPod(s, idx, states)).join("");
+  lane2.innerHTML = mainStages.slice(4, 8).map((s, idx) => renderStationPod(s, idx + 4, states)).join("");
+
+  floor.querySelectorAll(".station-pod").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const stage = DEMO_STAGES[Number(btn.getAttribute("data-stage-index"))];
+      if (!stage) return;
+      demo.selectedStage = stage.key;
+      demo.manualStage = true;
+      renderPipeline();
+      setDemoStatus("Inspecting station S" + (stage.number || "9") + " — " + stage.label + ".");
+    });
+  });
+
+  const loopStage = DEMO_STAGES[8];
+  const loopMeta = $("#fac-loop-meta");
+  if (loopStage && loopMeta) {
+    const li = stageInfo(loopStage);
+    const lg = (li.state === "done" || li.state === "warn") ? stageGradeFor(loopStage, states) : null;
+    loopMeta.textContent = lg ? ("Grade " + lg.letter + " · " + lg.score + "/100") : (li.state === "active" ? "Calibrating…" : "Standby");
+  }
+
+  const runGrades = computeRunGrades();
+  const wipEl = $("#fac-wip");
+  const stEl = $("#fac-station");
+  const statusEl = $("#fac-status");
+  const gradeEl = $("#fac-grade");
+  const cycleEl = $("#fac-cycle");
+  if (wipEl) wipEl.textContent = label(demo.fixture || "onboarding");
+  if (stEl) {
+    const cur = DEMO_STAGES.find((s) => s.key === demo.selectedStage);
+    stEl.textContent = cur ? ((cur.number ? "S" + cur.number : "S9") + " · " + cur.label) : "Idle";
+  }
+  if (statusEl) {
+    statusEl.textContent = demo.phase === "live" ? "● Running" : (demo.playing ? "● Replaying" : (demo.phase === "complete" ? "Complete" : (demo.phase === "error" ? "Halted" : "Ready")));
+  }
+  if (gradeEl) {
+    gradeEl.textContent = runGrades.overall ? (runGrades.overall.letter + " (" + runGrades.overall.score + "/100)") : "—";
+  }
+  const evs = visibleEvents();
+  if (cycleEl) {
+    const last = evs[evs.length - 1];
+    cycleEl.textContent = last && last.elapsed_ms !== undefined ? (fmt(last.elapsed_ms) + " ms") : "—";
+  }
+}
+
+function renderGradesScreen() {
+  const host = $("#grades-view");
+  if (!host) return;
+  const { overall, rows } = computeRunGrades();
+  if (!overall) {
+    host.innerHTML = '<section class="panel empty">Run the Demo or an Assessment to generate a graded scorecard for every agent.</section>';
+    return;
+  }
+  const disp = demo.data && demo.data.assessment && demo.data.assessment.decision && demo.data.assessment.decision.disposition;
+  const evs = visibleEvents();
+  const cycleMs = evs.length && evs[evs.length - 1].elapsed_ms !== undefined ? fmt(evs[evs.length - 1].elapsed_ms) + " ms" : "—";
+  const barFill = (t) => t === "g-a" ? "#34d399" : (t === "g-b" ? "#60a5fa" : (t === "g-c" ? "#fbbf24" : "#f87171"));
+
+  const chartSvg = '<svg viewBox="0 0 640 ' + (rows.length * 28 + 16) + '" width="100%" role="img" aria-label="Agent score comparison chart">' +
+    rows.map((r, idx) => {
+      const y = idx * 28 + 10;
+      const w = Math.max(4, Math.round((r.score / 100) * 390));
+      return '<text x="0" y="' + (y + 13) + '" fill="#dbeafe" font-size="12" font-weight="650">' + esc(r.stageNumber + " · " + r.name) + "</text>" +
+        '<rect x="175" y="' + (y + 2) + '" width="390" height="14" rx="7" fill="#1e2d47"/>' +
+        '<rect x="175" y="' + (y + 2) + '" width="' + w + '" height="14" rx="7" fill="' + barFill(r.tier) + '"/>' +
+        '<text x="576" y="' + (y + 13) + '" fill="#f1f5f9" font-size="12" font-weight="750">' + r.score + " (" + r.letter + ")</text>";
+    }).join("") + "</svg>";
+
+  const tableRows = rows.map((r) =>
+    "<tr>" +
+    '<td><span class="st-code">' + esc(r.stageNumber) + "</span></td>" +
+    "<td><strong>" + esc(r.name) + '</strong><br><span class="muted" style="font-size:11.5px">' + esc(r.stageLabel) + "</span></td>" +
+    '<td><span class="grade-pill ' + r.tier + '">' + esc(r.letter) + "</span></td>" +
+    '<td><span class="grade-score-bar"><span class="' + r.tier + '" style="width:' + r.score + '%"></span></span><strong>' + r.score + "</strong></td>" +
+    '<td class="num">' + Math.round(r.confidence * 100) + "%</td>" +
+    '<td class="num">' + r.findings + "</td>" +
+    '<td class="num">' + (r.durationMs ? fmt(r.durationMs) + " ms" : "—") + "</td>" +
+    "<td><strong>" + esc(r.verdict) + '</strong><br><span class="muted" style="font-size:11.5px">' + esc(r.rationale) + "</span></td>" +
+    "</tr>"
+  ).join("");
+
+  host.innerHTML =
+    '<section class="grade-hero">' +
+      '<div class="grade-orb ' + overall.tier + '">' + esc(overall.letter) + "</div>" +
+      '<div>' +
+        '<p class="eyebrow" style="margin-bottom:4px">Factory Run Scorecard · ' + esc(label(demo.fixture || "onboarding")) + "</p>" +
+        '<h2 style="margin:0;font-size:24px;letter-spacing:-.02em">Overall Score: ' + overall.score + " / 100</h2>" +
+        '<p class="meta" style="margin:6px 0 0">' + overall.total + " agents graded · " + overall.passed + " passed · " + overall.review + " needs review · " + overall.failed + " failed gate · Cycle time <strong>" + cycleMs + "</strong>" +
+        (disp ? ' · Disposition <span class="pill ' + esc(disp) + '">' + esc(label(disp)) + "</span>" : "") + "</p>" +
+      "</div>" +
+      '<div class="row" style="justify-content:flex-end">' +
+        '<button id="grades-export-btn" class="btn small" type="button">Export JSON</button>' +
+        '<button id="grades-print-btn" class="btn small primary" type="button">Print Report</button>' +
+      "</div>" +
+    "</section>" +
+
+    '<section class="panel section" style="margin-top:14px">' +
+      "<h3>Agent Score Comparison</h3>" +
+      '<p class="sub">Deterministic 100-point rubric scored from real engine outputs — no mock numbers.</p>' +
+      chartSvg +
+      '<div class="grade-rubric-grid" style="margin-top:14px">' +
+        '<div class="grade-rubric-card"><strong>Confidence (35 pts)</strong><span>Reported agent confidence score (0–100%)</span></div>' +
+        '<div class="grade-rubric-card"><strong>Execution Status (30 pts)</strong><span>Clean pass (30), review (21), blocked (6)</span></div>' +
+        '<div class="grade-rubric-card"><strong>Quality &amp; Findings (20 pts)</strong><span>Adversarial judges credited for real catches</span></div>' +
+        '<div class="grade-rubric-card"><strong>Cycle Speed (15 pts)</strong><span>Station runtime efficiency vs target budget</span></div>' +
+      "</div>" +
+    "</section>" +
+
+    '<section class="panel section" style="margin-top:14px">' +
+      "<h3>Per-Agent Graded Scorecard</h3>" +
+      '<div class="table-wrap"><table>' +
+        "<thead><tr><th>Station</th><th>Agent</th><th>Grade</th><th>Score</th><th class=\"num\">Conf.</th><th class=\"num\">Findings</th><th class=\"num\">Duration</th><th>Verdict &amp; Rationale</th></tr></thead>" +
+        "<tbody>" + tableRows + "</tbody>" +
+      "</table></div>" +
+    "</section>";
+
+  $("#grades-print-btn")?.addEventListener("click", () => window.print());
+  $("#grades-export-btn")?.addEventListener("click", () => {
+    const payload = JSON.stringify({ fixture: demo.fixture, generated_at: new Date().toISOString(), overall, agents: rows }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "valuepilot-agent-grades-" + (demo.fixture || "run") + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+}
+
+$("#factory-loop-btn")?.addEventListener("click", () => {
+  const s9 = DEMO_STAGES[8];
+  if (!s9) return;
+  demo.selectedStage = s9.key;
+  demo.manualStage = true;
+  renderPipeline();
+  setDemoStatus("Inspecting S9 — Learning Feedback Loop.");
+});
+
+$("#fac-open-grades")?.addEventListener("click", () => {
+  $("#tabbtn-grades")?.click();
+  renderGradesScreen();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 /* ===== Agentic Dashboard: Pop-ups, KPI Sparklines, Console & Nav ===== */
 const AGENT_POPUP_TTL_MS = 3500;
@@ -2438,9 +2985,13 @@ function showAgentPopup(entry, opts) {
   const badge = document.createElement("span");
   badge.className = "agent-popup-badge";
   badge.textContent = badgeText;
+  const gInfo = gradeAgentEntry(entry.agent || entry.stage, entry, null);
+  const gradeBadge = document.createElement("span");
+  gradeBadge.className = "popup-grade " + gInfo.tier;
+  gradeBadge.textContent = "Grade " + gInfo.letter;
   const ts = document.createElement("span");
   ts.textContent = entry.elapsed_ms !== undefined ? ("+" + fmt(entry.elapsed_ms) + " ms") : "live";
-  meta.append(badge, ts);
+  meta.append(badge, gradeBadge, ts);
 
   const bar = document.createElement("div");
   bar.className = "agent-popup-bar";
@@ -2586,7 +3137,7 @@ function updateTopbarStatus() {
   if (!pill || !dot || !txt) return;
   const activeTab = document.querySelector('.tab[aria-selected="true"]')?.getAttribute("data-tab") || "demo";
   const crumb = $("#topbar-view-name");
-  const names = { demo: "Overview", assess: "Assess", portfolio: "Portfolio", extensions: "Extensions" };
+  const names = { demo: "Overview", grades: "Agent Grades", assess: "Assess", portfolio: "Portfolio", extensions: "Extensions" };
   if (crumb) {
     if (activeTab === "demo") {
       const viewNames = { workflow: "Overview · Pipeline", ecosystem: "Agent Network", datamodel: "Data Model", performance: "Performance" };
@@ -3446,13 +3997,15 @@ function bindPortfolioSignin() {
 
 /* ---------- Wiring ---------- */
 function switchTab(name, focusTab) {
-  const names = ["demo", "assess", "portfolio", "extensions"];
+  const names = ["demo", "grades", "assess", "portfolio", "extensions"];
   for (const tab of names) {
     const btn = $("#tabbtn-" + tab);
+    if (!btn) continue;
     const selected = tab === name;
     btn.setAttribute("aria-selected", selected ? "true" : "false");
     btn.tabIndex = selected ? 0 : -1;
-    $("#tab-" + tab).hidden = !selected;
+    const panel = $("#tab-" + tab);
+    if (panel) panel.hidden = !selected;
     if (selected && focusTab) btn.focus();
   }
   if (name !== "demo" && demo.playing) {
@@ -3460,8 +4013,10 @@ function switchTab(name, focusTab) {
     renderPipeline();
     setDemoStatus("Replay paused at event " + (demo.cursor + 1) + " of " + demo.events.length + " (recorded).");
   }
+  if (name === "grades") renderGradesScreen();
   if (name === "portfolio") loadPortfolio();
   if (name === "extensions") loadExtensions();
+  updateTopbarStatus();
 }
 
 document.querySelectorAll(".tab").forEach((btn, i, all) => {

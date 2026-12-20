@@ -312,6 +312,22 @@ class WebAppTest(unittest.TestCase):
         self.assertIn(f'<script nonce="{m1.group(1)}">', html)
         self.assertIsNone(re.search(r"\bon(click|change|input|submit|load|error|keydown|keyup)=", html, re.I))
 
+    def test_factory_model_and_agent_grades_ui(self) -> None:
+        status, _, body, _ = self.request("GET", "/")
+        self.assertEqual(status, "200 OK")
+        html = body.decode("utf-8")
+        self.assertIn('id="factory-floor"', html)
+        self.assertIn('id="factory-lane-1"', html)
+        self.assertIn('id="factory-lane-2"', html)
+        self.assertIn('id="factory-loop-btn"', html)
+        self.assertIn('id="tabbtn-grades"', html)
+        self.assertIn('id="tab-grades"', html)
+        self.assertIn("function gradeAgentEntry(", html)
+        self.assertIn("function computeRunGrades(", html)
+        self.assertIn("function renderFactoryFloor(", html)
+        self.assertIn("function renderGradesScreen(", html)
+        self.assertIn("AGENT_POPUP_TTL_MS = 3500", html)
+
     def test_demo_returns_assessment_without_persisting(self) -> None:
         status, _, _, data = self.request("GET", "/api/demo", query="fixture=onboarding")
         self.assertEqual(status, "200 OK")
