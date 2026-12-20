@@ -1361,7 +1361,10 @@
   <section id="tab-assess" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-assess" hidden style="margin-top:0">
     <h1 class="sr-only">Run a value assessment</h1>
     <section class="panel controls" aria-labelledby="run-title">
-      <h1 id="run-title">Run a value assessment</h1>
+      <div class="toolbar" style="margin-bottom:12px">
+        <h1 id="run-title" style="margin:0">Run a value assessment</h1>
+        <span id="assess-auth-badge" class="topbar-pill" role="status" aria-live="polite">Checking access…</span>
+      </div>
       <div class="row">
         <label for="fixture">Bundled scenario</label>
         <select id="fixture">
@@ -1391,13 +1394,28 @@
     <!-- Interactive Pipeline Visualization -->
     <section id="assess-pipeline" hidden aria-live="polite" aria-label="Agent pipeline">
       <div class="pipeline-header">
-        <h2>Agent Pipeline</h2>
+        <h2>Agent Factory Pipeline</h2>
         <div class="pipeline-progress">
           <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
             <div class="progress-fill" id="pipeline-progress-fill"></div>
           </div>
-          <span class="progress-text" id="pipeline-progress-text">Initializing…</span>
+          <span class="progress-text" id="pipeline-progress-text">Idle</span>
         </div>
+      </div>
+
+      <div class="factory-telemetry" aria-label="Assess factory telemetry">
+        <div class="factory-tel-items">
+          <div class="factory-tel"><span>WIP Scenario</span><strong id="assess-fac-wip">—</strong></div>
+          <div class="factory-tel"><span>Active Station</span><strong id="assess-fac-station">Idle</strong></div>
+          <div class="factory-tel"><span>Line Status</span><strong id="assess-fac-status">Ready</strong></div>
+          <div class="factory-tel"><span>Overall Grade</span><strong id="assess-fac-grade">—</strong></div>
+          <div class="factory-tel"><span>Cycle Time</span><strong id="assess-fac-cycle">—</strong></div>
+        </div>
+        <button id="assess-open-grades" class="btn small" type="button">View Graded Report →</button>
+      </div>
+
+      <div class="hub-canvas" style="margin-bottom:14px">
+        <svg id="assess-hub-svg" viewBox="0 0 920 500" role="img" aria-label="Assess multi-agent factory architecture: central orchestrator connected by bidirectional arrows to all ten specialist agents"></svg>
       </div>
       
       <div class="pipeline-body">
@@ -2912,23 +2930,18 @@ const HUB_LAYOUT = [
   { key: "final_gate",       x: 686, y: 404, role: "GOVERNANCE JUDGE" },
 ];
 
-function renderHubSpokeDiagram() {
-  const svg = $("#hub-svg");
+function renderHubSpokeSvg(svg, states, outputs, isRunning, onSelectAgent) {
   if (!svg) return;
-  const states = ecoStates();
-  const outputs = (demo.data && demo.data.assessment && demo.data.assessment.agent_outputs) || {};
   const NW = 194, NH = 64;
   const HX = 352, HY = 188, HW = 216, HH = 124;
   const HCX = HX + HW / 2, HCY = HY + HH / 2;
-  const isRunning = demo.phase === "live" || demo.playing;
 
   const defs = '<defs>' +
-    '<marker id="hubArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#4f83cc"/></marker>' +
-    '<marker id="hubArrAct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#60a5fa"/></marker>' +
-    '<marker id="hubArrOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#10b981"/></marker>' +
+    '<marker id="' + svg.id + '-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#4f83cc"/></marker>' +
+    '<marker id="' + svg.id + '-arrAct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#60a5fa"/></marker>' +
+    '<marker id="' + svg.id + '-arrOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#10b981"/></marker>' +
     "</defs>";
 
-  // Bidirectional edges from Central Orchestrator to every specialist agent
   const edges = HUB_LAYOUT.map((n) => {
     const st = states[n.key];
     const status = st ? st.status : "idle";
@@ -2938,17 +2951,15 @@ function renderHubSpokeDiagram() {
     const x2 = isLeft ? n.x + NW : n.x;
     const y2 = n.y + NH / 2;
     const mx = (x1 + x2) / 2;
-    const marker = status === "active" ? "url(#hubArrAct)" : (status === "ok" ? "url(#hubArrOk)" : "url(#hubArr)");
+    const marker = status === "active" ? "url(#" + svg.id + "-arrAct)" : (status === "ok" ? "url(#" + svg.id + "-arrOk)" : "url(#" + svg.id + "-arr)");
     return '<path class="hub-edge ' + status + '" d="M' + x1.toFixed(0) + " " + y1.toFixed(0) +
       " C" + mx.toFixed(0) + " " + y1.toFixed(0) + " " + mx.toFixed(0) + " " + y2.toFixed(0) + " " + x2.toFixed(0) + " " + y2.toFixed(0) +
       '" marker-start="' + marker + '" marker-end="' + marker + '"/>';
   }).join("");
 
-  // Subtle peer review links matching multi-agent architecture
   const peerLinks =
     '<path class="hub-peer" d="M783 100 L783 128 M783 284 L783 312 M234 344 C310 344 330 436 352 436"/>';
 
-  // Central Orchestrator Hub
   const hubBox =
     '<g aria-label="Central Orchestrator">' +
     '<rect class="hub-center-box' + (isRunning ? " running" : "") + '" x="' + HX + '" y="' + HY + '" width="' + HW + '" height="' + HH + '" rx="16"/>' +
@@ -2964,7 +2975,6 @@ function renderHubSpokeDiagram() {
     '<text x="460" y="75" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Distributes Tasks &amp;</text>' +
     '<text x="460" y="88" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Synthesizes Verified Results.</text>';
 
-  // Surrounding Agent Pods with live status LED & stamped Letter Grade
   const nodes = HUB_LAYOUT.map((n) => {
     const st = states[n.key];
     const out = outputs[n.key];
@@ -2985,18 +2995,26 @@ function renderHubSpokeDiagram() {
   svg.innerHTML = defs + edges + peerLinks + callout + hubBox + nodes;
 
   svg.querySelectorAll("[data-hub-agent]").forEach((el) => {
-    const activate = () => {
-      const aKey = el.getAttribute("data-hub-agent");
-      const stage = DEMO_STAGES.find((s) => (s.agents || []).includes(aKey));
-      if (stage) {
-        demo.selectedStage = stage.key;
-        demo.manualStage = true;
-        renderPipeline();
-        setDemoStatus("Inspecting " + (AGENT_SHORT[aKey] || label(aKey)) + " Agent (S" + (stage.number || "9") + ").");
-      }
-    };
+    const activate = () => onSelectAgent(el.getAttribute("data-hub-agent"));
     el.addEventListener("click", activate);
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+  });
+}
+
+function renderHubSpokeDiagram() {
+  const svg = $("#hub-svg");
+  if (!svg) return;
+  const states = ecoStates();
+  const outputs = (demo.data && demo.data.assessment && demo.data.assessment.agent_outputs) || {};
+  const isRunning = demo.phase === "live" || demo.playing;
+  renderHubSpokeSvg(svg, states, outputs, isRunning, (aKey) => {
+    const stage = DEMO_STAGES.find((s) => (s.agents || []).includes(aKey));
+    if (stage) {
+      demo.selectedStage = stage.key;
+      demo.manualStage = true;
+      renderPipeline();
+      setDemoStatus("Inspecting " + (AGENT_SHORT[aKey] || label(aKey)) + " Agent (S" + (stage.number || "9") + ").");
+    }
   });
 }
 
@@ -4317,8 +4335,24 @@ const authState = { info: { required: false, configured: true, authenticated: tr
 
 function renderAuthButton() {
   const btn = $("#auth-btn");
-  if (!btn) return;
+  const badge = $("#assess-auth-badge");
   const s = authState.info || {};
+  if (badge) {
+    if (!s.required) {
+      badge.className = "topbar-pill live";
+      badge.textContent = "Local open mode · no token required";
+    } else if (!s.configured) {
+      badge.className = "topbar-pill";
+      badge.textContent = "Access token not configured";
+    } else if (s.authenticated) {
+      badge.className = "topbar-pill live";
+      badge.textContent = "Signed in ✓ (12h session)";
+    } else {
+      badge.className = "topbar-pill replay";
+      badge.textContent = "Sign in required to save runs";
+    }
+  }
+  if (!btn) return;
   if (!s.required) { btn.hidden = true; return; }
   btn.hidden = false;
   if (!s.configured) {
@@ -4753,6 +4787,7 @@ function handleAssessEvent(kind, data) {
         assess.selectedStage = data.stage;
       }
       renderAssessStages();
+      renderAssessFactory();
       renderAssessStageDetail();
     }
     updateAssessProgress();
@@ -5742,8 +5777,85 @@ function showAssessError(message) {
   updateAssessProgress();
 }
 
+function assessEcoStates() {
+  const states = {};
+  for (const ev of assess.events || []) {
+    const a = ev.agent || (ev.detail && ev.detail.agent);
+    if (!a || !ECO_AGENTS.includes(a)) continue;
+    const st = String((ev.detail && ev.detail.status) || "").toLowerCase();
+    const evName = String(ev.event || "").toLowerCase();
+    let status = "active";
+    if (st === "blocked" || st === "rejected" || evName.includes("block") || evName.includes("reject")) status = "bad";
+    else if (st === "awaiting_review" || evName.includes("warn") || evName.includes("await")) status = "warn";
+    else if (st === "complete" || st === "passed" || evName.includes("complete") || evName.includes("pass") || evName.includes("done")) status = "ok";
+    states[a] = { status, ev };
+  }
+  const outputs = (assess.data && assess.data.assessment && assess.data.assessment.agent_outputs) || {};
+  for (const a of ECO_AGENTS) {
+    if (outputs[a]) {
+      const os = String(outputs[a].status || "").toLowerCase();
+      const status = (os === "blocked" || os === "rejected") ? "bad" : (os === "awaiting_review" ? "warn" : "ok");
+      states[a] = { status, ev: (states[a] && states[a].ev) || { agent: a, detail: outputs[a] } };
+    }
+  }
+  return states;
+}
+
+function renderAssessFactory() {
+  const svg = $("#assess-hub-svg");
+  const states = assessEcoStates();
+  const outputs = (assess.data && assess.data.assessment && assess.data.assessment.agent_outputs) || {};
+  const isRunning = assess.phase === "live";
+  renderHubSpokeSvg(svg, states, outputs, isRunning, (aKey) => {
+    const stage = ASSESS_STAGES.find((s) => (s.agents || []).includes(aKey));
+    if (stage) {
+      assess.selectedStage = stage.key;
+      assess.manualStage = true;
+      renderAssessPipeline();
+    }
+  });
+  const wip = $("#assess-fac-wip");
+  const stEl = $("#assess-fac-station");
+  const statusEl = $("#assess-fac-status");
+  const gradeEl = $("#assess-fac-grade");
+  const cycleEl = $("#assess-fac-cycle");
+  const fx = $("#fixture");
+  if (wip) wip.textContent = label((fx && fx.value) || "custom");
+  if (stEl) {
+    const cur = ASSESS_STAGES.find((s) => s.key === assess.selectedStage);
+    stEl.textContent = cur ? ((cur.number ? "S" + cur.number : "S9") + " · " + cur.label) : "Idle";
+  }
+  if (statusEl) {
+    statusEl.textContent = assess.phase === "live" ? "● Running" : (assess.phase === "complete" ? "Complete" : (assess.phase === "auth_required" ? "Sign in required" : (assess.phase === "error" ? "Halted" : "Ready")));
+  }
+  const scores = [];
+  for (const a of ECO_AGENTS) {
+    if (states[a] && states[a].status !== "active") scores.push(gradeAgentEntry(a, states[a].ev, outputs[a]).score);
+    else if (outputs[a]) scores.push(gradeAgentEntry(a, null, outputs[a]).score);
+  }
+  if (gradeEl) {
+    if (scores.length) {
+      const avg = Math.round(scores.reduce((x, y) => x + y, 0) / scores.length);
+      gradeEl.textContent = scoreToLetter(avg) + " (" + avg + "/100)";
+    } else {
+      gradeEl.textContent = "—";
+    }
+  }
+  if (cycleEl) {
+    const last = assess.events && assess.events[assess.events.length - 1];
+    cycleEl.textContent = last && last.elapsed_ms !== undefined ? (fmt(last.elapsed_ms) + " ms") : "—";
+  }
+}
+
+$("#assess-open-grades")?.addEventListener("click", () => {
+  $("#tabbtn-grades")?.click();
+  renderGradesScreen();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
 function renderAssessPipeline() {
   renderAssessStages();
+  renderAssessFactory();
   renderAssessEventLog();
   renderAssessStageDetail();
   updateAssessProgress();
