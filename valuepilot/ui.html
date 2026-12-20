@@ -3393,6 +3393,9 @@ function clearAgentPopups() {
 
 function showAgentPopup(entry, opts) {
   if (!agentPopupsEnabled || !entry) return;
+  const activeTab = document.querySelector('.tab[aria-selected="true"]')?.getAttribute("data-tab") || "demo";
+  const expectedTab = (opts && opts.tab) || "demo";
+  if (activeTab !== expectedTab) return;
   const stack = $("#agent-popup-stack");
   if (!stack) return;
   const maxVisible = 3;
@@ -4473,6 +4476,7 @@ function switchTab(name, focusTab) {
     if (panel) panel.hidden = !selected;
     if (selected && focusTab) btn.focus();
   }
+  clearAgentPopups();
   if (name !== "demo" && demo.playing) {
     stopReplayTimer();
     renderPipeline();
@@ -4774,6 +4778,7 @@ function handleAssessEvent(kind, data) {
     assess.cursor = assess.events.length - 1;
     renderAssessEventLog();
     showAgentPopup(data, {
+      tab: "assess",
       onClick: () => {
         if (ASSESS_STAGE_KEYS.has(data.stage)) {
           assess.selectedStage = data.stage;
