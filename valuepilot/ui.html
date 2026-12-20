@@ -1414,13 +1414,15 @@
         <button id="assess-open-grades" class="btn small" type="button">View Graded Report →</button>
       </div>
 
+      <div id="assess-grade-summary" hidden style="margin-bottom:14px"></div>
+
       <div class="hub-canvas" style="margin-bottom:14px">
         <svg id="assess-hub-svg" viewBox="0 0 920 500" role="img" aria-label="Assess multi-agent factory architecture: central orchestrator connected by bidirectional arrows to all ten specialist agents"></svg>
       </div>
       
-      <div class="pipeline-body">
-        <!-- Stage Rail -->
-        <nav class="stage-rail" aria-label="Pipeline stages">
+      <div class="pipeline-body" style="grid-template-columns:1fr;min-height:0">
+        <!-- Stage Rail kept hidden; Hub-and-Spoke Factory Floor is the single visual pipeline -->
+        <nav class="stage-rail" aria-label="Pipeline stages" hidden aria-hidden="true">
           <ol id="assess-stages" class="stage-list"></ol>
         </nav>
         
@@ -3110,16 +3112,29 @@ function gradeAgentEntry(agentKey, ev, output) {
   };
 }
 
-function computeRunGrades() {
-  const states = ecoStates();
-  const outputs = (demo.data && demo.data.assessment && demo.data.assessment.agent_outputs) || {};
+let gradesSource = "auto"; // "auto" | "assess" | "demo"
+
+function resolveGradesSource(explicit) {
+  const pick = explicit || gradesSource;
+  const hasAssess = (assess.events && assess.events.length > 0) || Boolean(assess.data && assess.data.assessment);
+  if (pick === "assess" && hasAssess) return "assess";
+  if (pick === "demo") return "demo";
+  return hasAssess ? "assess" : "demo";
+}
+
+function computeRunGrades(explicitSource) {
+  const src = resolveGradesSource(explicitSource);
+  const states = src === "assess" ? assessEcoStates() : ecoStates();
+  const dataObj = src === "assess" ? assess.data : demo.data;
+  const outputs = (dataObj && dataObj.assessment && dataObj.assessment.agent_outputs) || {};
+  const stagesList = src === "assess" ? ASSESS_STAGES : DEMO_STAGES;
   const rows = [];
   for (const agentKey of ECO_AGENTS) {
     const st = states[agentKey];
     const out = outputs[agentKey];
     if (!st && !out) continue;
     if (st && st.status === "active" && !out) continue;
-    const stageObj = DEMO_STAGES.find((s) => (s.agents || []).includes(agentKey));
+    const stageObj = stagesList.find((s) => (s.agents || []).includes(agentKey));
     const g = gradeAgentEntry(agentKey, st && st.ev, out);
     rows.push({
       ...g,
@@ -3129,11 +3144,12 @@ function computeRunGrades() {
       stageKey: stageObj ? stageObj.key : agentKey,
     });
   }
-  if (!rows.length) return { overall: null, rows: [] };
+  if (!rows.length) return { source: src, overall: null, rows: [] };
   const avg = Math.round(rows.reduce((sum, r) => sum + r.score, 0) / rows.length);
   const letter = scoreToLetter(avg);
   const tier = gradeTierClass(letter);
   return {
+    source: src,
     overall: {
       score: avg,
       letter,
@@ -3245,13 +3261,18 @@ function renderFactoryFloor() {
 function renderGradesScreen() {
   const host = $("#grades-view");
   if (!host) return;
-  const { overall, rows } = computeRunGrades();
+  const hasAssess = (assess.events && assess.events.length > 0) || Boolean(assess.data && assess.data.assessment);
+  const { source, overall, rows } = computeRunGrades();
   if (!overall) {
-    host.innerHTML = '<section class="panel empty">Run the Demo or an Assessment to generate a graded scorecard for every agent.</section>';
+    host.innerHTML = '<section class="panel empty">Run an Assessment or Demo to generate a graded scorecard for every agent.</section>';
     return;
   }
-  const disp = demo.data && demo.data.assessment && demo.data.assessment.decision && demo.data.assessment.decision.disposition;
-  const evs = visibleEvents();
+  const srcData = source === "assess" ? assess.data : demo.data;
+  const disp = srcData && srcData.assessment && srcData.assessment.decision && srcData.assessment.decision.disposition;
+  const evs = source === "assess" ? (assess.events || []) : visibleEvents();
+  const runLabel = source === "assess"
+    ? ("Assess Run · " + label((($("#fixture") || {}).value) || "custom"))
+    : ("Demo Run · " + label(demo.fixture || "onboarding"));
   const cycleMs = evs.length && evs[evs.length - 1].elapsed_ms !== undefined ? fmt(evs[evs.length - 1].elapsed_ms) + " ms" : "—";
   const barFill = (t) => t === "g-a" ? "#34d399" : (t === "g-b" ? "#60a5fa" : (t === "g-c" ? "#fbbf24" : "#f87171"));
 
@@ -3282,12 +3303,16 @@ function renderGradesScreen() {
     '<section class="grade-hero">' +
       '<div class="grade-orb ' + overall.tier + '">' + esc(overall.letter) + "</div>" +
       '<div>' +
-        '<p class="eyebrow" style="margin-bottom:4px">Factory Run Scorecard · ' + esc(label(demo.fixture || "onboarding")) + "</p>" +
+        '<p class="eyebrow" style="margin-bottom:4px">Agent Run Scorecard · ' + esc(runLabel) + "</p>" +
         '<h2 style="margin:0;font-size:24px;letter-spacing:-.02em">Overall Score: ' + overall.score + " / 100</h2>" +
         '<p class="meta" style="margin:6px 0 0">' + overall.total + " agents graded · " + overall.passed + " passed · " + overall.review + " needs review · " + overall.failed + " failed gate · Cycle time <strong>" + cycleMs + "</strong>" +
         (disp ? ' · Disposition <span class="pill ' + esc(disp) + '">' + esc(label(disp)) + "</span>" : "") + "</p>" +
       "</div>" +
       '<div class="row" style="justify-content:flex-end">' +
+        (hasAssess ? '<div class="seg" role="group" aria-label="Grade report source">' +
+          '<button id="grades-src-assess" class="segbtn" type="button" aria-pressed="' + (source === "assess") + '" style="padding:4px 9px;font-size:11.5px">Assess Run</button>' +
+          '<button id="grades-src-demo" class="segbtn" type="button" aria-pressed="' + (source === "demo") + '" style="padding:4px 9px;font-size:11.5px">Demo Run</button>' +
+        "</div>" : "") +
         '<button id="grades-export-btn" class="btn small" type="button">Export JSON</button>' +
         '<button id="grades-print-btn" class="btn small primary" type="button">Print Report</button>' +
       "</div>" +
@@ -3313,6 +3338,8 @@ function renderGradesScreen() {
       "</table></div>" +
     "</section>";
 
+  $("#grades-src-assess")?.addEventListener("click", () => { gradesSource = "assess"; renderGradesScreen(); });
+  $("#grades-src-demo")?.addEventListener("click", () => { gradesSource = "demo"; renderGradesScreen(); });
   $("#grades-print-btn")?.addEventListener("click", () => window.print());
   $("#grades-export-btn")?.addEventListener("click", () => {
     const payload = JSON.stringify({ fixture: demo.fixture, generated_at: new Date().toISOString(), overall, agents: rows }, null, 2);
@@ -3338,6 +3365,7 @@ $("#factory-loop-btn")?.addEventListener("click", () => {
 });
 
 $("#fac-open-grades")?.addEventListener("click", () => {
+  gradesSource = "demo";
   $("#tabbtn-grades")?.click();
   renderGradesScreen();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5850,9 +5878,37 @@ function renderAssessFactory() {
     const last = assess.events && assess.events[assess.events.length - 1];
     cycleEl.textContent = last && last.elapsed_ms !== undefined ? (fmt(last.elapsed_ms) + " ms") : "—";
   }
+  const sumHost = $("#assess-grade-summary");
+  if (sumHost) {
+    if (assess.phase === "complete" && scores.length) {
+      const g = computeRunGrades("assess");
+      if (g.overall) {
+        sumHost.hidden = false;
+        sumHost.innerHTML =
+          '<section class="grade-hero" style="padding:14px 18px">' +
+            '<div class="grade-orb ' + g.overall.tier + '" style="width:62px;height:62px;font-size:26px;border-radius:14px">' + esc(g.overall.letter) + "</div>" +
+            '<div>' +
+              '<p class="eyebrow" style="margin:0 0 2px">Assess Run Complete · Post-Runtime Grade</p>' +
+              '<strong style="font-size:18px;color:var(--ink)">Overall Score: ' + g.overall.score + " / 100</strong>" +
+              '<p class="meta" style="margin:3px 0 0">' + g.overall.total + " agents graded · " + g.overall.passed + " passed · " + g.overall.review + " needs review · " + g.overall.failed + " failed gate</p>" +
+            "</div>" +
+            '<button id="assess-summary-open-grades" class="btn small primary" type="button">View Full Graded Report →</button>' +
+          "</section>";
+        sumHost.querySelector("#assess-summary-open-grades")?.addEventListener("click", () => {
+          gradesSource = "assess";
+          $("#tabbtn-grades")?.click();
+          renderGradesScreen();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+    } else {
+      sumHost.hidden = true;
+    }
+  }
 }
 
 $("#assess-open-grades")?.addEventListener("click", () => {
+  gradesSource = "assess";
   $("#tabbtn-grades")?.click();
   renderGradesScreen();
   window.scrollTo({ top: 0, behavior: "smooth" });
