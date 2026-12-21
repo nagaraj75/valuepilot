@@ -139,6 +139,7 @@ def _cleanup_stale_gates(max_age_seconds: int = 3600) -> None:
             _ASSESS_GATE_QUEUES.pop(rid, None)
 STATIC_TYPES = {
     "logo.png": "image/png",
+    "factory-engine.jpg": "image/jpeg",
 }
 MAX_BODY_BYTES = 1_000_000
 RATE_LIMITS = {

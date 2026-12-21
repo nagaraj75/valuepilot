@@ -237,7 +237,7 @@ class WebAppTest(unittest.TestCase):
         status, _, _, _ = self.request("GET", "/static/../ui.html")
         self.assertEqual(status, "404 Not Found")
         left = sorted(p.name for p in (ROOT / "valuepilot" / "static").iterdir() if p.is_file())
-        self.assertEqual(left, ["logo.png"])
+        self.assertEqual(left, ["factory-engine.jpg", "logo.png"])
 
     def test_index_has_live_demo_lab_and_auth_no_gallery(self) -> None:
         status, _, body, _ = self.request("GET", "/")
@@ -251,12 +251,11 @@ class WebAppTest(unittest.TestCase):
         self.assertIn("/api/auth/status", html)
         self.assertIn('id="demo-event-log"', html)
         self.assertIn("Replay recorded events", html)
-        self.assertNotIn(".jpg", html)
         self.assertNotIn("lightbox", html)
         self.assertNotIn("demo-gallery", html)
         self.assertNotIn("data-shot", html)
         images = sorted(set(re.findall(r"/static/([A-Za-z0-9_.-]+)", html)))
-        self.assertEqual(images, ["logo.png"])
+        self.assertEqual(images, ["factory-engine.jpg", "logo.png"])
 
     def test_assess_auth_gate_state_f01(self) -> None:
         status, _, body, _ = self.request("GET", "/")

@@ -1129,6 +1129,112 @@
     .intro-step-detail { grid-template-columns: 1fr; }
     .intro-hero { padding: 18px; }
   }
+
+  /* ===== Introduction Visual Showcases (#1 FSM, #2 Engine Image, #3 Loop, #4 Outcome Tree) ===== */
+  .intro-engine-frame {
+    margin-top: 20px; border-radius: 16px; overflow: hidden;
+    border: 1px solid #2b4570; background: #091224;
+    box-shadow: 0 18px 46px rgba(2, 6, 23, .42);
+  }
+  .intro-engine-frame img {
+    display: block; width: 100%; height: auto; max-height: 410px; object-fit: cover;
+  }
+  .intro-engine-cap {
+    padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 8px 16px;
+    align-items: center; justify-content: space-between;
+    border-top: 1px solid #1e2d47; background: #0b1426; font-size: 13px; color: #cbd5e1;
+  }
+  .intro-engine-cap strong { color: var(--ink); }
+
+  .intro-fsm-wrap {
+    padding: 18px; border-radius: 16px;
+    border: 1px solid #2b4570; background: #0b1426;
+  }
+  .intro-fsm-quote {
+    margin: 0 0 14px; font-size: 13px; font-style: italic; color: #93c5fd;
+    padding: 8px 12px; border-left: 3px solid var(--accent); background: #0f1d36; border-radius: 0 8px 8px 0;
+  }
+  .intro-fsm-row {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: stretch;
+  }
+  .fsm-node {
+    font: inherit; cursor: pointer; text-align: center;
+    padding: 12px 8px; border-radius: 12px;
+    border: 1.5px solid #2b4570; background: #101f3b; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .fsm-node:hover { transform: translateY(-2px); border-color: #60a5fa; }
+  .fsm-node[aria-pressed="true"] {
+    border-color: #60a5fa; background: #173566;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, .4);
+  }
+  .fsm-node.fsm-human { border-color: #b45309; background: #261a08; }
+  .fsm-node.fsm-done { border-color: #059669; background: #062a1b; }
+  .fsm-node.fsm-fail { border-color: #dc2626; background: #330c0e; max-width: 240px; margin: 12px auto 0; width: 100%; }
+  .fsm-node .fn-num { font-size: 10px; font-weight: 800; color: #93c5fd; background: #172554; padding: 1px 6px; border-radius: 999px; }
+  .fsm-node .fn-ico { font-size: 20px; line-height: 1.1; }
+  .fsm-node strong { font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); }
+  .fsm-node span { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+  .fsm-detail {
+    margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+    background: #0f1b33; border: 1px solid #243654; font-size: 13px; color: #cbd5e1;
+  }
+  .fsm-detail strong { color: var(--ink); }
+
+  .intro-loop-band {
+    padding: 24px 20px 20px; border-radius: 16px;
+    border: 1px solid rgba(167, 139, 250, .4);
+    background: linear-gradient(135deg, #3b1d6e 0%, #242168 48%, #0f3a47 100%);
+    box-shadow: 0 18px 46px rgba(2, 6, 23, .45);
+  }
+  .intro-loop-kicker {
+    margin: 0 0 4px; text-align: center; font-size: 11px; font-weight: 750;
+    letter-spacing: .12em; text-transform: uppercase; color: #ddd6fe;
+  }
+  .intro-loop-title {
+    margin: 0 0 18px; text-align: center; font-size: 22px; font-weight: 850;
+    letter-spacing: -.01em; color: #ffffff;
+  }
+  .intro-loop-row {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+  }
+  .loop-step {
+    padding: 14px 10px; border-radius: 12px; text-align: center;
+    background: rgba(15, 23, 42, .45); border: 1px solid rgba(255, 255, 255, .18);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .loop-step .ls-ico {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(99, 102, 241, .45); border: 1px solid rgba(196, 181, 253, .5);
+    font-size: 20px;
+  }
+  .loop-step.final .ls-ico { background: rgba(16, 185, 129, .45); border-color: rgba(110, 231, 183, .65); }
+  .loop-step strong { font-size: 13px; color: #ffffff; }
+  .loop-step span { font-size: 11.5px; color: #e2e8f0; line-height: 1.35; }
+  .intro-loop-return {
+    margin-top: 14px; padding-top: 10px;
+    border-top: 2px dashed rgba(221, 214, 254, .45);
+    text-align: center; font-size: 11px; font-weight: 750;
+    letter-spacing: .12em; text-transform: uppercase; color: #ddd6fe;
+  }
+
+  .intro-tree-canvas {
+    padding: 16px; border-radius: 16px; overflow-x: auto;
+    border: 1px solid #2b4570;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(148, 163, 184, .1) 1px, transparent 0) 0 0 / 22px 22px,
+      #090d16;
+  }
+  .intro-tree-canvas svg { display: block; width: 100%; height: auto; min-width: 680px; }
+
+  @media (max-width: 980px) {
+    .intro-fsm-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .intro-loop-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .intro-fsm-row, .intro-loop-row { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -1213,6 +1319,14 @@
       </div>
     </section>
 
+    <figure class="intro-engine-frame" style="margin-left:0;margin-right:0">
+      <img src="/static/factory-engine.jpg" alt="ValuePilot multi-agent workflow engine turning raw engineering data into verified business outcomes">
+      <figcaption class="intro-engine-cap">
+        <span><strong>From Raw Data to Proven Value:</strong> Specialized AI agents process your releases, metrics, and evidence through interlocking checkpoints while humans review the outcomes.</span>
+        <span class="ic-tag">8 Stages · 10 Agents</span>
+      </figcaption>
+    </figure>
+
     <section class="intro-section" aria-labelledby="intro-solve-title">
       <div class="intro-section-head">
         <h2 id="intro-solve-title">What problem does ValuePilot solve?</h2>
@@ -1247,6 +1361,122 @@
       </div>
       <div id="intro-journey-rail" class="intro-journey-rail" role="group" aria-label="Eight stages in plain English"></div>
       <div id="intro-step-detail" class="intro-step-detail" aria-live="polite"></div>
+    </section>
+
+    <section class="intro-section" aria-labelledby="intro-tree-title">
+      <div class="intro-section-head">
+        <h2 id="intro-tree-title">How ValuePilot connects work to real business goals</h2>
+        <p>Every shipped feature is traced through linked outcomes and safety guardrails — never isolated vanity counts.</p>
+      </div>
+      <div class="intro-tree-canvas">
+        <svg viewBox="0 0 920 310" role="img" aria-label="Outcome dependency tree linking shipped work to key metrics, safety guardrails, and the main business goal">
+          <defs>
+            <marker id="treeArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#64748b"/></marker>
+          </defs>
+          <!-- Curved connectors -->
+          <path d="M250 75 C300 75 300 155 340 155" fill="none" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#treeArr)"/>
+          <path d="M250 235 C300 235 300 155 340 155" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#treeArr)"/>
+          <path d="M555 155 C595 155 595 85 635 85" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#treeArr)"/>
+          <path d="M555 155 C595 155 595 225 635 225" fill="none" stroke="#f87171" stroke-width="2.2" stroke-dasharray="5 5" marker-end="url(#treeArr)"/>
+
+          <!-- Left column: Key Events -->
+          <g transform="translate(20,25)">
+            <rect width="230" height="100" rx="12" fill="#131926" stroke="#3b4b63" stroke-width="1.5"/>
+            <text x="14" y="24" fill="#93c5fd" font-size="10" font-weight="750">KEY OUTCOME · ONBOARDING</text>
+            <text x="14" y="47" fill="#f1f5f9" font-size="14" font-weight="800">Activation Rate</text>
+            <text x="14" y="68" fill="#cbd5e1" font-size="12">48 / 50 target</text>
+            <rect x="14" y="78" width="202" height="8" rx="4" fill="#1e293b"/>
+            <rect x="14" y="78" width="194" height="8" rx="4" fill="#10b981"/>
+          </g>
+          <g transform="translate(20,185)">
+            <rect width="230" height="100" rx="12" fill="#131926" stroke="#b45309" stroke-width="1.5"/>
+            <text x="14" y="24" fill="#fbbf24" font-size="10" font-weight="750">TOUCHPOINT · EVIDENCE</text>
+            <text x="14" y="47" fill="#f1f5f9" font-size="14" font-weight="800">Time to First Value</text>
+            <text x="14" y="68" fill="#cbd5e1" font-size="12">61 / 100 confidence</text>
+            <rect x="14" y="78" width="202" height="8" rx="4" fill="#1e293b"/>
+            <rect x="14" y="78" width="123" height="8" rx="4" fill="#f59e0b"/>
+          </g>
+
+          <!-- Center node: Main Goal -->
+          <g transform="translate(340,95)">
+            <rect width="215" height="120" rx="14" fill="#0d254f" stroke="#60a5fa" stroke-width="2.2"/>
+            <text x="14" y="26" fill="#93c5fd" font-size="10" font-weight="750">MAIN GOAL · VALUEPILOT</text>
+            <text x="14" y="54" fill="#ffffff" font-size="16" font-weight="850">Verified Net Value</text>
+            <text x="14" y="76" fill="#dbeafe" font-size="12">Composite score · ROI</text>
+            <rect x="14" y="90" width="187" height="10" rx="5" fill="#1e293b"/>
+            <rect x="14" y="90" width="154" height="10" rx="5" fill="#34d399"/>
+          </g>
+
+          <!-- Right column: Verdict & Guardrail -->
+          <g transform="translate(635,35)">
+            <rect width="265" height="100" rx="12" fill="#062a1b" stroke="#059669" stroke-width="1.6"/>
+            <text x="14" y="24" fill="#34d399" font-size="10" font-weight="750">GOVERNANCE OUTCOME</text>
+            <text x="14" y="49" fill="#f1f5f9" font-size="14" font-weight="800">Accept / Conditional</text>
+            <text x="14" y="70" fill="#cbd5e1" font-size="11.5">Backed by raw recomputation &amp;</text>
+            <text x="14" y="85" fill="#cbd5e1" font-size="11.5">independent audit trail.</text>
+          </g>
+          <g transform="translate(635,175)">
+            <rect width="265" height="100" rx="12" fill="#330c0e" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="14" y="24" fill="#f87171" font-size="10" font-weight="750">HARD GATE · GUARDRAIL</text>
+            <text x="14" y="49" fill="#f1f5f9" font-size="14" font-weight="800">Error / Latency Spike</text>
+            <text x="14" y="70" fill="#cbd5e1" font-size="11.5">Breaching a safety limit</text>
+            <text x="14" y="85" fill="#cbd5e1" font-size="11.5">automatically rejects the claim.</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="intro-section" aria-labelledby="intro-fsm-title">
+      <div class="intro-section-head">
+        <h2 id="intro-fsm-title">Built as a controlled state machine — never runaway AI</h2>
+        <p>Every transition is explicit, guarded, observable, and pausable for human approval.</p>
+      </div>
+      <div class="intro-fsm-wrap">
+        <p class="intro-fsm-quote">“The LLM is the policy. The state machine is the control plane.” — Click any state to inspect how ValuePilot enforces it.</p>
+        <div id="intro-fsm-row" class="intro-fsm-row" role="group" aria-label="Agent control state machine"></div>
+        <button id="intro-fsm-fail" class="fsm-node fsm-fail" type="button" data-fsm-state="failed" aria-pressed="false">
+          <span class="fn-num">7</span>
+          <span class="fn-ico" aria-hidden="true">⛔</span>
+          <strong>failed</strong>
+          <span>Record reason, emit trace, block claim.</span>
+        </button>
+        <div id="intro-fsm-detail" class="fsm-detail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="intro-section" aria-labelledby="intro-loop-title">
+      <div class="intro-loop-band">
+        <p class="intro-loop-kicker">ValuePilot Closed-Loop Intelligence</p>
+        <h2 id="intro-loop-title" class="intro-loop-title">CONTINUOUS OPTIMIZATION LOOP</h2>
+        <div class="intro-loop-row">
+          <div class="loop-step">
+            <span class="ls-ico" aria-hidden="true">🔍</span>
+            <strong>1. Insights</strong>
+            <span>Surface weak claims, missing baselines, &amp; guardrail patterns.</span>
+          </div>
+          <div class="loop-step">
+            <span class="ls-ico" aria-hidden="true">💡</span>
+            <strong>2. Recommendations</strong>
+            <span>Propose concrete fixes without moving the approved target.</span>
+          </div>
+          <div class="loop-step">
+            <span class="ls-ico" aria-hidden="true">📋</span>
+            <strong>3. Verification</strong>
+            <span>Recompute every metric independently from raw observations.</span>
+          </div>
+          <div class="loop-step">
+            <span class="ls-ico" aria-hidden="true">⚖</span>
+            <strong>4. Governed Gate</strong>
+            <span>Catch regressions &amp; approve only proven business value.</span>
+          </div>
+          <div class="loop-step final">
+            <span class="ls-ico" aria-hidden="true">🤖</span>
+            <strong>5. Agents Graded</strong>
+            <span>Score every run (A+ to F) so future assessments get sharper.</span>
+          </div>
+        </div>
+        <div class="intro-loop-return">↻ &nbsp; Continuous Improvement — Feeds Back Into Stage 1 &nbsp; ↻</div>
+      </div>
     </section>
 
     <section class="intro-section" aria-labelledby="intro-where-title">
@@ -4910,6 +5140,46 @@ $("#intro-qs-debt")?.addEventListener("click", () => launchIntroFixture("tech-de
 
 renderIntroSample("onboarding");
 renderIntroJourney();
+
+const INTRO_FSM_STATES = [
+  { key: "intake", num: "1", ico: "📥", short: "Normalize input & lock metadata", detail: "Validates scenario JSON, loads baseline observations, and attaches traceability metadata before any agent executes." },
+  { key: "plan", num: "2", ico: "📋", short: "Build & approve contract", detail: "Decomposes the objective into outcome metrics and safety guardrails, then locks the measurement contract." },
+  { key: "act", num: "3", ico: "🔧", short: "Execute & attribute deltas", detail: "Runs deterministic value math and attributes observed before/after changes with clear confidence bounds." },
+  { key: "validate", num: "4", ico: "🛡", short: "Challenge & verify independently", detail: "Independent Challenge and Verification agents recompute numbers from raw data and hunt for vanity metrics or regressions." },
+  { key: "await_human", num: "5", ico: "👤", short: "Pause for human approval", cls: "fsm-human", detail: "When a conditional decision or override is needed, ValuePilot pauses transparently for an operator decision with full audit rationale." },
+  { key: "done", num: "6", ico: "✅", short: "Emit verdict & grade run", cls: "fsm-done", detail: "Publishes the governed disposition, saves the audit trail, and grades all 10 agents (A+ to F) in Agent Grades." },
+];
+const INTRO_FSM_FAIL = {
+  key: "failed",
+  detail: "Hard-gate breach, missing contract, or verification mismatch halts approval immediately, records the exact failure reason, and emits a full trace.",
+};
+let introFsmKey = "intake";
+
+function renderIntroFsm() {
+  const row = $("#intro-fsm-row");
+  const det = $("#intro-fsm-detail");
+  const failBtn = $("#intro-fsm-fail");
+  if (!row || !det) return;
+  row.innerHTML = INTRO_FSM_STATES.map((st) =>
+    '<button type="button" class="fsm-node ' + (st.cls || "") + '" data-fsm-state="' + st.key + '" aria-pressed="' + (st.key === introFsmKey) + '">' +
+      '<span class="fn-num">' + st.num + "</span>" +
+      '<span class="fn-ico" aria-hidden="true">' + st.ico + "</span>" +
+      "<strong>" + esc(st.key) + "</strong>" +
+      "<span>" + esc(st.short) + "</span>" +
+    "</button>"
+  ).join("");
+  if (failBtn) failBtn.setAttribute("aria-pressed", String(introFsmKey === "failed"));
+  row.querySelectorAll("[data-fsm-state]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      introFsmKey = btn.getAttribute("data-fsm-state") || "intake";
+      renderIntroFsm();
+    });
+  });
+  const active = introFsmKey === "failed" ? INTRO_FSM_FAIL : (INTRO_FSM_STATES.find((s) => s.key === introFsmKey) || INTRO_FSM_STATES[0]);
+  det.innerHTML = "<strong>State: " + esc(active.key) + "</strong> — " + esc(active.detail);
+}
+$("#intro-fsm-fail")?.addEventListener("click", () => { introFsmKey = "failed"; renderIntroFsm(); });
+renderIntroFsm();
 
 document.querySelectorAll(".tab").forEach((btn, i, all) => {
   btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
