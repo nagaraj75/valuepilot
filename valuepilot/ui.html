@@ -997,6 +997,138 @@
     .live-numbers-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hub-canvas svg { min-width: 640px; }
   }
+
+  /* ===== Introduction Landing Page (Layman-Friendly Interactive Showcase) ===== */
+  .intro-hero {
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr); gap: 22px; align-items: stretch;
+    padding: 28px; border-radius: 18px;
+    border: 1px solid #2b4570;
+    background:
+      radial-gradient(680px 300px at 85% 0%, rgba(59, 130, 246, .18) 0%, transparent 65%),
+      radial-gradient(500px 260px at 0% 100%, rgba(16, 185, 129, .12) 0%, transparent 60%),
+      linear-gradient(155deg, #0f1b33 0%, #091224 100%);
+    box-shadow: 0 20px 50px rgba(2, 6, 23, .45);
+  }
+  .intro-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-ink);
+    margin-bottom: 12px;
+  }
+  .intro-hero h1 {
+    margin: 0 0 12px; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.08;
+    letter-spacing: -.03em; color: var(--ink);
+  }
+  .intro-lead { margin: 0 0 18px; font-size: 16px; line-height: 1.55; color: #cbd5e1; max-width: 580px; }
+  .intro-trust-row { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; font-size: 12.5px; color: var(--muted); }
+  .intro-trust-row span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #cbd5e1; }
+  .intro-try-card {
+    background: #0b1426; border: 1px solid #2b4570; border-radius: 14px;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .intro-try-card h2 { margin: 0; font-size: 15px; font-weight: 750; color: var(--ink); }
+  .intro-try-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .intro-try-btn {
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    padding: 8px 8px; border-radius: 9px; text-align: center;
+    border: 1px solid #334b70; background: #111f38; color: #cbd5e1;
+    transition: border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .intro-try-btn:hover { border-color: #60a5fa; color: var(--ink); }
+  .intro-try-btn[aria-pressed="true"] {
+    background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-ink);
+  }
+  .intro-verdict {
+    flex: 1; padding: 14px; border-radius: 11px;
+    background: #0f1a30; border: 1px solid #243654; border-left: 4px solid var(--ok);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .intro-verdict.warn { border-left-color: var(--warn); }
+  .intro-verdict.bad { border-left-color: var(--bad); }
+  .intro-verdict strong { font-size: 15px; color: var(--ink); }
+  .intro-verdict p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+  .intro-verdict small { color: var(--muted); font-size: 11.5px; }
+
+  .intro-section { margin-top: 20px; }
+  .intro-section-head { margin-bottom: 12px; }
+  .intro-section-head h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.02em; color: var(--ink); }
+  .intro-section-head p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  .intro-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .intro-compare-card {
+    padding: 18px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--surface); display: flex; flex-direction: column; gap: 10px;
+  }
+  .intro-compare-card.bad { border-top: 3px solid var(--bad); }
+  .intro-compare-card.ok { border-top: 3px solid var(--ok); background: linear-gradient(180deg, rgba(16, 185, 129, .08) 0%, var(--surface) 45%); }
+  .intro-compare-card h3 { margin: 0; font-size: 16px; color: var(--ink); }
+  .intro-compare-card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: #cbd5e1; }
+
+  .intro-journey-rail {
+    display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px;
+  }
+  .intro-step-btn {
+    font: inherit; cursor: pointer; text-align: center;
+    padding: 10px 6px; border-radius: 11px;
+    border: 1px solid #2b4570; background: #0d172a; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: transform .14s ease, border-color .15s ease, background .15s ease;
+  }
+  .intro-step-btn:hover { transform: translateY(-2px); border-color: #60a5fa; }
+  .intro-step-btn[aria-pressed="true"] {
+    background: var(--accent-soft); border-color: var(--accent-border);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, .35);
+  }
+  .intro-step-btn .ist-ico { font-size: 18px; line-height: 1; }
+  .intro-step-btn .ist-num { font-size: 10px; font-weight: 750; color: #93c5fd; letter-spacing: .04em; }
+  .intro-step-btn .ist-nm { font-size: 11.5px; font-weight: 700; color: var(--ink); }
+  .intro-step-detail {
+    margin-top: 12px; padding: 16px 18px; border-radius: 13px;
+    background: #0d172a; border: 1px solid #2b4570;
+    display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start;
+  }
+  .intro-step-detail-ico {
+    width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--accent-soft); border: 1px solid var(--accent-border); font-size: 24px;
+  }
+  .intro-step-detail h3 { margin: 0 0 4px; font-size: 16px; color: var(--ink); }
+  .intro-step-detail p { margin: 0 0 6px; font-size: 13.5px; color: #cbd5e1; line-height: 1.5; }
+  .intro-step-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+  .intro-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .intro-card {
+    padding: 16px; border-radius: 13px;
+    background: #0d172a; border: 1px solid #243654;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .intro-card .ic-ico { font-size: 22px; line-height: 1; }
+  .intro-card h3 { margin: 2px 0 0; font-size: 14.5px; color: var(--ink); }
+  .intro-card p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+  .intro-card .ic-tag {
+    align-self: flex-start; margin-top: auto;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink);
+  }
+  .intro-cta-band {
+    margin-top: 20px; padding: 22px 24px; border-radius: 16px;
+    border: 1px solid var(--accent-border);
+    background: linear-gradient(135deg, #172554 0%, #052e16 100%);
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+  }
+  .intro-cta-band h2 { margin: 0 0 4px; font-size: 19px; color: var(--ink); }
+  .intro-cta-band p { margin: 0; font-size: 13.5px; color: #dbeafe; }
+
+  @media (max-width: 1020px) {
+    .intro-hero { grid-template-columns: 1fr; }
+    .intro-journey-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .intro-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .intro-compare, .intro-grid-3, .intro-try-btns { grid-template-columns: 1fr; }
+    .intro-step-detail { grid-template-columns: 1fr; }
+    .intro-hero { padding: 18px; }
+  }
 </style>
 </head>
 <body>
@@ -1012,7 +1144,8 @@
     <div class="sb-group">
       <p class="sb-label">Operations</p>
       <nav class="sb-nav" role="tablist" aria-label="ValuePilot views">
-        <button class="tab sb-link" id="tabbtn-demo" role="tab" aria-selected="true" aria-controls="tab-demo" data-tab="demo" type="button"><span class="sb-ico" aria-hidden="true">📊</span>Overview</button>
+        <button class="tab sb-link" id="tabbtn-intro" role="tab" aria-selected="true" aria-controls="tab-intro" data-tab="intro" type="button"><span class="sb-ico" aria-hidden="true">✨</span>Introduction</button>
+        <button class="tab sb-link" id="tabbtn-demo" role="tab" aria-selected="false" aria-controls="tab-demo" data-tab="demo" type="button"><span class="sb-ico" aria-hidden="true">📊</span>Overview</button>
         <button class="sb-link" id="sb-jump-pipeline" data-jump-view="workflow" type="button"><span class="sb-ico" aria-hidden="true">🏭</span>Factory Floor</button>
         <button class="tab sb-link" id="tabbtn-grades" role="tab" aria-selected="false" aria-controls="tab-grades" data-tab="grades" type="button"><span class="sb-ico" aria-hidden="true">🏅</span>Agent Grades</button>
         <button class="tab sb-link" id="tabbtn-assess" role="tab" aria-selected="false" aria-controls="tab-assess" data-tab="assess" type="button"><span class="sb-ico" aria-hidden="true">🚀</span>Assess</button>
@@ -1042,7 +1175,7 @@
   <div class="shell-main">
     <header class="topbar">
       <div class="topbar-left">
-        <div class="topbar-crumb"><span>ValuePilot</span> / <strong id="topbar-view-name">Overview</strong></div>
+        <div class="topbar-crumb"><span>ValuePilot</span> / <strong id="topbar-view-name">Introduction</strong></div>
         <span id="topbar-live-pill" class="topbar-pill"><span class="live-dot" id="topbar-live-dot" aria-hidden="true"></span><span id="topbar-live-text">Idle</span></span>
       </div>
       <div class="topbar-right">
@@ -1051,7 +1184,154 @@
       </div>
     </header>
     <main class="shell-content">
-  <section id="tab-demo" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-demo" style="margin-top:0">
+  <section id="tab-intro" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-intro" style="margin-top:0">
+    <section class="intro-hero" aria-labelledby="intro-title">
+      <div>
+        <span class="intro-badge">✨ Plain-English Guide · 10 AI Agents</span>
+        <h1 id="intro-title">Did what we built actually help?</h1>
+        <p class="intro-lead">Most teams measure how <em>much</em> they ship — not whether it made life better for customers or the business. <strong>ValuePilot</strong> puts a team of 10 independent AI agents to work to verify every claim with real proof before you declare victory.</p>
+        <div class="row">
+          <button id="intro-cta-demo" class="btn primary" type="button">Watch Agents Work Live →</button>
+          <button id="intro-cta-assess" class="btn" type="button">Run an Assessment</button>
+          <button id="intro-cta-network" class="btn" type="button">Explore Agent Factory</button>
+        </div>
+        <div class="intro-trust-row">
+          <span>🔒 Numbers are deterministic</span>
+          <span>🛡 Independent skeptical judges</span>
+          <span>⚖ Governed final verdict</span>
+        </div>
+      </div>
+      <div class="intro-try-card" aria-label="Try a 10-second example">
+        <h2>See a 10-second example</h2>
+        <div class="intro-try-btns" role="group" aria-label="Pick an everyday example">
+          <button class="intro-try-btn" type="button" data-intro-sample="onboarding" aria-pressed="true">Onboarding Fix</button>
+          <button class="intro-try-btn" type="button" data-intro-sample="vanity" aria-pressed="false">Fake “Win”</button>
+          <button class="intro-try-btn" type="button" data-intro-sample="tech-debt-payoff" aria-pressed="false">Tech-Debt Cleanup</button>
+        </div>
+        <div id="intro-verdict-box" class="intro-verdict" aria-live="polite"></div>
+        <button id="intro-try-launch" class="btn small" type="button" style="align-self:flex-start">Open this scenario in Live Factory →</button>
+      </div>
+    </section>
+
+    <section class="intro-section" aria-labelledby="intro-solve-title">
+      <div class="intro-section-head">
+        <h2 id="intro-solve-title">What problem does ValuePilot solve?</h2>
+        <p>Turning guesswork and vanity charts into clear, defensible answers anyone can trust.</p>
+      </div>
+      <div class="intro-compare">
+        <article class="intro-compare-card bad">
+          <h3>❌ Without ValuePilot</h3>
+          <ul>
+            <li>“We merged 40 PRs!” — busywork gets celebrated with zero proof customers benefited.</li>
+            <li>Targets move after launch so every project magically looks “successful.”</li>
+            <li>Hidden side effects (like slower pages or more errors) go unnoticed.</li>
+            <li>Leaders can’t tell which teams or investments actually paid off.</li>
+          </ul>
+        </article>
+        <article class="intro-compare-card ok">
+          <h3>✅ With ValuePilot</h3>
+          <ul>
+            <li>Success criteria are <strong>locked before launch</strong> so nobody moves the goalposts.</li>
+            <li>An independent <strong>Challenge agent</strong> actively hunts weak claims and regressions.</li>
+            <li>A separate <strong>Verify agent</strong> recalculates every number straight from raw data.</li>
+            <li>Every release gets a clear, auditable verdict: <strong>Accept, Conditional Accept, Reject, or Defer.</strong></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="intro-section" aria-labelledby="intro-how-title">
+      <div class="intro-section-head">
+        <h2 id="intro-how-title">How our 10 agents work (click any step)</h2>
+        <p>Think of it like a quality-control factory for business value — every release passes through 8 checkpoints.</p>
+      </div>
+      <div id="intro-journey-rail" class="intro-journey-rail" role="group" aria-label="Eight stages in plain English"></div>
+      <div id="intro-step-detail" class="intro-step-detail" aria-live="polite"></div>
+    </section>
+
+    <section class="intro-section" aria-labelledby="intro-where-title">
+      <div class="intro-section-head">
+        <h2 id="intro-where-title">Where can it be used?</h2>
+        <p>Anywhere a team ships work and needs honest proof of impact.</p>
+      </div>
+      <div class="intro-grid-3">
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">🚀</span>
+          <h3>Product &amp; Growth Launches</h3>
+          <p>Check if a new onboarding flow, checkout tweak, or feature actually lifted activation or conversion — not just clicks.</p>
+          <span class="ic-tag">Onboarding · Checkout</span>
+        </article>
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">🛠</span>
+          <h3>Engineering &amp; Tech-Debt</h3>
+          <p>Prove that refactoring, reliability work, and bug-fixing cut downtime, incidents, and support tickets.</p>
+          <span class="ic-tag">Reliability · Quality</span>
+        </article>
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">🤖</span>
+          <h3>AI &amp; Automation ROI</h3>
+          <p>Compare claimed time saved and revenue upside against the real compute and delivery costs of AI tools.</p>
+          <span class="ic-tag">ROI · Cost Control</span>
+        </article>
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">🛡</span>
+          <h3>Risk &amp; Guardrail Reviews</h3>
+          <p>Catch regressions immediately — if errors spiked or latency broke, the hard gate blocks declaring a win.</p>
+          <span class="ic-tag">Safety · Guardrails</span>
+        </article>
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">📋</span>
+          <h3>Executive &amp; Board Reporting</h3>
+          <p>Hand leadership a single trustworthy scorecard backed by verified numbers and a full step-by-step audit trail.</p>
+          <span class="ic-tag">Governance · Audit</span>
+        </article>
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">🔍</span>
+          <h3>Post-Launch Audits</h3>
+          <p>Separate genuine cause-and-effect from coincidence, seasonality, or marketing campaigns running at the same time.</p>
+          <span class="ic-tag">Attribution · Proof</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="intro-section" aria-labelledby="intro-who-title">
+      <div class="intro-section-head">
+        <h2 id="intro-who-title">How it helps your team</h2>
+        <p>Clear value for technical and non-technical stakeholders alike.</p>
+      </div>
+      <div class="intro-grid-3">
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">👩🏽‍💻</span>
+          <h3>Engineering Leaders</h3>
+          <p>Move past counting tickets and PRs. Show the measurable business impact of reliability, speed, and feature delivery.</p>
+        </article>
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">🧭</span>
+          <h3>Product Managers</h3>
+          <p>Lock clear outcome targets up front, spot vanity metrics early, and decide what to double down on next.</p>
+        </article>
+        <article class="intro-card">
+          <span class="ic-ico" aria-hidden="true">🏛</span>
+          <h3>Executives &amp; Auditors</h3>
+          <p>Get repeatable, transparent, evidence-backed decisions with graded scorecards for every single run.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="intro-cta-band" aria-label="Get started">
+      <div>
+        <h2>Ready to see the agents in action?</h2>
+        <p>Pick a bundled scenario and watch all 10 agents run step-by-step with live grades and pop-ups — no sign-in required for the demo.</p>
+      </div>
+      <div class="row">
+        <button id="intro-qs-onboarding" class="btn small" type="button">Onboarding</button>
+        <button id="intro-qs-vanity" class="btn small" type="button">Vanity Metrics</button>
+        <button id="intro-qs-debt" class="btn small primary" type="button">Tech-Debt Payoff →</button>
+      </div>
+    </section>
+  </section>
+
+  <section id="tab-demo" class="tabpanel" role="tabpanel" aria-labelledby="tabbtn-demo" hidden style="margin-top:0">
     <section class="dash-toolbar" aria-label="Agent Operations controls">
       <div class="dash-toolbar-left">
         <h1 class="dash-title">Agent Operations <span class="dash-live-tag"><span class="live-dot live" aria-hidden="true"></span>Live</span></h1>
@@ -3620,7 +3900,7 @@ function updateTopbarStatus() {
   if (!pill || !dot || !txt) return;
   const activeTab = document.querySelector('.tab[aria-selected="true"]')?.getAttribute("data-tab") || "demo";
   const crumb = $("#topbar-view-name");
-  const names = { demo: "Overview", grades: "Agent Grades", assess: "Assess", portfolio: "Portfolio", extensions: "Extensions" };
+  const names = { intro: "Introduction", demo: "Overview", grades: "Agent Grades", assess: "Assess", portfolio: "Portfolio", extensions: "Extensions" };
   if (crumb) {
     if (activeTab === "demo") {
       const viewNames = { workflow: "Overview · Pipeline", ecosystem: "Agent Network", datamodel: "Data Model", performance: "Performance" };
@@ -4496,7 +4776,7 @@ function bindPortfolioSignin() {
 
 /* ---------- Wiring ---------- */
 function switchTab(name, focusTab) {
-  const names = ["demo", "grades", "assess", "portfolio", "extensions"];
+  const names = ["intro", "demo", "grades", "assess", "portfolio", "extensions"];
   for (const tab of names) {
     const btn = $("#tabbtn-" + tab);
     if (!btn) continue;
@@ -4518,6 +4798,118 @@ function switchTab(name, focusTab) {
   if (name === "extensions") loadExtensions();
   updateTopbarStatus();
 }
+
+/* ===== Interactive Introduction Showcase ===== */
+const INTRO_SAMPLES = {
+  onboarding: {
+    cls: "warn",
+    verdict: "Conditional Accept",
+    icon: "🟡",
+    summary: "Activation rose nicely, so the release helped — but our Challenge agent caught missing long-term evidence and a slight uncertainty gap.",
+    note: "Result: Accepted with clear follow-up conditions before declaring full victory.",
+  },
+  vanity: {
+    cls: "bad",
+    verdict: "Rejected — Hard Gate Breached",
+    icon: "🔴",
+    summary: "The team celebrated shipping lots of PRs, yet a critical safety guardrail got worse. ValuePilot blocked the claim automatically.",
+    note: "Result: Hard gate stops misleading “wins” before they reach leadership.",
+  },
+  "tech-debt-payoff": {
+    cls: "ok",
+    verdict: "Clean Accept",
+    icon: "🟢",
+    summary: "Defects and downtime dropped clearly, costs stayed in bounds, and the independent Verify agent reproduced every number from raw data.",
+    note: "Result: Proven business value with zero unresolved findings.",
+  },
+};
+
+const INTRO_STEPS = [
+  { num: "S1", name: "Understand", ico: "🧭", question: "“Is this problem actually real and worth solving?”", desc: "Checks whether the team clearly stated who has the problem, how painful it is, and why this project matters.", agent: "Understanding Agent", fail: "Flags vague goals early before any engineering time is wasted." },
+  { num: "S2", name: "Decompose", ico: "🧩", question: "“What exact changes prove this worked?”", desc: "Breaks a big goal into concrete outcomes and safety guardrails — keeping real customer value separate from busywork.", agent: "Decomposition Agent", fail: "Refuses to let “number of tasks finished” masquerade as impact." },
+  { num: "S3", name: "Plan", ico: "📐", question: "“Do we agree on how we’ll measure success?”", desc: "Locks the measurement contract and target numbers before launch so nobody can move the goalposts later.", agent: "Planning Agent", fail: "Pauses the gate if targets or baselines are missing." },
+  { num: "S4", name: "Execute", ico: "⚙️", question: "“What changed after launch — and why?”", desc: "Reads real before/after observations and carefully checks whether the project caused the change or just coincided with it.", agent: "Execution & Attribution Agents", fail: "Clearly marks correlation-only claims with lower confidence." },
+  { num: "S5", name: "Challenge", ico: "🛡", question: "“Wait — is this result really true, or just luck?”", desc: "Acts like a friendly skeptic: hunts for vanity metrics, weak baselines, hidden regressions, and missing proof.", agent: "Challenge Agent (Independent)", fail: "Raises critical or material findings that must be addressed." },
+  { num: "S6", name: "Refine", ico: "🔄", question: "“How can we fix the weak spots fairly?”", desc: "Turns findings into concrete follow-up actions and remediation steps — without lowering the approved target.", agent: "Refinement Agent", fail: "Keeps unresolved gaps transparent for governance." },
+  { num: "S7", name: "Verify", ico: "✅", question: "“Do the numbers actually add up from scratch?”", desc: "An independent checker throws away the summary and recalculates every number straight from the raw data.", agent: "Verification Agent (Independent)", fail: "Rejects the run if even one calculation drifts." },
+  { num: "S8", name: "Final Gate", ico: "⚖", question: "“Accept, accept with conditions, reject, or wait?”", desc: "Applies strict, repeatable governance rules and issues the final decision with a complete step-by-step audit trail.", agent: "Final Gate Agent", fail: "Hard-gate breaches always trigger Reject." },
+  { num: "S9", name: "Learn", ico: "📈", question: "“How do our agents get sharper next time?”", desc: "Feeds verified outcomes and accuracy scores back into the system so future plans and reviews keep improving.", agent: "Performance Agent", fail: "Tracks agent confidence, speed, and run grades over time." },
+];
+
+let introSelectedSample = "onboarding";
+let introSelectedStep = 0;
+
+function renderIntroSample(key) {
+  introSelectedSample = INTRO_SAMPLES[key] ? key : "onboarding";
+  const s = INTRO_SAMPLES[introSelectedSample];
+  document.querySelectorAll("[data-intro-sample]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.getAttribute("data-intro-sample") === introSelectedSample));
+  });
+  const box = $("#intro-verdict-box");
+  if (box) {
+    box.className = "intro-verdict " + s.cls;
+    box.innerHTML =
+      "<strong>" + s.icon + " " + esc(s.verdict) + "</strong>" +
+      "<p>" + esc(s.summary) + "</p>" +
+      "<small>" + esc(s.note) + "</small>";
+  }
+}
+
+function renderIntroJourney() {
+  const rail = $("#intro-journey-rail");
+  const detail = $("#intro-step-detail");
+  if (!rail || !detail) return;
+  rail.innerHTML = INTRO_STEPS.map((st, i) =>
+    '<button type="button" class="intro-step-btn" data-intro-step="' + i + '" aria-pressed="' + (i === introSelectedStep) + '">' +
+      '<span class="ist-num">' + esc(st.num) + "</span>" +
+      '<span class="ist-ico" aria-hidden="true">' + st.ico + "</span>" +
+      '<span class="ist-nm">' + esc(st.name) + "</span>" +
+    "</button>"
+  ).join("");
+  rail.querySelectorAll("[data-intro-step]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      introSelectedStep = Number(btn.getAttribute("data-intro-step")) || 0;
+      renderIntroJourney();
+    });
+  });
+  const cur = INTRO_STEPS[introSelectedStep] || INTRO_STEPS[0];
+  detail.innerHTML =
+    '<div class="intro-step-detail-ico" aria-hidden="true">' + cur.ico + "</div>" +
+    "<div>" +
+      "<h3>" + esc(cur.num + " · " + cur.name + " — " + cur.question) + "</h3>" +
+      "<p>" + esc(cur.desc) + "</p>" +
+      '<div class="intro-step-meta">' +
+        '<span><strong>Handled by:</strong> ' + esc(cur.agent) + "</span>" +
+        '<span>·</span>' +
+        '<span><strong>Safety net:</strong> ' + esc(cur.fail) + "</span>" +
+      "</div>" +
+    "</div>";
+}
+
+function launchIntroFixture(fixture) {
+  switchTab("demo");
+  const fxBtn = document.querySelector('[data-demo-fixture="' + fixture + '"]');
+  if (fxBtn) fxBtn.click();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-intro-sample]").forEach((btn) => {
+  btn.addEventListener("click", () => renderIntroSample(btn.getAttribute("data-intro-sample")));
+});
+$("#intro-try-launch")?.addEventListener("click", () => launchIntroFixture(introSelectedSample));
+$("#intro-cta-demo")?.addEventListener("click", () => { switchTab("demo"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("#intro-cta-assess")?.addEventListener("click", () => { switchTab("assess"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("#intro-cta-network")?.addEventListener("click", () => {
+  switchTab("demo");
+  const target = $("#factory-floor");
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+$("#intro-qs-onboarding")?.addEventListener("click", () => launchIntroFixture("onboarding"));
+$("#intro-qs-vanity")?.addEventListener("click", () => launchIntroFixture("vanity"));
+$("#intro-qs-debt")?.addEventListener("click", () => launchIntroFixture("tech-debt-payoff"));
+
+renderIntroSample("onboarding");
+renderIntroJourney();
 
 document.querySelectorAll(".tab").forEach((btn, i, all) => {
   btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
