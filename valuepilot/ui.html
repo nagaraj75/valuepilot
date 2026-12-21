@@ -1139,6 +1139,19 @@
   .intro-engine-frame img {
     display: block; width: 100%; height: auto; max-height: 410px; object-fit: cover;
   }
+  #intro-ops-svg { display: block; width: 100%; height: auto; }
+  .ops-gear-cw { transform-box: fill-box; transform-origin: center; animation: opsSpinCW 14s linear infinite; }
+  .ops-gear-ccw { transform-box: fill-box; transform-origin: center; animation: opsSpinCCW 11s linear infinite; }
+  .ops-gear-fast { transform-box: fill-box; transform-origin: center; animation: opsSpinCW 8s linear infinite; }
+  .ops-pipe-flow { stroke-dasharray: 9 9; animation: opsFlow 1.2s linear infinite; }
+  .ops-pipe-flow-slow { stroke-dasharray: 8 10; animation: opsFlow 1.8s linear infinite; }
+  .ops-pulse { animation: opsPulse 2.2s ease-in-out infinite; }
+  .ops-float { animation: opsFloat 3.6s ease-in-out infinite; }
+  @keyframes opsSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes opsSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+  @keyframes opsFlow { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+  @keyframes opsPulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+  @keyframes opsFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
   .intro-engine-cap {
     padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 8px 16px;
     align-items: center; justify-content: space-between;
@@ -1320,9 +1333,116 @@
     </section>
 
     <figure class="intro-engine-frame" style="margin-left:0;margin-right:0">
-      <img src="/static/factory-engine.jpg" alt="ValuePilot multi-agent workflow engine turning raw engineering data into verified business outcomes">
+      <svg id="intro-ops-svg" viewBox="0 0 960 320" role="img" aria-label="Animated operational value engine: raw engineering inputs flow through interlocking rotating ValuePilot agent gears into verified operational value outcomes">
+        <defs>
+          <radialGradient id="opsGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2563eb" stop-opacity=".28"/>
+            <stop offset="60%" stop-color="#0d9488" stop-opacity=".12"/>
+            <stop offset="100%" stop-color="#091224" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="opsBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b1529"/>
+            <stop offset="100%" stop-color="#07101f"/>
+          </linearGradient>
+          <linearGradient id="opsPipeG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#34d399"/>
+          </linearGradient>
+          <marker id="opsArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L10 5 L0 9 z" fill="#34d399"/>
+          </marker>
+        </defs>
+        <rect width="960" height="320" fill="url(#opsBg)"/>
+        <rect width="960" height="320" fill="url(#opsGlow)"/>
+        <!-- subtle grid -->
+        <g stroke="#1e2f4f" stroke-width="1" opacity=".45">
+          <line x1="0" y1="80" x2="960" y2="80"/>
+          <line x1="0" y1="160" x2="960" y2="160"/>
+          <line x1="0" y1="240" x2="960" y2="240"/>
+          <line x1="240" y1="0" x2="240" y2="320"/>
+          <line x1="480" y1="0" x2="480" y2="320"/>
+          <line x1="720" y1="0" x2="720" y2="320"/>
+        </g>
+
+        <!-- Input pipelines (Left -> Gears) -->
+        <path d="M210 72 C275 72 285 150 355 150" fill="none" stroke="#1e3a6e" stroke-width="6" stroke-linecap="round"/>
+        <path class="ops-pipe-flow" d="M210 72 C275 72 285 150 355 150" fill="none" stroke="#60a5fa" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M210 160 L355 160" fill="none" stroke="#1e3a6e" stroke-width="6" stroke-linecap="round"/>
+        <path class="ops-pipe-flow-slow" d="M210 160 L355 160" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M210 248 C275 248 285 170 355 170" fill="none" stroke="#1e3a6e" stroke-width="6" stroke-linecap="round"/>
+        <path class="ops-pipe-flow" d="M210 248 C275 248 285 170 355 170" fill="none" stroke="#a78bfa" stroke-width="2.6" stroke-linecap="round"/>
+
+        <!-- Output pipelines (Gears -> Outcomes) -->
+        <path d="M605 150 C675 150 685 72 742 72" fill="none" stroke="#0d3d33" stroke-width="6" stroke-linecap="round"/>
+        <path class="ops-pipe-flow" d="M605 150 C675 150 685 72 742 72" fill="none" stroke="url(#opsPipeG)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#opsArr)"/>
+        <path d="M605 160 L742 160" fill="none" stroke="#0d3d33" stroke-width="6" stroke-linecap="round"/>
+        <path class="ops-pipe-flow-slow" d="M605 160 L742 160" fill="none" stroke="url(#opsPipeG)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#opsArr)"/>
+        <path d="M605 170 C675 170 685 248 742 248" fill="none" stroke="#0d3d33" stroke-width="6" stroke-linecap="round"/>
+        <path class="ops-pipe-flow" d="M605 170 C675 170 685 248 742 248" fill="none" stroke="url(#opsPipeG)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#opsArr)"/>
+
+        <!-- Left Input Cards -->
+        <g transform="translate(26,42)">
+          <rect width="184" height="60" rx="11" fill="#101f3b" stroke="#3b6ea5" stroke-width="1.5"/>
+          <text x="16" y="25" fill="#93c5fd" font-size="10" font-weight="750" letter-spacing=".06em">INPUT · RELEASES</text>
+          <text x="16" y="45" fill="#f1f5f9" font-size="13" font-weight="750">PRs, Deploys &amp; Costs</text>
+        </g>
+        <g transform="translate(26,130)">
+          <rect width="184" height="60" rx="11" fill="#101f3b" stroke="#3b6ea5" stroke-width="1.5"/>
+          <text x="16" y="25" fill="#7dd3fc" font-size="10" font-weight="750" letter-spacing=".06em">INPUT · TELEMETRY</text>
+          <text x="16" y="45" fill="#f1f5f9" font-size="13" font-weight="750">Metrics &amp; Observations</text>
+        </g>
+        <g transform="translate(26,218)">
+          <rect width="184" height="60" rx="11" fill="#101f3b" stroke="#6d5bd0" stroke-width="1.5"/>
+          <text x="16" y="25" fill="#c4b5fd" font-size="10" font-weight="750" letter-spacing=".06em">INPUT · EVIDENCE</text>
+          <text x="16" y="45" fill="#f1f5f9" font-size="13" font-weight="750">Experiments &amp; Guardrails</text>
+        </g>
+
+        <!-- Center Engine Backdrop -->
+        <circle cx="480" cy="160" r="118" fill="#0d1d38" stroke="#2b4a78" stroke-width="2" stroke-dasharray="10 6" class="ops-gear-ccw"/>
+        <circle cx="480" cy="160" r="102" fill="#0f2344" stroke="#3b82f6" stroke-width="1.5" opacity=".7"/>
+
+        <!-- Rotating Interlocking Gears -->
+        <!-- Main Gear (Left Center) -->
+        <g class="ops-gear-cw" transform="translate(442,162)">
+          <circle r="48" fill="none" stroke="#60a5fa" stroke-width="12" stroke-dasharray="14 11"/>
+          <circle r="40" fill="#132b54" stroke="#93c5fd" stroke-width="2"/>
+          <circle r="15" fill="#091224" stroke="#60a5fa" stroke-width="2.5"/>
+        </g>
+        <!-- Secondary Gear (Top Right) -->
+        <g class="ops-gear-ccw" transform="translate(526,118)">
+          <circle r="33" fill="none" stroke="#34d399" stroke-width="10" stroke-dasharray="11 9"/>
+          <circle r="27" fill="#0c2f2c" stroke="#6ee7b7" stroke-width="2"/>
+          <circle r="10" fill="#091224" stroke="#34d399" stroke-width="2"/>
+        </g>
+        <!-- Fast Gear (Bottom Right) -->
+        <g class="ops-gear-fast" transform="translate(528,204)">
+          <circle r="28" fill="none" stroke="#a78bfa" stroke-width="9" stroke-dasharray="9 8"/>
+          <circle r="22" fill="#1e1b4b" stroke="#c4b5fd" stroke-width="2"/>
+          <circle r="8" fill="#091224" stroke="#a78bfa" stroke-width="2"/>
+        </g>
+        <!-- Center Engine Label Pill -->
+        <rect x="415" y="252" width="130" height="24" rx="12" fill="#172554" stroke="#3b82f6" stroke-width="1.2"/>
+        <text x="480" y="268" text-anchor="middle" fill="#dbeafe" font-size="10.5" font-weight="800" letter-spacing=".06em">10-AGENT ENGINE</text>
+
+        <!-- Right Operational Value Output Cards -->
+        <g class="ops-float" transform="translate(748,42)">
+          <rect width="186" height="60" rx="11" fill="#062a1b" stroke="#059669" stroke-width="1.6"/>
+          <text x="16" y="25" fill="#34d399" font-size="10" font-weight="750" letter-spacing=".06em">OPERATIONAL VALUE</text>
+          <text x="16" y="45" fill="#f1f5f9" font-size="13" font-weight="800">↓ Downtime &amp; Defects</text>
+        </g>
+        <g class="ops-pulse" transform="translate(748,130)">
+          <rect width="186" height="60" rx="11" fill="#0d254f" stroke="#3b82f6" stroke-width="1.6"/>
+          <text x="16" y="25" fill="#93c5fd" font-size="10" font-weight="750" letter-spacing=".06em">PROVEN EFFICIENCY</text>
+          <text x="16" y="45" fill="#f1f5f9" font-size="13" font-weight="800">↑ Speed &amp; Cycle Time</text>
+        </g>
+        <g class="ops-float" transform="translate(748,218)">
+          <rect width="186" height="60" rx="11" fill="#261a08" stroke="#d97706" stroke-width="1.6"/>
+          <text x="16" y="25" fill="#fbbf24" font-size="10" font-weight="750" letter-spacing=".06em">GOVERNED VERDICT</text>
+          <text x="16" y="45" fill="#f1f5f9" font-size="13" font-weight="800">Verified Net ROI &amp; Grade</text>
+        </g>
+      </svg>
       <figcaption class="intro-engine-cap">
-        <span><strong>From Raw Data to Proven Value:</strong> Specialized AI agents process your releases, metrics, and evidence through interlocking checkpoints while humans review the outcomes.</span>
+        <span><strong>Operational Value Engine (Live Animated SVG):</strong> Releases, telemetry, and evidence flow continuously through ValuePilot’s interlocking 10-agent engine into verified operational outcomes.</span>
         <span class="ic-tag">8 Stages · 10 Agents</span>
       </figcaption>
     </figure>

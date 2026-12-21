@@ -255,7 +255,8 @@ class WebAppTest(unittest.TestCase):
         self.assertNotIn("demo-gallery", html)
         self.assertNotIn("data-shot", html)
         images = sorted(set(re.findall(r"/static/([A-Za-z0-9_.-]+)", html)))
-        self.assertEqual(images, ["factory-engine.jpg", "logo.png"])
+        self.assertEqual(images, ["logo.png"])
+        self.assertIn('id="intro-ops-svg"', html)
 
     def test_assess_auth_gate_state_f01(self) -> None:
         status, _, body, _ = self.request("GET", "/")
