@@ -1163,37 +1163,34 @@
     padding: 18px; border-radius: 16px;
     border: 1px solid #2b4570; background: #0b1426;
   }
+  .intro-fsm-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .intro-fsm-quote {
-    margin: 0 0 14px; font-size: 13px; font-style: italic; color: #93c5fd;
+    margin: 0; font-size: 13px; font-style: italic; color: #93c5fd; flex: 1 1 280px;
     padding: 8px 12px; border-left: 3px solid var(--accent); background: #0f1d36; border-radius: 0 8px 8px 0;
   }
-  .intro-fsm-row {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: stretch;
-  }
-  .fsm-node {
-    font: inherit; cursor: pointer; text-align: center;
-    padding: 12px 8px; border-radius: 12px;
-    border: 1.5px solid #2b4570; background: #101f3b; color: var(--ink);
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
-  }
-  .fsm-node:hover { transform: translateY(-2px); border-color: #60a5fa; }
-  .fsm-node[aria-pressed="true"] {
-    border-color: #60a5fa; background: #173566;
-    box-shadow: 0 0 0 2px rgba(96, 165, 250, .4);
-  }
-  .fsm-node.fsm-human { border-color: #b45309; background: #261a08; }
-  .fsm-node.fsm-done { border-color: #059669; background: #062a1b; }
-  .fsm-node.fsm-fail { border-color: #dc2626; background: #330c0e; max-width: 240px; margin: 12px auto 0; width: 100%; }
-  .fsm-node .fn-num { font-size: 10px; font-weight: 800; color: #93c5fd; background: #172554; padding: 1px 6px; border-radius: 999px; }
-  .fsm-node .fn-ico { font-size: 20px; line-height: 1.1; }
-  .fsm-node strong { font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); }
-  .fsm-node span { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+  .intro-fsm-canvas { overflow-x: auto; padding-bottom: 4px; }
+  #intro-fsm-svg { display: block; width: 100%; height: auto; min-width: 760px; }
+  .fsm-pipe { stroke: #1e3a6e; stroke-width: 4; fill: none; }
+  .fsm-pipe-flow { stroke: #60a5fa; stroke-width: 2.2; stroke-dasharray: 8 7; fill: none; animation: opsFlow 1.1s linear infinite; }
+  .fsm-pipe-fail { stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 6; fill: none; opacity: .75; animation: opsFlow 1.6s linear infinite; }
+  .fsm-pipe-ret { stroke: #fbbf24; stroke-width: 2; stroke-dasharray: 6 6; fill: none; opacity: .78; animation: opsFlow 1.8s linear infinite; }
+  .fsm-svg-node { cursor: pointer; }
+  .fsm-svg-rect { fill: #101f3b; stroke: #335487; stroke-width: 1.8; transition: stroke .2s ease, fill .2s ease; }
+  .fsm-svg-node:hover .fsm-svg-rect { stroke: #60a5fa; fill: #162e58; }
+  .fsm-svg-node.is-active .fsm-svg-rect { stroke: #60a5fa; stroke-width: 3; fill: #1a3b70; }
+  .fsm-svg-node.is-human .fsm-svg-rect { fill: #261a08; stroke: #d97706; }
+  .fsm-svg-node.is-human.is-active .fsm-svg-rect { stroke: #fbbf24; stroke-width: 3; fill: #3b2609; }
+  .fsm-svg-node.is-done .fsm-svg-rect { fill: #062a1b; stroke: #10b981; }
+  .fsm-svg-node.is-done.is-active .fsm-svg-rect { stroke: #34d399; stroke-width: 3; fill: #083d27; }
+  .fsm-svg-node.is-fail .fsm-svg-rect { fill: #330c0e; stroke: #dc2626; }
+  .fsm-svg-node.is-fail.is-active .fsm-svg-rect { stroke: #f87171; stroke-width: 3; fill: #4a1216; }
   .fsm-detail {
     margin-top: 12px; padding: 12px 14px; border-radius: 10px;
     background: #0f1b33; border: 1px solid #243654; font-size: 13px; color: #cbd5e1;
+    display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; justify-content: space-between;
   }
   .fsm-detail strong { color: var(--ink); }
+  .fsm-detail-meta { font-size: 12px; color: #93c5fd; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
   .intro-loop-band {
     padding: 24px 20px 20px; border-radius: 16px;
@@ -1552,14 +1549,13 @@
         <p>Every transition is explicit, guarded, observable, and pausable for human approval.</p>
       </div>
       <div class="intro-fsm-wrap">
-        <p class="intro-fsm-quote">“The LLM is the policy. The state machine is the control plane.” — Click any state to inspect how ValuePilot enforces it.</p>
-        <div id="intro-fsm-row" class="intro-fsm-row" role="group" aria-label="Agent control state machine"></div>
-        <button id="intro-fsm-fail" class="fsm-node fsm-fail" type="button" data-fsm-state="failed" aria-pressed="false">
-          <span class="fn-num">7</span>
-          <span class="fn-ico" aria-hidden="true">⛔</span>
-          <strong>failed</strong>
-          <span>Record reason, emit trace, block claim.</span>
-        </button>
+        <div class="intro-fsm-head">
+          <p class="intro-fsm-quote">“The LLM is the policy. The state machine is the control plane.” — Click any state to inspect its guard rule.</p>
+          <button id="intro-fsm-toggle" class="btn small" type="button" aria-pressed="true">Pause flow</button>
+        </div>
+        <div class="intro-fsm-canvas">
+          <svg id="intro-fsm-svg" viewBox="0 0 960 270" role="img" aria-label="Animated state machine pipeline: intake to plan to act to validate to await_human to done with failed branch and revision return path"></svg>
+        </div>
         <div id="intro-fsm-detail" class="fsm-detail" aria-live="polite"></div>
       </div>
     </section>
@@ -5262,44 +5258,101 @@ renderIntroSample("onboarding");
 renderIntroJourney();
 
 const INTRO_FSM_STATES = [
-  { key: "intake", num: "1", ico: "📥", short: "Normalize input & lock metadata", detail: "Validates scenario JSON, loads baseline observations, and attaches traceability metadata before any agent executes." },
-  { key: "plan", num: "2", ico: "📋", short: "Build & approve contract", detail: "Decomposes the objective into outcome metrics and safety guardrails, then locks the measurement contract." },
-  { key: "act", num: "3", ico: "🔧", short: "Execute & attribute deltas", detail: "Runs deterministic value math and attributes observed before/after changes with clear confidence bounds." },
-  { key: "validate", num: "4", ico: "🛡", short: "Challenge & verify independently", detail: "Independent Challenge and Verification agents recompute numbers from raw data and hunt for vanity metrics or regressions." },
-  { key: "await_human", num: "5", ico: "👤", short: "Pause for human approval", cls: "fsm-human", detail: "When a conditional decision or override is needed, ValuePilot pauses transparently for an operator decision with full audit rationale." },
-  { key: "done", num: "6", ico: "✅", short: "Emit verdict & grade run", cls: "fsm-done", detail: "Publishes the governed disposition, saves the audit trail, and grades all 10 agents (A+ to F) in Agent Grades." },
+  { key: "intake", num: "1", ico: "📥", x: 18,  y: 44, short: "Normalize input", guard: "Valid JSON + baseline", next: "→ plan", detail: "Validates scenario JSON, loads baseline observations, and attaches traceability metadata before any agent executes." },
+  { key: "plan", num: "2", ico: "📋", x: 174, y: 44, short: "Lock contract", guard: "Targets approved", next: "→ act", detail: "Decomposes the objective into outcome metrics and safety guardrails, then locks the measurement contract." },
+  { key: "act", num: "3", ico: "🔧", x: 330, y: 44, short: "Execute math", guard: "Deterministic run", next: "→ validate | failed", detail: "Runs deterministic value math and attributes observed before/after changes with clear confidence bounds." },
+  { key: "validate", num: "4", ico: "🛡", x: 486, y: 44, short: "Challenge & verify", guard: "Raw math matches", next: "→ await_human | failed", detail: "Independent Challenge and Verification agents recompute numbers from raw data and hunt for vanity metrics or regressions." },
+  { key: "await_human", num: "5", ico: "👤", x: 642, y: 44, short: "Human gate", cls: "is-human", guard: "Operator review", next: "→ done | plan", detail: "When a conditional decision or override is needed, ValuePilot pauses transparently for an operator decision with full audit rationale." },
+  { key: "done", num: "6", ico: "✅", x: 798, y: 44, short: "Verdict & grades", cls: "is-done", guard: "Audit persisted", next: "Terminal", detail: "Publishes the governed disposition, saves the audit trail, and grades all 10 agents (A+ to F) in Agent Grades." },
 ];
 const INTRO_FSM_FAIL = {
-  key: "failed",
+  key: "failed", num: "7", ico: "⛔", x: 408, y: 174, short: "Block & emit trace", cls: "is-fail",
+  guard: "Hard-gate breach", next: "Terminal",
   detail: "Hard-gate breach, missing contract, or verification mismatch halts approval immediately, records the exact failure reason, and emits a full trace.",
 };
 let introFsmKey = "intake";
+let introFsmAuto = true;
+let introFsmTimer = null;
 
 function renderIntroFsm() {
-  const row = $("#intro-fsm-row");
+  const svg = $("#intro-fsm-svg");
   const det = $("#intro-fsm-detail");
-  const failBtn = $("#intro-fsm-fail");
-  if (!row || !det) return;
-  row.innerHTML = INTRO_FSM_STATES.map((st) =>
-    '<button type="button" class="fsm-node ' + (st.cls || "") + '" data-fsm-state="' + st.key + '" aria-pressed="' + (st.key === introFsmKey) + '">' +
-      '<span class="fn-num">' + st.num + "</span>" +
-      '<span class="fn-ico" aria-hidden="true">' + st.ico + "</span>" +
-      "<strong>" + esc(st.key) + "</strong>" +
-      "<span>" + esc(st.short) + "</span>" +
-    "</button>"
-  ).join("");
-  if (failBtn) failBtn.setAttribute("aria-pressed", String(introFsmKey === "failed"));
-  row.querySelectorAll("[data-fsm-state]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      introFsmKey = btn.getAttribute("data-fsm-state") || "intake";
+  if (!svg || !det) return;
+  const W = 138, H = 86;
+  const defs = '<defs>' +
+    '<marker id="fsmArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#60a5fa"/></marker>' +
+    '<marker id="fsmArrFail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#ef4444"/></marker>' +
+    '<marker id="fsmArrRet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#fbbf24"/></marker>' +
+    "</defs>";
+
+  let pipes = "";
+  for (let i = 0; i < INTRO_FSM_STATES.length - 1; i++) {
+    const a = INTRO_FSM_STATES[i], b = INTRO_FSM_STATES[i + 1];
+    const d = "M" + (a.x + W) + " " + (a.y + H / 2) + " L" + b.x + " " + (b.y + H / 2);
+    pipes += '<path class="fsm-pipe" d="' + d + '"/>' +
+      '<path class="fsm-pipe-flow" d="' + d + '" marker-end="url(#fsmArr)"/>';
+  }
+  pipes += '<path class="fsm-pipe-fail" d="M399 130 C399 156 422 162 438 174" marker-end="url(#fsmArrFail)"/>' +
+    '<path class="fsm-pipe-fail" d="M555 130 C555 156 530 162 516 174" marker-end="url(#fsmArrFail)"/>';
+  pipes += '<path class="fsm-pipe-ret" d="M711 44 C711 10 243 10 243 44" marker-end="url(#fsmArrRet)"/>' +
+    '<text x="477" y="18" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="700" letter-spacing=".06em">↺ REVISION RETURN PATH (IF CHANGES REQUESTED)</text>';
+
+  const allNodes = [...INTRO_FSM_STATES, INTRO_FSM_FAIL];
+  const nodesSvg = allNodes.map((st) => {
+    const active = st.key === introFsmKey;
+    return '<g class="fsm-svg-node ' + (st.cls || "") + (active ? " is-active" : "") + '" data-fsm-state="' + st.key + '" tabindex="0" role="button" aria-label="State ' + st.num + ' ' + st.key + '">' +
+      '<rect class="fsm-svg-rect" x="' + st.x + '" y="' + st.y + '" width="' + W + '" height="' + H + '" rx="12"/>' +
+      '<rect x="' + (st.x + 8) + '" y="' + (st.y + 8) + '" width="20" height="16" rx="8" fill="#172554"/>' +
+      '<text x="' + (st.x + 18) + '" y="' + (st.y + 19.5) + '" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="800">' + st.num + "</text>" +
+      '<text x="' + (st.x + W / 2) + '" y="' + (st.y + 34) + '" text-anchor="middle" font-size="20">' + st.ico + "</text>" +
+      '<text x="' + (st.x + W / 2) + '" y="' + (st.y + 56) + '" text-anchor="middle" fill="#f1f5f9" font-size="11.5" font-weight="800" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">' + esc(st.key) + "</text>" +
+      '<text x="' + (st.x + W / 2) + '" y="' + (st.y + 72) + '" text-anchor="middle" fill="#a3b1c6" font-size="9.5">' + esc(st.short) + "</text>" +
+      "</g>";
+  }).join("");
+
+  svg.innerHTML = defs + pipes + nodesSvg;
+  svg.querySelectorAll("[data-fsm-state]").forEach((el) => {
+    const pick = () => {
+      introFsmKey = el.getAttribute("data-fsm-state") || "intake";
+      introFsmAuto = false;
+      updateFsmToggleBtn();
       renderIntroFsm();
-    });
+    };
+    el.addEventListener("click", pick);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
   });
+
   const active = introFsmKey === "failed" ? INTRO_FSM_FAIL : (INTRO_FSM_STATES.find((s) => s.key === introFsmKey) || INTRO_FSM_STATES[0]);
-  det.innerHTML = "<strong>State: " + esc(active.key) + "</strong> — " + esc(active.detail);
+  det.innerHTML =
+    "<span><strong>State " + esc(active.num) + " · " + esc(active.key) + ":</strong> " + esc(active.detail) + "</span>" +
+    '<span class="fsm-detail-meta">Guard: ' + esc(active.guard) + " · Next: " + esc(active.next) + "</span>";
 }
-$("#intro-fsm-fail")?.addEventListener("click", () => { introFsmKey = "failed"; renderIntroFsm(); });
+
+function updateFsmToggleBtn() {
+  const btn = $("#intro-fsm-toggle");
+  if (!btn) return;
+  btn.setAttribute("aria-pressed", String(introFsmAuto));
+  btn.textContent = introFsmAuto ? "Pause flow" : "Play flow";
+}
+
+function startFsmAuto() {
+  if (introFsmTimer) clearInterval(introFsmTimer);
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) { introFsmAuto = false; updateFsmToggleBtn(); return; }
+  introFsmTimer = setInterval(() => {
+    if (!introFsmAuto) return;
+    const idx = INTRO_FSM_STATES.findIndex((s) => s.key === introFsmKey);
+    introFsmKey = INTRO_FSM_STATES[(idx + 1) % INTRO_FSM_STATES.length].key;
+    renderIntroFsm();
+  }, 1400);
+}
+
+$("#intro-fsm-toggle")?.addEventListener("click", () => {
+  introFsmAuto = !introFsmAuto;
+  updateFsmToggleBtn();
+});
 renderIntroFsm();
+startFsmAuto();
 
 document.querySelectorAll(".tab").forEach((btn, i, all) => {
   btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
